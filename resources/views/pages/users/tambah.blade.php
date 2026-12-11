@@ -41,7 +41,7 @@ $simpan = function () {
 
 {{-- Catatan: halaman ini satu komponen Volt utuh (setup PHP + template).
      Jangan dibungkus <x-layouts.app> atau direktif fragment Volt. --}}
-<div class="max-w-3xl px-4 py-8 mx-auto sm:px-6 lg:px-8">
+<div class="max-w-3xl px-4 pt-24 pb-8 mx-auto sm:px-6 lg:px-8">
 
     {{-- Judul halaman --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
