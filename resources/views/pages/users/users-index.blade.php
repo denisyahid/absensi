@@ -62,13 +62,24 @@ with(function () {
      akan dirender sebagai komponen Livewire terpisah dari komponen yang memegang
      state search/filter -> URL berubah tapi tabel tidak ikut ter-refresh. --}}
 <div wire:key="users-page">
-    <div class="flex items-center justify-between w-full px-10 mt-6">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
-            Daftar Karyawan
-        </h2>
+    <div class="flex flex-wrap items-center justify-between w-full gap-3 px-10 mt-6">
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                Daftar Karyawan
+            </h2>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Kelola data karyawan, pencarian dan filter jabatan.
+            </p>
+        </div>
 
         @if (auth()->user()->jabatan == 'manajemen')
-            <a href="/users/tambah" wire:navigate class="px-3 py-2 text-xs text-white bg-blue-500 rounded-md">
+            {{-- Tombol tambah -> route /users/tambah --}}
+            <a href="/users/tambah" wire:navigate
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-500 rounded-lg shadow-sm hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
                 Tambah Karyawan
             </a>
         @endif
@@ -166,12 +177,23 @@ with(function () {
                                 <tr wire:key="user-row-{{ $user->id }}">
                                     <td class="px-4 py-4 text-sm font-medium text-gray-700">
                                         <div class="flex items-center gap-x-3">
-                                            <img class="object-cover w-10 h-10 rounded-full"
-                                                src="/storage/{{ $user->foto }}" alt="">
+                                            @if ($user->foto)
+                                                <img class="object-cover w-10 h-10 rounded-full shrink-0"
+                                                    src="/storage/{{ $user->foto }}" alt="{{ $user->name }}">
+                                            @else
+                                                <span
+                                                    class="flex items-center justify-center w-10 h-10 text-sm font-semibold text-blue-600 bg-blue-100 rounded-full shrink-0 dark:bg-blue-900/40 dark:text-blue-300">
+                                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                </span>
+                                            @endif
                                             <div>
                                                 <h2 class="text-gray-800 dark:text-white">{{ $user->name }}</h2>
-                                                <p class="text-sm text-yellow-600 dark:text-gray-400">
-                                                    {{ $user->jabatan }}</p>
+                                                <p class="mt-0.5">
+                                                    <span
+                                                        class="inline-flex px-2 py-0.5 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-full dark:bg-yellow-500/10 dark:text-yellow-400">
+                                                        {{ $user->jabatan ?: 'Belum ada jabatan' }}
+                                                    </span>
+                                                </p>
                                             </div>
                                         </div>
                                     </td>
@@ -200,8 +222,39 @@ with(function () {
                                 </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="p-10 text-center">
-                                    Tidak Ada Data
+                                <td colspan="8" class="px-4 py-12 text-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                                    </svg>
+
+                                    @if (filled($search) || filled($filter))
+                                        <p class="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
+                                            Tidak ada karyawan yang cocok
+                                        </p>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            Coba ubah kata kunci pencarian atau pilih jabatan lain.
+                                        </p>
+                                    @else
+                                        <p class="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
+                                            Belum ada data karyawan
+                                        </p>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            Tambahkan karyawan pertama lewat tombol di bawah.
+                                        </p>
+                                    @endif
+
+                                    @if (auth()->user()->jabatan == 'manajemen')
+                                        <a href="/users/tambah" wire:navigate
+                                            class="inline-flex items-center mt-4 px-3 py-2 text-xs font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                            </svg>
+                                            Tambah Karyawan
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                             @endforelse
