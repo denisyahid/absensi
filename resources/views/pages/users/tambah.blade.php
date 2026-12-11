@@ -38,10 +38,13 @@ $simpan = function () {
 ?>
 
 {{-- Catatan: file ini halaman Folio (route otomatis /users/tambah).
-     Halaman Folio WAJIB memakai direktif @volt, kalau tidak Volt melempar
-     "The [@volt] directive is required when using Volt anonymous components in Folio pages".
-     Karena komponennya berupa fragment (bukan full-page component), layout dipasang
-     lewat <x-layouts.app>, bukan layout(). --}}
+     Halaman Folio WAJIB memakai direktif fragment volt; tanpa itu Volt melempar
+     error "the directive is required when using Volt anonymous components in Folio pages".
+     Karena komponennya fragment (bukan full-page component), layout dipasang lewat
+     komponen layout app (bukan layout()).
+     PENTING: jangan menulis token direktifnya (karakter @ diikuti "volt") maupun tag
+     komponen layout di dalam komentar, karena precompiler Volt mengekstrak fragment
+     memakai regex sehingga komentar bisa ikut terpotong dan view jadi rusak. --}}
 <x-layouts.app>
     @volt
         <div class="max-w-3xl px-4 pt-24 pb-8 mx-auto sm:px-6 lg:px-8">
