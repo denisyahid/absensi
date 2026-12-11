@@ -2,8 +2,13 @@
 <?php
 
 use function Laravel\Folio\{middleware};
-use function Livewire\Volt\{with, usesPagination, on, layout, state};
+use function Livewire\Volt\{with, usesPagination, on, layout, state, updated};
 layout('components.layouts.app');
+
+// Wajib: mengaktifkan trait Livewire\WithPagination pada komponen ini.
+// Tanpa ini, paginator tidak terikat ke state Livewire dan resetPage() tidak tersedia.
+usesPagination();
+
 on([
     'hapus' => function ($id) {
         $user = App\Models\User::findOrFail($id);
@@ -11,21 +16,41 @@ on([
         return $this->redirect('/users', true);
     },
 ]);
+
 state([
     'search' => '',
     'filter' => '',
 ])->url();
 
-with(function(){
-    $users = App\Models\User::latest();
-    if ($this->search) {
-        $users->where('name', 'like', '%' . $this->search . '%')->orWhere('email', 'like', '%' . $this->search . '%')->orWhere('jabatan', 'like', '%' . $this->search . '%');
+// Setiap kali pencarian / filter berubah, kembalikan ke halaman 1.
+// Tanpa ini paginator tetap di halaman lama (sering kosong) sehingga
+// tabel terlihat tidak berubah saat mencari.
+updated([
+    'search' => fn () => $this->resetPage(),
+    'filter' => fn () => $this->resetPage(),
+]);
+
+with(function () {
+    $users = App\Models\User::query();
+
+    if (filled($this->search)) {
+        $search = trim($this->search);
+
+        // Dikelompokkan dalam satu closure supaya orWhere tidak "bocor"
+        // dan tetap terikat (AND) dengan filter jabatan di bawah.
+        $users->where(function ($query) use ($search) {
+            $query->where('name', 'like', '%' . $search . '%')
+                ->orWhere('email', 'like', '%' . $search . '%')
+                ->orWhere('jabatan', 'like', '%' . $search . '%');
+        });
     }
-    if ($this->filter) {
-        $users->where('jabatan', $this->filter); 
+
+    if (filled($this->filter)) {
+        $users->where('jabatan', $this->filter);
     }
+
     return [
-        'users' => $users->paginate(10)
+        'users' => $users->latest()->paginate(10),
     ];
 });
 
@@ -82,9 +107,11 @@ with(function(){
         <section class="container mx-auto">
             <div class="px-10 mt-6">
                 <div class="flex justify-between w-full p-2">
-                    <input type="text" name="search" wire:model.live="search" class="w-1/3 px-4 py-2 rounded-xl" placeholder="cari..." id="search">
+                    <input type="text" name="search" wire:model.live.debounce.400ms="search"
+                        class="w-1/3 px-4 py-2 rounded-xl" placeholder="cari nama, email atau jabatan..." id="search"
+                        autocomplete="off">
 
-                    <select type="text" name="filter" wire:model.live="filter" class="w-1/3 px-4 py-2 rounded-xl" placeholder="cari..." id="filter">
+                    <select name="filter" wire:model.live="filter" class="w-1/3 px-4 py-2 rounded-xl" id="filter">
                         <option value="">Semua </option>
                         <option value="ranap">Ranap</option>
                         <option value="rawat_jalan">Rawat jalan</option>
@@ -98,9 +125,17 @@ with(function(){
                         <option value="laundry">Laundry</option>
                         <option value="satpam">Satpam</option>
                         <option value="cs">Cleaning Service</option>
-                        <option value="manajemen">managemen</option>
+                        <option value="manajemen">Manajemen</option>
                     </select>
                 </div>
+                <p class="px-2 pb-2 text-xs text-gray-500 dark:text-gray-400">
+                    @if ($users->total())
+                        Menampilkan {{ $users->firstItem() }}&ndash;{{ $users->lastItem() }} dari
+                        {{ $users->total() }} karyawan
+                    @else
+                        Tidak ada karyawan yang cocok dengan pencarian / filter.
+                    @endif
+                </p>
                 <div class="overflow-hidden border rounded-lg dark:border-gray-700">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
@@ -112,9 +147,10 @@ with(function(){
                                 <th class="relative py-3.5 px-4"><span class="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900">
+                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900"
+                            wire:key="users-tbody-{{ md5($search . '|' . $filter . '|' . $users->currentPage()) }}">
                             @forelse ($users as $user)
-                                <tr wire:loading.remove>
+                                <tr wire:key="user-row-{{ $user->id }}" wire:loading.remove>
                                     <td class="px-4 py-4 text-sm font-medium text-gray-700">
                                         <div class="flex items-center gap-x-3">
                                             <img class="object-cover w-10 h-10 rounded-full"
@@ -164,7 +200,7 @@ with(function(){
                         </tbody>
                     </table>
                 </div>
-                <div class="p-5">
+                <div class="p-5" wire:key="users-pagination-{{ md5($search . '|' . $filter) }}">
                     {{ $users->links() }}
                 </div>
             </div>
