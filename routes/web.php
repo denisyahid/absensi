@@ -19,9 +19,9 @@ Route::middleware(['guest'])->group(function () {
         ->name('login');
 });
 
-Volt::route('/users', 'users');
-
-
+// Catatan: route /users hanya boleh ada satu (di dalam grup auth di bawah).
+// Sebelumnya ada Volt::route('/users', 'users') di sini yang menabrak route asli
+// dan mengarah ke komponen yang tidak ada.
 Route::middleware(['auth', 'verified'])->group(function () {
     Volt::route('dashboard', 'pages.dashboard')
         ->name('dashboard');
