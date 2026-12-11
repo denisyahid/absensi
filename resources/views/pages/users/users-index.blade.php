@@ -56,19 +56,23 @@ with(function () {
 
 ?>
 
-@volt
-<x-slot name="header">
-    <div class="flex justify-between w-full">
+{{-- Catatan penting: file ini adalah SATU komponen Volt utuh.
+     Blok PHP di bagian atas adalah setup komponen, seluruh HTML di bawah adalah view-nya.
+     Jangan membungkus template ini dengan direktif fragment Volt, karena isi halaman
+     akan dirender sebagai komponen Livewire terpisah dari komponen yang memegang
+     state search/filter -> URL berubah tapi tabel tidak ikut ter-refresh. --}}
+<div wire:key="users-page">
+    <div class="flex items-center justify-between w-full px-10 mt-6">
         <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
             Daftar Karyawan
         </h2>
+
         @if (auth()->user()->jabatan == 'manajemen')
-            <a href="/users/tambah" wire:navigate class="px-3 py-2 text-xs text-white bg-blue-500 rounded-md">Tambah
-                Karyawan</a>
+            <a href="/users/tambah" wire:navigate class="px-3 py-2 text-xs text-white bg-blue-500 rounded-md">
+                Tambah Karyawan
+            </a>
+        @endif
     </div>
-    @endif
-</x-slot>
-<div>
     @if (auth()->user()->jabatan == 'manajemen')
         <script>
             function hapus(id, name) {
@@ -106,12 +110,20 @@ with(function () {
 
         <section class="container mx-auto">
             <div class="px-10 mt-6">
-                <div class="flex justify-between w-full p-2">
-                    <input type="text" name="search" wire:model.live.debounce.400ms="search"
-                        class="w-1/3 px-4 py-2 rounded-xl" placeholder="cari nama, email atau jabatan..." id="search"
-                        autocomplete="off">
+                <div class="flex items-center justify-between w-full gap-2 p-2">
+                    <div class="flex w-1/2 gap-2">
+                        <input type="text" name="search" wire:model.live.debounce.400ms="search"
+                            class="w-full px-4 py-2 rounded-xl" placeholder="cari nama, email atau jabatan..."
+                            id="search" autocomplete="off">
 
-                    <select name="filter" wire:model.live="filter" class="w-1/3 px-4 py-2 rounded-xl" id="filter">
+                        {{-- Tombol cadangan: kalau perlu, pencarian tetap bisa dipaksa tanpa refresh browser --}}
+                        <button type="button" wire:click="$refresh"
+                            class="px-3 py-2 text-xs text-white bg-blue-500 rounded-md whitespace-nowrap">
+                            Cari
+                        </button>
+                    </div>
+
+                    <select name="filter" wire:model.live="filter" class="w-1/2 px-4 py-2 rounded-xl" id="filter">
                         <option value="">Semua </option>
                         <option value="ranap">Ranap</option>
                         <option value="rawat_jalan">Rawat jalan</option>
@@ -132,11 +144,12 @@ with(function () {
                     @if ($users->total())
                         Menampilkan {{ $users->firstItem() }}&ndash;{{ $users->lastItem() }} dari
                         {{ $users->total() }} karyawan
+                        <span wire:loading class="animate-pulse">&middot; memuat...</span>
                     @else
                         Tidak ada karyawan yang cocok dengan pencarian / filter.
                     @endif
                 </p>
-                <div class="overflow-hidden border rounded-lg dark:border-gray-700">
+                <div class="overflow-hidden border rounded-lg dark:border-gray-700" wire:loading.class="opacity-50">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
@@ -150,7 +163,7 @@ with(function () {
                         <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900"
                             wire:key="users-tbody-{{ md5($search . '|' . $filter . '|' . $users->currentPage()) }}">
                             @forelse ($users as $user)
-                                <tr wire:key="user-row-{{ $user->id }}" wire:loading.remove>
+                                <tr wire:key="user-row-{{ $user->id }}">
                                     <td class="px-4 py-4 text-sm font-medium text-gray-700">
                                         <div class="flex items-center gap-x-3">
                                             <img class="object-cover w-10 h-10 rounded-full"
@@ -187,16 +200,11 @@ with(function () {
                                 </tr>
                             @empty
                             <tr>
-                                <td wire:loading.remove colspan="8" class="p-10 text-center">
+                                <td colspan="8" class="p-10 text-center">
                                     Tidak Ada Data
                                 </td>
                             </tr>
                             @endforelse
-                            <tr wire:loading>
-                                <td colspan="8" class="p-10 text-center animate-pulse">
-                                    Loading ...
-                                </td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -231,4 +239,3 @@ with(function () {
         </section>
     @endif
 </div>
-@endvolt
