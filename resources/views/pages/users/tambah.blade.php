@@ -1,8 +1,6 @@
 <?php
 
-use function Livewire\Volt\{state, rules, usesFileUploads, layout};
-
-layout('components.layouts.app');
+use function Livewire\Volt\{state, rules, usesFileUploads};
 
 usesFileUploads();
 
@@ -39,9 +37,14 @@ $simpan = function () {
 
 ?>
 
-{{-- Catatan: halaman ini satu komponen Volt utuh (setup PHP + template).
-     Jangan dibungkus <x-layouts.app> atau direktif fragment Volt. --}}
-<div class="max-w-3xl px-4 pt-24 pb-8 mx-auto sm:px-6 lg:px-8">
+{{-- Catatan: file ini halaman Folio (route otomatis /users/tambah).
+     Halaman Folio WAJIB memakai direktif @volt, kalau tidak Volt melempar
+     "The [@volt] directive is required when using Volt anonymous components in Folio pages".
+     Karena komponennya berupa fragment (bukan full-page component), layout dipasang
+     lewat <x-layouts.app>, bukan layout(). --}}
+<x-layouts.app>
+    @volt
+        <div class="max-w-3xl px-4 pt-24 pb-8 mx-auto sm:px-6 lg:px-8">
 
     {{-- Judul halaman --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -221,4 +224,6 @@ $simpan = function () {
             </button>
         </div>
     </form>
-</div>
+        </div>
+    @endvolt
+</x-layouts.app>
