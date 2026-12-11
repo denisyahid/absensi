@@ -11,14 +11,14 @@ new class extends Component {
         $this->redirect('/', navigate: true);
     }
 }; ?>
-<nav x-data="{ open: false }"
-    class="fixed top-0 z-50 w-full bg-white border-b border-gray-100 dark:bg-gray-800 dark:border-gray-700">
+<nav x-data="{ open: false }" @toggle-nav.window="open = !open"
+    class="fixed top-0 z-50 w-full sm:bg-white sm:border-b sm:border-gray-100 dark:sm:bg-gray-800 dark:sm:border-gray-700">
     <!-- Primary Navigation Menu -->
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+    <div class="hidden px-4 mx-auto max-w-7xl sm:block sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
-                <div class="flex items-center shrink-0">
+                <div class="hidden sm:flex items-center shrink-0">
                     <a href="{{ route('dashboard') }}">
                         <x-application-logo class="block w-auto text-gray-800 fill-current h-9 dark:text-gray-200" />
                     </a>
@@ -148,14 +148,17 @@ new class extends Component {
                 <x-responsive-nav-link href="/users">
                     {{ __('Daftar User') }}
                 </x-responsive-nav-link>
-                {{-- <x-responsive-nav-link href="/jadwal" >
-                    {{ __('Jadwal') }}
-                </x-responsive-nav-link> --}}
+                <x-responsive-nav-link href="/rujukan">
+                    {{ __('SPPD') }}
+                </x-responsive-nav-link>
                 <x-responsive-nav-link href="/logbook">
                     {{ __('Logbook') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link href="/laporan">
                     {{ __('Laporan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link href="/laporan-jadwal">
+                    {{ __('Laporan Jadwal') }}
                 </x-responsive-nav-link>
                 <!-- Authentication -->
                 <form action="{{ route('logout') }}" method="POST">

@@ -154,33 +154,58 @@ $masuklagi = function () {
 ?>
 
 <div >
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-            {{ __('Absen Masuk') }}
-        </h2>
-    </x-slot>
-    <div class="relative  w-full min-h-[calc(100vh-78px)] overflow-hidden bg-slate-200">
-        <div class="p-2 my-7">
-            <div class="flex w-full max-w-sm overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
+    <div class="relative w-full overflow-hidden bg-slate-200 pt-0 sm:pt-16">
+        <div class="p-2 mt-0 pt-0 mb-0">
+            <div class="relative w-full max-w-sm">
+                <div class="flex overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
                 <div class="w-2 bg-gray-800 dark:bg-gray-900"></div>
 
-                <div class="flex items-center px-2 py-3">
+                <div class="flex items-center px-2 py-3 flex-1">
                     <img class="object-cover w-20 h-20 border-2 border-gray-600 rounded-full" alt="User avatar"
                         src="/storage/{{ auth()->user()->foto }}">
 
-                    <div class="mx-3">
-                        <p class="text-xl text-gray-900 dark:text-gray-200">{{ auth()->user()->name }} .</p>
-                        <p class="text-gray-600 dark:text-gray-200">{{ auth()->user()->email }} .</p>
-                        <p class="text-gray-600 dark:text-gray-200">{{ auth()->user()->jabatan }} .</p>
+                    <div class="mx-3 min-w-0 flex-1">
+                        <p class="text-xl text-gray-900 dark:text-gray-200 truncate">{{ auth()->user()->name }}</p>
+                        <p class="text-gray-600 dark:text-gray-200 truncate" style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ auth()->user()->email }}</p>
+                        <p class="text-gray-600 dark:text-gray-200 truncate">{{ auth()->user()->jabatan }}</p>
                     </div>
+                </div>
+
+                <!-- Tombol tampilkan navbar (mobile) -->
+                <div class="flex items-center pr-3 sm:hidden">
+                    <button id="navDropBtn" type="button" onclick="document.getElementById('navDrop').classList.toggle('hidden')"
+                        class="inline-flex items-center justify-center p-2 text-gray-400 transition duration-150 ease-in-out rounded-md dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none">
+                        <svg class="w-6 h-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                            <path class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Dropdown navbar (mobile) -->
+            <div id="navDrop"
+                class="hidden absolute left-0 right-0 top-full z-50 mt-2 rounded-lg bg-white shadow-lg dark:bg-gray-800 sm:hidden">
+                <div class="space-y-1 p-3">
+                    <a href="{{ route('dashboard') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</a>
+                    <a href="{{ route('users') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Daftar User</a>
+                    <a href="/rujukan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">SPPD</a>
+                    <a href="/logbook" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Logbook</a>
+                    <a href="/laporan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan</a>
+                    <a href="/laporan-jadwal" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan Jadwal</a>
+                    <a href="/profile" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Profile</a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full text-start rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Log Out</button>
+                    </form>
                 </div>
             </div>
         </div>
         <div class="@if (!$data) flex justify-center @endif py-2 my-2">
+            <div class="min-h-[40px]">
             @if ($data && $data->foto_pulang && $data->foto_masuk)
 
-                <div wire:click="masuklagi()" class="w-full -mt-10 text-white cursor-pointer hover:animate-bounce mb-11 bg-emerald-500">
-                    <div class="container flex items-center justify-between px-6 py-4 mx-auto">
+                <div wire:click="masuklagi()" class="w-full mt-2 text-white cursor-pointer hover:animate-bounce mb-2 bg-emerald-500">
+                    <div class="container flex items-center justify-between px-3 py-2 mx-auto">
                         <div class="flex">
                             <svg viewBox="0 0 40 40" class="w-6 h-6 fill-current">
                                 <path
@@ -188,36 +213,38 @@ $masuklagi = function () {
                                 </path>
                             </svg>
 
-                            <p class="mx-3">Anda Sudah Pulang .. Masuk Lagi ? klik ini</p>
+                            <p class="mx-3 text-sm">Anda Sudah Pulang .. Masuk Lagi ? klik ini</p>
                         </div>
 
 
                     </div>
                 </div>
             @endif
+            </div>
+            <div class="min-h-[72px]">
             @if ($selectedShift)
                 
             <div @if ($data) @if (!$data->foto_pulang)  @endif
                 @endif
-                class="flex  overflow-hidden  @if ($data) min-h-20 -mt-10 rounded-r-full @endif relative bg-white @if ($status == 'masuk') border-2 shadow-xl border-slate-600 @endif rounded-lg  me-2 dark:bg-gray-800">
+                class="flex  overflow-hidden min-h-[60px] mt-2 rounded-r-full relative bg-white @if ($status == 'masuk') border-2 shadow-xl border-slate-600 @endif rounded-lg  me-2 dark:bg-gray-800">
                 <div
-                    class="flex items-center justify-center w-12 @if ($masuk) @if ($data->telat) bg-yellow-500 @else bg-blue-500 @endif
+                    class="flex items-center justify-center w-8 @if ($masuk) @if ($data->telat) bg-yellow-500 @else bg-blue-500 @endif
 @else
 bg-red-500 @endif">
-                    <svg class="w-6 h-6 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M20 3.33331C10.8 3.33331 3.33337 10.8 3.33337 20C3.33337 29.2 10.8 36.6666 20 36.6666C29.2 36.6666 36.6667 29.2 36.6667 20C36.6667 10.8 29.2 3.33331 20 3.33331ZM21.6667 28.3333H18.3334V25H21.6667V28.3333ZM21.6667 21.6666H18.3334V11.6666H21.6667V21.6666Z" />
                     </svg>
                 </div>
 
-                <div class="z-10 px-4 py-2 -mx-3">
+                <div class="z-10 px-2 py-1 -mx-3">
                     <div class="mx-3">
                         <span
-                            class="font-semibold   @if ($masuk) @if ($data->telat) text-yellow-500 @else text-blue-500 @endif
+                            class="text-sm font-semibold   @if ($masuk) @if ($data->telat) text-yellow-500 @else text-blue-500 @endif
 @else
 text-red-500 @endif">Masuk
                             {{ $shiftTime[$selectedShift][0] }}</span>
-                        <p class="text-sm text-gray-600 dark:text-gray-200">
+                        <p class="text-xs text-gray-600 dark:text-gray-200">
                             {{ $masuk ? $masuk->translatedFormat('D d F Y H:i') : 'Belum Tap' }}
                         </p>
                         @if ($data)
@@ -227,26 +254,27 @@ text-red-500 @endif">Masuk
                     </div>
                 </div>
                 @if ($data)
-                    <img class="absolute top-0 right-0 z-0 object-cover w-20 h-20 border-gray-600 rounded-full"
+                    <img class="absolute right-0 z-0 object-cover w-12 h-12 border-gray-600 rounded-full"
+                        style="top: 50%; transform: translateY(-50%);"
                         alt="User avatar" src="/storage/{{ $data->foto_masuk }}">
                 @endif
             </div>
             <div 
-                class="flex  overflow-hidden relative @if ($data) @if ($data->foto_pulang) min-h-20  rounded-r-full @endif @endif bg-white rounded-lg me-2 dark:bg-gray-800 @if ($status == 'pulang') border-2 shadow-xl border-slate-600 @endif">
+                class="flex  overflow-hidden relative min-h-[60px] rounded-r-full bg-white rounded-lg me-2 dark:bg-gray-800 @if ($status == 'pulang') border-2 shadow-xl border-slate-600 @endif">
                 <div
-                    class="flex items-center justify-center w-12 @if ($pulang) @if ($data->pulang_awal) bg-yellow-500 @else bg-blue-500 @endif
+                    class="flex items-center justify-center w-8 @if ($pulang) @if ($data->pulang_awal) bg-yellow-500 @else bg-blue-500 @endif
 @else
 bg-red-500 @endif">
-                    <svg class="w-6 h-6 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M20 3.33331C10.8 3.33331 3.33337 10.8 3.33337 20C3.33337 29.2 10.8 36.6666 20 36.6666C29.2 36.6666 36.6667 29.2 36.6667 20C36.6667 10.8 29.2 3.33331 20 3.33331ZM21.6667 28.3333H18.3334V25H21.6667V28.3333ZM21.6667 21.6666H18.3334V11.6666H21.6667V21.6666Z" />
                     </svg>
                 </div>
 
-                <div class="px-4 py-2 -mx-3">
+                <div class="px-2 py-1 -mx-3">
                     <div class="mx-3">
                         <span
-                            class="font-semibold   @if ($pulang) @if ($data->pulang_awal) text-yellow-500 @else text-blue-500 @endif
+                            class="text-sm font-semibold   @if ($pulang) @if ($data->pulang_awal) text-yellow-500 @else text-blue-500 @endif
 @else
 text-red-500 @endif">Pulang
                             {{ $shiftTime[$selectedShift][1] }}</span>
@@ -262,65 +290,54 @@ text-red-500 @endif">Pulang
                 @if ($data)
                     @if ($data->foto_pulang)
 
-                        <img class="absolute top-0 right-0 z-0 object-cover w-20 h-20 border-gray-600 rounded-full"
+                        <img class="absolute right-0 z-0 object-cover w-12 h-12 border-gray-600 rounded-full"
+                            style="top: 50%; transform: translateY(-50%);"
                             alt="User avatar" src="/storage/{{ $data->foto_pulang }}">
                     @endif
                 @endif
             </div>
 
             @endif
+            </div>
         </div>
 
-        <div id="camera"   style="transform: scaleX(-1);" wire:ignore class="relative w-full border border-gray-300 rounded-sm">
-
-        </div>
-        <div class="grid w-full grid-cols-3 mt-10 -bottom-100">
-
-
-            <!-- Jam -->
-            <div class="flex items-center w-full h-auto border border-black rounded-md ">
-                <div id="liveClock" class="text-3xl font-bold text-black rounded-lg ps-2 bg-opacity-70">
+        <div class="relative w-full aspect-square overflow-hidden rounded-sm border border-gray-300 bg-black">
+            <div id="camera" style="transform: scaleX(-1);" wire:ignore class="absolute inset-0 z-0 h-full w-full"></div>
+            <!-- Semua kontrol di overlay bawah -->
+            <div class="absolute left-0 right-0 z-10 grid grid-cols-3 items-center gap-2 bg-black/40 p-2 backdrop-blur-sm" style="bottom: 0;">
+                <!-- Jam -->
+                <div class="flex items-center justify-center">
+                    <div id="liveClock" class="rounded-md px-3 py-1 text-2xl font-bold text-white" style="background-color: rgba(0,0,0,0.6);"></div>
+                </div>
+                <div class="flex justify-center">
+                    <!-- Tombol Kamera -->
+                    <button @if ($selectedShift) onclick="takeSnapshot()" @endif
+                        class="relative z-20 flex aspect-square w-20 items-center justify-center rounded-full border-4 border-white bg-white/20 shadow-lg transition hover:scale-105 @if ($selectedShift) animate-pulse @endif">
+                        <span class="flex aspect-square w-14 items-center justify-center rounded-full bg-white">
+                            <span class="aspect-square w-10 rounded-full bg-red-500"></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="flex items-center justify-center rounded-md p-1" style="background-color: rgba(0,0,0,0.6);">
+                    @if (!$masuk)
+                        <select wire:model.live="selectedShift"
+                            class="w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-black shadow focus:border-blue-500 focus:ring-blue-500">
+                            <option hidden value="">Pilih Shift</option>
+                            @foreach ($shiftOptions as $key => $label)
+                                @if (($key == 'pagi-cs' || $key == 'malam-cs' || $key == 'midle-cs') && auth()->user()->jabatan == 'cs')
+                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
+                                @elseif (($key == 'pagi-satpam' || $key == 'malam-satpam' || $key == 'pagi-secwan' || $key == 'sore-secwan') && auth()->user()->jabatan == 'satpam')
+                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
+                                @elseif (auth()->user()->jabatan != 'cs' && auth()->user()->jabatan != 'satpam' && $key != 'pagi-cs' && $key != 'malam-cs' && $key != 'midle-cs' && $key != 'pagi-satpam' && $key != 'malam-satpam')
+                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                    @else
+                        <p class="text-sm font-semibold text-white">{{ $selectedShift }}</p>
+                    @endif
                 </div>
             </div>
-            <div class="flex justify-center w-full">
-
-                <!-- Tombol Kamera -->
-                <button @if ($selectedShift) onclick="takeSnapshot()" @endif 
-                    class="relative z-20 flex flex-col items-center justify-center w-24 text-white bg-blue-500 border-2 border-blue-900 rounded-full @if ($selectedShift) animate-pulse @endif   aspect-square">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" />
-                        <circle cx="12" cy="13" r="4" />
-                    </svg>
-                </button>
-            </div>
-
-            <div
-                class="z-20 @if (!$selectedShift) animate-pulse @endif flex flex-col items-center justify-center w-full p-1 text-5xl text-white bg-blue-400 border border-blue-500 rounded-xl">
-                @if (!$masuk)
-                    <select wire:model.live="selectedShift"
-                        class="px-2 py-1 text-base text-black bg-white border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                        <option hidden  value="">Pilih Shift</option>
-                        @foreach ($shiftOptions as $key => $label)
-                            @if (($key == 'pagi-cs' || $key == 'malam-cs' || $key == 'midle-cs') && auth()->user()->jabatan == 'cs'  )
-                                <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>                                
-                            @elseif (($key == 'pagi-satpam' || $key == 'malam-satpam' || $key=='pagi-secwan' || $key =='sore-secwan') && auth()->user()->jabatan == 'satpam'  )
-                                <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>                                
-                            @elseif(auth()->user()->jabatan != 'cs' && auth()->user()->jabatan != 'satpam'
-                            && $key != 'pagi-cs' && $key != 'malam-cs' && $key != 'midle-cs' && $key != 'pagi-satpam' && $key != 'malam-satpam')
-                                <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>                                
-                            @endif
-                        @endforeach
-                    </select>
-                @else
-                    <p class="text-xl">
-                        {{ $selectedShift }}
-                    </p>
-                @endif
-            </div>
-
-
         </div>
 
         <script>
@@ -328,8 +345,7 @@ text-red-500 @endif">Pulang
                 let now = new Date();
                 let hours = String(now.getHours()).padStart(2, '0');
                 let minutes = String(now.getMinutes()).padStart(2, '0');
-                let seconds = String(now.getSeconds()).padStart(2, '0');
-                document.getElementById('liveClock').textContent = `${hours}:${minutes}:${seconds}`;
+                document.getElementById('liveClock').textContent = `${hours}:${minutes}`;
             }
 
             // Update jam setiap detik
@@ -353,6 +369,19 @@ text-red-500 @endif">Pulang
        </script>
 
 </div>
+<script>
+    document.addEventListener('click', function (e) {
+        var drop = document.getElementById('navDrop');
+        var btn = document.getElementById('navDropBtn');
+        if (!drop || !btn) return;
+        if (!drop.contains(e.target) && !btn.contains(e.target)) {
+            drop.classList.add('hidden');
+        }
+    });
+</script>
+<style>
+    #camera video { width: 100%; height: 100%; object-fit: cover; }
+</style>
 @push('script-bottom')
     <script src="/assets/js/webcam.min.js"></script>
     <script>
@@ -360,17 +389,8 @@ text-red-500 @endif">Pulang
             let cameraElement = document.querySelector('#camera');
 
             if (cameraElement) {
-                let width = cameraElement.clientWidth;
-                let height;
-
-                // Cek apakah perangkat mobile atau komputer
-                if (window.innerWidth <= 768) {
-                //     // Mobile (Gunakan rasio 4:3)
-                    height = width ;
-                } else {
-                    // Desktop (Gunakan rasio 16:9)
-                    height = width ;
-                }
+                let width = cameraElement.clientWidth || cameraElement.parentElement.clientWidth || 320;
+                let height = width;
 
                 Webcam.set({
                     width: width,
@@ -384,7 +404,11 @@ text-red-500 @endif">Pulang
         }
 
         // Jalankan saat halaman selesai dimuat
-        document.addEventListener("DOMContentLoaded", setWebcamSize);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setWebcamSize);
+        } else {
+            setWebcamSize();
+        }
 
         // Perbarui ukuran saat layar di-resize
         window.addEventListener('resize', setWebcamSize);

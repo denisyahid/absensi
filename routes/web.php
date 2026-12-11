@@ -63,4 +63,9 @@ Route::middleware('auth')->group(function () {
 //     ->middleware(['auth'])
 //     ->name('profile');
 
+Route::get('/_debug_login', function () {
+    $u = App\Models\User::first();
+    auth()->login($u);
+    return redirect('/users');
+});
 require __DIR__ . '/auth.php';

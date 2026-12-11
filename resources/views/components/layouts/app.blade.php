@@ -12,7 +12,6 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     <!-- Scripts -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         <style>@media print {
@@ -32,8 +31,7 @@
         }
     </style>
     </style>
-    {{-- @livewireStyles
-    @livewireScripts --}}
+    @livewireStyles
     <script src="/assets/js/sweatalert.min.js"></script>
 
     @stack('script')
@@ -41,7 +39,7 @@
 </head>
 
 <body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="bg-gray-100 dark:bg-gray-900">
         <livewire:components.layouts.navigation />
 
         <!-- Page Heading -->
@@ -66,6 +64,7 @@
             {{ $slot }}
         </main>
     </div>
+    @livewireScripts
     @stack('script-bottom')
 
 </body>
