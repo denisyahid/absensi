@@ -61,7 +61,7 @@ with(function () {
      Jangan membungkus template ini dengan direktif fragment Volt, karena isi halaman
      akan dirender sebagai komponen Livewire terpisah dari komponen yang memegang
      state search/filter -> URL berubah tapi tabel tidak ikut ter-refresh. --}}
-<div wire:key="users-page">
+<div wire:key="users-page" class="pt-20">
     <div class="flex flex-wrap items-center justify-between w-full gap-3 px-10 mt-6">
         <div>
             <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
