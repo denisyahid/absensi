@@ -219,12 +219,15 @@ state([
                                                 class="relative w-full p-2 mb-1 text-xs bg-white border border-gray-200 rounded-xl text-start">
                                                
                                                    <p class="absolute -right-4 -top-4">
-                                                        <img id="openModal{{ $s->id }}" class="object-cover w-8 h-8 border-2 border-blue-300 rounded-full"
+                                                        <img id="openModal{{ $s->id }}" class="object-cover w-8 h-8 border-2 border-blue-300 rounded-full cursor-pointer"
+                                                            onclick="document.getElementById('modal{{ $s->id }}').classList.remove('hidden')"
                                                             src="/storage/{{ ($s->foto_pulang) ? $s->foto_pulang : $s->foto_masuk }}" alt="">
                                                     </p>
                                                 
                                                     <!-- Modal -->
-                                                    <div id="modal{{ $s->id }}" class="fixed inset-0 z-10 hidden overflow-y-auto bg-black bg-opacity-50">
+                                                    <div id="modal{{ $s->id }}"
+                                                        onclick="if (event.target === this) this.classList.add('hidden')"
+                                                        class="fixed inset-0 z-10 hidden overflow-y-auto bg-black bg-opacity-50">
                                                         <div class="flex items-center justify-center min-h-screen">
                                                             <div class="p-6 bg-white rounded-lg shadow-lg">
                                                                 <h2 class="text-lg font-semibold">Foto Masuk dan Pulang</h2>
@@ -232,26 +235,13 @@ state([
                                                                     <img src="/storage/{{ $s->foto_masuk }}" class="w-full" alt="">
                                                                     <img src="/storage/{{ $s->foto_pulang }}" class="w-full" alt="">
                                                                 </div>
-                                                                <button id="closeModal{{ $s->id }}" class="px-4 py-2 mt-4 text-white bg-red-500">Tutup</button>
+                                                                <button id="closeModal{{ $s->id }}"
+                                                                    onclick="document.getElementById('modal{{ $s->id }}').classList.add('hidden')"
+                                                                    class="px-4 py-2 mt-4 text-white bg-red-500 rounded">Tutup</button>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 
-                                                <script>
-                                                    document.addEventListener("DOMContentLoaded", function () {
-                                                        let openModal = document.getElementById("openModal{{ $s->id }}");
-                                                        let closeModal = document.getElementById("closeModal{{ $s->id }}");
-                                                        let modal = document.getElementById("modal{{ $s->id }}");
-                                                
-                                                        openModal.addEventListener("click", function () {
-                                                            modal.classList.remove("hidden");
-                                                        });
-                                                
-                                                        closeModal.addEventListener("click", function () {
-                                                            modal.classList.add("hidden");
-                                                        });
-                                                    });
-                                                </script>
                                                 
                                                 <p class="w-full mb-1 text-center border-b">
                                                     {{ $s->status_shift . $shiftIcons[$s->status_shift] }}
