@@ -34,6 +34,16 @@ state([
     'pesan' => '',
     // Toleransi keterlambatan (menit). Terlambat <= nilai ini dianggap TIDAK telat.
     'toleransiTelat' => 5,
+    // Pilihan izin (bukan shift): absen diganti keterangan + foto bukti
+    'jenisIzin' => [
+        'sakit' => 'Sakit',
+        'izin' => 'Izin',
+        'cuti' => 'Cuti',
+        'keperluan' => 'Keperluan Pribadi',
+        'dinas' => 'Dinas Luar',
+    ],
+    'izinKeterangan' => '',
+    'izinFoto' => null,
     'shiftOptions' => [
         // 'nonshift-puasa' => 'Non shift Puasa',
         'nonshift' => 'Non shift',
@@ -66,7 +76,35 @@ state([
     'selectedShift' => $data ? $data->status_shift : '',
     'status' => $data ? 'pulang' : 'masuk',
 ]);
+// Izin / sakit yang berlaku hari ini (kalau ada, kartu Masuk/Pulang diganti keterangan izin)
+with(function () {
+    $izinHariIni = null;
+
+    if (\Illuminate\Support\Facades\Schema::hasTable('izins')) {
+        $izinHariIni = App\Models\Izin::where('user_id', auth()->id())
+            ->whereDate('tanggal', '<=', now()->toDateString())
+            ->where(function ($query) {
+                $query
+                    ->whereDate('tanggal_selesai', '>=', now()->toDateString())
+                    ->orWhere(function ($sub) {
+                        $sub->whereNull('tanggal_selesai')->whereDate('tanggal', now()->toDateString());
+                    });
+            })
+            ->latest('tanggal')
+            ->first();
+    }
+
+    return [
+        'izinHariIni' => $izinHariIni,
+    ];
+});
+
 $capture = function ($data) {
+    // Mode izin: foto surat/bukti disimpan sebagai data izin, bukan absensi
+    if (array_key_exists($this->selectedShift, $this->jenisIzin)) {
+        return $this->simpanIzinKamera($data);
+    }
+
     $image = str_replace('data:image/png;base64,', '', $data);
     $image = str_replace(' ', '+', $image);
     $imageName = 'absensi_'.auth()->user()->name . time() . '.png';
@@ -154,6 +192,70 @@ $capture = function ($data) {
     return $this->redirect('/dashboard');
 };
 
+// Simpan izin dari foto kamera (base64)
+$simpanIzinKamera = function ($data) {
+    $this->validate(
+        [
+            'izinKeterangan' => 'required|min:3|max:500',
+        ],
+        [
+            'izinKeterangan.required' => 'Keterangan wajib diisi, contoh: demam / surat dokter.',
+            'izinKeterangan.min' => 'Keterangan minimal 3 karakter.',
+        ],
+    );
+
+    $image = str_replace('data:image/png;base64,', '', $data);
+    $image = str_replace(' ', '+', $image);
+    $imageName = 'izin_' . auth()->id() . '_' . time() . '.png';
+
+    \Illuminate\Support\Facades\Storage::disk('public')->put('izin/' . $imageName, base64_decode($image));
+
+    App\Models\Izin::create([
+        'user_id' => auth()->id(),
+        'tanggal' => now()->toDateString(),
+        'tanggal_selesai' => null,
+        'jenis' => $this->selectedShift,
+        'keterangan' => $this->izinKeterangan,
+        'foto' => 'izin/' . $imageName,
+    ]);
+
+    session()->flash('message', 'Izin berhasil disimpan!');
+    return $this->redirect('/dashboard');
+};
+
+// Simpan izin dari file yang diunggah (galeri / kamera HP)
+$simpanIzin = function () {
+    if (! array_key_exists($this->selectedShift, $this->jenisIzin)) {
+        return;
+    }
+
+    $this->validate(
+        [
+            'izinKeterangan' => 'required|min:3|max:500',
+            'izinFoto' => 'required|image|max:5120',
+        ],
+        [
+            'izinKeterangan.required' => 'Keterangan wajib diisi, contoh: demam / surat dokter.',
+            'izinKeterangan.min' => 'Keterangan minimal 3 karakter.',
+            'izinFoto.required' => 'Foto surat sakit / bukti keperluan wajib diunggah.',
+            'izinFoto.image' => 'Bukti harus berupa gambar (JPG/PNG).',
+            'izinFoto.max' => 'Ukuran foto maksimal 5 MB.',
+        ],
+    );
+
+    App\Models\Izin::create([
+        'user_id' => auth()->id(),
+        'tanggal' => now()->toDateString(),
+        'tanggal_selesai' => null,
+        'jenis' => $this->selectedShift,
+        'keterangan' => $this->izinKeterangan,
+        'foto' => $this->izinFoto->store('izin', 'public'),
+    ]);
+
+    session()->flash('message', 'Izin berhasil disimpan!');
+    return $this->redirect('/dashboard');
+};
+
 $masuklagi = function () {
     $this->data = null;
     $this->masuk = false;
@@ -231,7 +333,27 @@ $masuklagi = function () {
             @endif
             </div>
             <div class="min-h-[72px]">
-            @if ($selectedShift)
+            @if ($izinHariIni)
+                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                    <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
+                    <div class="flex-1 px-3 py-2">
+                        <p class="text-sm font-semibold text-purple-700 dark:text-purple-300">
+                            {{ $izinHariIni->labelJenis() }}
+                        </p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">
+                            {{ $izinHariIni->keterangan ?: 'Tanpa keterangan' }}
+                        </p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                            {{ \Carbon\Carbon::parse($izinHariIni->tanggal)->translatedFormat('d F Y') }}
+                            @if ($izinHariIni->tanggal_selesai)
+                                – {{ \Carbon\Carbon::parse($izinHariIni->tanggal_selesai)->translatedFormat('d F Y') }}
+                            @endif
+                        </p>
+                        <a href="/storage/{{ $izinHariIni->foto }}" target="_blank" rel="noopener"
+                            class="text-[11px] font-semibold text-purple-600 underline">Lihat bukti</a>
+                    </div>
+                </div>
+            @elseif ($selectedShift && !array_key_exists($selectedShift, $jenisIzin))
                 
             <div @if ($data) @if (!$data->foto_pulang)  @endif
                 @endif
@@ -341,6 +463,12 @@ text-red-500 @endif">Pulang
                                     <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
                                 @endif
                             @endforeach
+
+                            <optgroup label="Izin / Sakit (tanpa absen)">
+                                @foreach ($jenisIzin as $keyIzin => $labelIzin)
+                                    <option value="{{ $keyIzin }}">{{ $labelIzin }}</option>
+                                @endforeach
+                            </optgroup>
                         </select>
                     @else
                         <p class="text-sm font-semibold text-white">{{ $selectedShift }}</p>
@@ -348,6 +476,46 @@ text-red-500 @endif">Pulang
                 </div>
             </div>
         </div>
+
+        {{-- Panel izin: muncul saat memilih Sakit / Izin / Cuti pada dropdown --}}
+        @if ($selectedShift && array_key_exists($selectedShift, $jenisIzin) && !$masuk)
+            <div class="p-3 mt-2 border-2 border-purple-400 rounded-xl bg-purple-50 dark:bg-gray-800">
+                <p class="text-sm font-bold text-purple-700 dark:text-purple-300">
+                    {{ $jenisIzin[$selectedShift] }}
+                </p>
+                <p class="text-[11px] text-gray-600 dark:text-gray-400">
+                    Isi keterangan, lalu foto surat sakit / bukti keperluan lewat tombol kamera di atas
+                    atau unggah file di bawah.
+                </p>
+
+                <input type="text" wire:model="izinKeterangan" placeholder="Keterangan: contoh demam, surat dokter"
+                    class="w-full p-2 mt-2 text-sm text-gray-800 border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                @error('izinKeterangan')
+                    <span class="text-[11px] text-red-500">{{ $message }}</span>
+                @enderror
+
+                <label class="block mt-2 text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                    Foto surat / bukti (unggah file)
+                    <input type="file" wire:model="izinFoto" accept="image/*"
+                        class="w-full p-2 mt-1 text-xs border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                </label>
+                <div wire:loading wire:target="izinFoto" class="text-[10px] text-blue-500">Mengunggah foto...</div>
+                @error('izinFoto')
+                    <span class="block text-[11px] text-red-500">{{ $message }}</span>
+                @enderror
+
+                @if ($izinFoto)
+                    <img src="{{ $izinFoto->temporaryUrl() }}" alt="Pratinjau bukti"
+                        class="object-cover w-24 h-24 mt-2 border rounded">
+                @endif
+
+                <button type="button" wire:click="simpanIzin" wire:loading.attr="disabled"
+                    wire:target="izinFoto,simpanIzin"
+                    class="w-full py-2 mt-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                    Simpan Izin
+                </button>
+            </div>
+        @endif
 
         <script>
             (function () {
