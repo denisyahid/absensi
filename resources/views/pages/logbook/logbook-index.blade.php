@@ -108,14 +108,15 @@ $ganti = function ($userid, $day, $status) {
         }
     </script>
 
-        <div class="p-6 only-screen">
+        <div class="p-3 pb-10 only-screen sm:p-6">
             <div class="relative">
-                <!-- Tombol Geser Kiri -->
-                <button onclick="left()" class="absolute left-0 z-10 p-2 bg-gray-200 rounded-full shadow-md -top-2">
+                <!-- Tombol Geser Kiri (hanya desktop) -->
+                <button onclick="left()"
+                    class="absolute left-0 z-10 hidden p-2 bg-gray-200 rounded-full shadow-md -top-2 md:block">
                     ◀
                 </button>
 
-                <div class="absolute flex w-1/3 -top-2 left-1/3">
+                <div class="mb-3 flex w-full gap-2 md:absolute md:mb-0 md:w-1/3 md:-top-2 md:left-1/3">
                     {{-- <input type="text" name="" value=" {{ $year }}" id=""> --}}
                     <select class="w-1/2 text-xs rounded-xl" wire:model.live="year" id="year">
                         <option value="2025">2025</option>
@@ -140,11 +141,14 @@ $ganti = function ($userid, $day, $status) {
                         <option value="12">Desember</option>
                     </select>
                 </div>
-                <!-- Tombol Geser Kanan -->
-                <button onclick="right()" class="absolute right-0 z-10 p-2 bg-gray-200 rounded-full shadow-md -top-2">
+                <!-- Tombol Geser Kanan (hanya desktop) -->
+                <button onclick="right()"
+                    class="absolute right-0 z-10 hidden p-2 bg-gray-200 rounded-full shadow-md -top-2 md:block">
                     ▶
                 </button>
-                <div class="p-10 overflow-x-auto scroll-container">
+
+                {{-- Tampilan desktop: grid horizontal --}}
+                <div class="hidden p-4 overflow-x-auto scroll-container md:block">
                     <div class="flex gap-2 whitespace-nowrap">
                         <div class="p-3 min-w-[300px] max-w-[300px] text-center font-semibold rounded-md"></div>
                         @foreach ($days as $day)
@@ -214,13 +218,15 @@ $ganti = function ($userid, $day, $status) {
 
                                                     <p class="absolute -right-4 -top-4">
                                                         <img id="openModal{{ $s->id }}"
-                                                            class="object-cover w-8 h-8 border-2 border-blue-300 rounded-full"
+                                                            class="object-cover w-8 h-8 border-2 border-blue-300 rounded-full cursor-pointer"
+                                                            onclick="document.getElementById('modal{{ $s->id }}').classList.remove('hidden')"
                                                             src="/storage/{{ $s->foto_pulang ? $s->foto_pulang : $s->foto_masuk }}"
                                                             alt="">
                                                     </p>
 
                                                     <!-- Modal -->
                                                     <div id="modal{{ $s->id }}"
+                                                        onclick="if (event.target === this) this.classList.add('hidden')"
                                                         class="fixed inset-0 z-10 hidden overflow-y-auto bg-black bg-opacity-50">
                                                         <div class="flex items-center justify-center min-h-screen">
                                                             <div class="p-6 bg-white rounded-lg shadow-lg">
@@ -232,26 +238,11 @@ $ganti = function ($userid, $day, $status) {
                                                                         class="w-full" alt="">
                                                                 </div>
                                                                 <button id="closeModal{{ $s->id }}"
-                                                                    class="px-4 py-2 mt-4 text-white bg-red-500">Tutup</button>
+                                                                    onclick="document.getElementById('modal{{ $s->id }}').classList.add('hidden')"
+                                                                    class="px-4 py-2 mt-4 text-white bg-red-500 rounded">Tutup</button>
                                                             </div>
                                                         </div>
                                                     </div>
-
-                                                    <script>
-                                                        document.addEventListener("DOMContentLoaded", function() {
-                                                            let openModal = document.getElementById("openModal{{ $s->id }}");
-                                                            let closeModal = document.getElementById("closeModal{{ $s->id }}");
-                                                            let modal = document.getElementById("modal{{ $s->id }}");
-
-                                                            openModal.addEventListener("click", function() {
-                                                                modal.classList.remove("hidden");
-                                                            });
-
-                                                            closeModal.addEventListener("click", function() {
-                                                                modal.classList.add("hidden");
-                                                            });
-                                                        });
-                                                    </script>
 
                                                     <p class="w-full mb-1 text-center border-b">
                                                         {{ $s->status_shift . $shiftIcons[$s->status_shift] }}
@@ -325,6 +316,118 @@ $ganti = function ($userid, $day, $status) {
 
 
 
+
+            <!-- Tampilan HP: daftar harian (tanpa scroll ke samping) -->
+            <div class="mt-3 space-y-4 md:hidden">
+                @php
+                    Carbon\Carbon::setLocale('id');
+                    $shiftIconsMobile = [
+                        'pagi' => '🌅',
+                        'siang' => '🌞',
+                        'malam' => '🌙',
+                        'malam-cs' => '🌙',
+                        'pagi-cs' => '🌅',
+                        'malam-satpam' => '🌙',
+                        'pagi-satpam' => '🌅',
+                        'nonshift' => '🌅',
+                        'nonshift-puasa' => '🌅',
+                        'libur' => '❌',
+                    ];
+                @endphp
+
+                @forelse ($users as $user)
+                    @php
+                        $hariMobile = collect($days)->reverse()->filter(function ($day) use ($user, $year, $month, $logbook) {
+                            $tanggal = Carbon\Carbon::create($year, $month, $day);
+                            $formatted = $tanggal->format('Y-m-d');
+
+                            $punyaAbsen = $user->allabsen->contains(function ($absen) use ($formatted) {
+                                return $absen->jam_masuk &&
+                                    Carbon\Carbon::parse($absen->jam_masuk)->format('Y-m-d') === $formatted;
+                            });
+
+                            $punyaLog = $logbook
+                                ->where('user_id', $user->id)
+                                ->where('tanggal', $formatted)
+                                ->isNotEmpty();
+
+                            return $punyaAbsen || $punyaLog;
+                        });
+                    @endphp
+
+                    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <div class="flex items-center gap-3 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
+                            <img class="h-10 w-10 flex-none rounded-full object-cover" src="/storage/{{ $user->foto }}"
+                                alt="">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-gray-800 dark:text-white">
+                                    {{ $user->name }}</p>
+                                <p class="truncate text-xs text-yellow-600 dark:text-gray-400">{{ $user->jabatan }}</p>
+                            </div>
+                        </div>
+
+                        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                            @forelse ($hariMobile as $day)
+                                @php
+                                    $tanggal = Carbon\Carbon::create($year, $month, $day);
+                                    $formattedTanggal = $tanggal->format('Y-m-d');
+
+                                    $shift = $user->allabsen->filter(function ($absen) use ($formattedTanggal) {
+                                        return $absen->jam_masuk &&
+                                            Carbon\Carbon::parse($absen->jam_masuk)->format('Y-m-d') === $formattedTanggal;
+                                    });
+
+                                    $log = $logbook
+                                        ->where('user_id', $user->id)
+                                        ->where('tanggal', $formattedTanggal)
+                                        ->first();
+                                @endphp
+
+                                <div class="px-3 py-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-xs font-semibold text-gray-800 dark:text-white">
+                                            {{ $tanggal->translatedFormat('D, d M Y') }}
+                                        </p>
+                                        @if ($tanggal->isToday())
+                                            <span class="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                Hari ini
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @foreach ($shift as $s)
+                                        <p class="mt-1 text-[11px] text-gray-600 dark:text-gray-300">
+                                            {{ $shiftIconsMobile[$s->status_shift] ?? '' }} {{ $s->status_shift }}
+                                            ·
+                                            {{ $s->jam_masuk->format('H:i') }}–{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'Belum' }}
+                                        </p>
+                                    @endforeach
+
+                                    @if ($log)
+                                        <a href="/logbook/{{ $log->id }}" wire:navigate
+                                            class="mt-2 block w-full rounded-lg bg-green-500 px-3 py-2 text-center text-xs font-semibold text-white active:bg-green-600">
+                                            Lihat Logbook
+                                        </a>
+                                    @else
+                                        <a href="/logbook/isi?tanggal={{ $tanggal->format('d-m-Y') }}" wire:navigate
+                                            class="mt-2 block w-full rounded-lg bg-blue-500 px-3 py-2 text-center text-xs font-semibold text-white active:bg-blue-600">
+                                            Isi Logbook
+                                        </a>
+                                    @endif
+                                </div>
+                            @empty
+                                <div class="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
+                                    Belum ada absensi / logbook bulan ini.
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                @empty
+                    <div class="rounded-xl border border-gray-200 bg-white p-4 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                        Belum ada data karyawan.
+                    </div>
+                @endforelse
+            </div>
             </div>
             <div>
                 {{ $users->links() }}
