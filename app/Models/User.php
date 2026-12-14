@@ -71,6 +71,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Absen::class, 'user_id');
     }
+
+    /**
+     * Izin / sakit / cuti beserta bukti foto.
+     */
+    public function izins()
+    {
+        return $this->hasMany(Izin::class, 'user_id');
+    }
     public function absen()
     {
         $data = $this->hasMany(Absen::class, 'user_id');
