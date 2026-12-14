@@ -204,7 +204,7 @@ $ganti = function ($userid, $day, $status) {
                                     <div class="w-[400px] mt-6 text-center">
                                         <!-- ===== BAGIAN TANDA TANGAN (DIUBAH) ===== -->
                                         <!-- Dropdown pilihan pejabat -->
-                                        <select id="pejabatSelect" class="w-full mb-2 p-1 text-sm border rounded focus:outline-none">
+                                        <select id="pejabatSelect" onchange="updatePejabat(this.value)" class="w-full mb-2 p-1 text-sm border rounded focus:outline-none">
                                             <option value="">-- Pilih Pejabat --</option>
                                             <option value="rahmat" selected>Rahmat Budiana, S.Kep., Ners, MSi</option>
                                             <option value="hadi">Hadi Hadiansyah, Amk</option>
@@ -247,59 +247,77 @@ $ganti = function ($userid, $day, $status) {
 
     <!-- JavaScript untuk dropdown pejabat -->
     <script>
-        // Data pejabat
-        const pejabatData = {
-            rahmat: {
-                jabatan: 'Kepala Seksi Penunjang Medis dan Farmasi',
-                nama: 'Rahmat Budiana, S.Kep., Ners, MSi',
-                nip: 'NIP: 198204092005011004'
-            },
-            hadi: {
-                jabatan: 'Kasubbag Tata Usaha',
-                nama: 'Hadi Hadiansyah, Amk',
-                nip: 'NIP: 198104272008011004'
-            },
-            joses: {
-                jabatan: 'Kepala Seksi Pelayanan Medik Dan Keperawatan Serta Kebidanan',
-                nama: 'dr. Joses Terabunan Alvela',
-                nip: 'NIP: 198812202022031002'
-            }
-        };
+        // Dibungkus IIFE + dipasang lewat atribut onchange di <select> supaya tetap
+        // berjalan walau halaman dibuka lewat navigasi SPA (Livewire) atau back/forward,
+        // yaitu kondisi ketika event DOMContentLoaded tidak terpicu lagi.
+        (function () {
+            const pejabatData = {
+                rahmat: {
+                    jabatan: 'Kepala Seksi Penunjang Medis dan Farmasi',
+                    nama: 'Rahmat Budiana, S.Kep., Ners, MSi',
+                    nip: 'NIP: 198204092005011004'
+                },
+                hadi: {
+                    jabatan: 'Kasubbag Tata Usaha',
+                    nama: 'Hadi Hadiansyah, Amk',
+                    nip: 'NIP: 198104272008011004'
+                },
+                joses: {
+                    jabatan: 'Kepala Seksi Pelayanan Medik Dan Keperawatan Serta Kebidanan',
+                    nama: 'dr. Joses Terabunan Alvela',
+                    nip: 'NIP: 198812202022031002'
+                }
+            };
 
-        // Ambil elemen setelah halaman siap
-        document.addEventListener('DOMContentLoaded', function () {
-            const select = document.getElementById('pejabatSelect');
-            const jabatanInput = document.getElementById('jabatanInput');
-            const namaInput = document.getElementById('namaInput');
-            const nipInput = document.getElementById('nipInput');
+            function isiPejabat(key) {
+                const jabatanInput = document.getElementById('jabatanInput');
+                const namaInput = document.getElementById('namaInput');
+                const nipInput = document.getElementById('nipInput');
 
-            // Event perubahan dropdown
-            select.addEventListener('change', function () {
-                const key = this.value;
+                if (!jabatanInput || !namaInput || !nipInput) {
+                    return;
+                }
+
                 if (key && pejabatData[key]) {
-                    const data = pejabatData[key];
-                    jabatanInput.value = data.jabatan;
-                    namaInput.value = data.nama;
-                    nipInput.value = data.nip;
+                    jabatanInput.value = pejabatData[key].jabatan;
+                    namaInput.value = pejabatData[key].nama;
+                    nipInput.value = pejabatData[key].nip;
                 } else {
-                    // Jika pilih kosong, kosongkan (opsional)
                     jabatanInput.value = '';
                     namaInput.value = '';
                     nipInput.value = '';
                 }
-            });
+            }
 
-            // Trigger awal agar value default (Rahmat) terisi (karena sudah ada selected)
-            // Namun jika ingin memastikan, panggil change secara manual
-            // select.dispatchEvent(new Event('change'));
-        });
+            // Dipanggil dari atribut onchange pada <select id="pejabatSelect">
+            window.updatePejabat = function (key) {
+                isiPejabat(key);
+            };
 
-        // Fungsi print yang sudah ada
+            // Samakan input dengan pilihan dropdown setiap kali halaman tampil
+            function sinkronkan() {
+                const select = document.getElementById('pejabatSelect');
+
+                if (select && select.value) {
+                    isiPejabat(select.value);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', sinkronkan);
+            } else {
+                sinkronkan();
+            }
+
+            document.addEventListener('livewire:navigated', sinkronkan);
+        })();
+
+        // Fungsi print
         function hideAndPrint() {
-            document.getElementById("printButton").style.display = "none";
+            document.getElementById('printButton').style.display = 'none';
             window.print();
             setTimeout(() => {
-                document.getElementById("printButton").style.display = "block";
+                document.getElementById('printButton').style.display = 'block';
             }, 1000);
         }
     </script>

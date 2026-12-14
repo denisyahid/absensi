@@ -66,7 +66,8 @@ $ganti = function ($userid, $day, $status) {
         <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
             Daftar Jadwal Karyawan
         </h2>
-        <a href="/logbook/pdf" wire:navigate class="p-2 text-xs text-white bg-green-500 rounded">Laporan </a>
+        {{-- Sengaja tanpa wire:navigate: halaman cetak dimuat penuh agar script-nya ikut jalan --}}
+        <a href="/logbook/pdf" class="p-2 text-xs text-white bg-green-500 rounded">Laporan</a>
     </div>
 </x-slot>
 
