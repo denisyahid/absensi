@@ -417,17 +417,225 @@ function hapus_foto(?string $path): void
     }
 }
 
+function foto_fisik(string $path): string
+{
+    return rtrim((string) cfg('storage_public'), '/') . '/' . ltrim($path, '/');
+}
+
+/**
+ * URL foto: pakai /storage kalau file-nya memang bisa diakses web server,
+ * kalau tidak (symlink storage:link belum ada / docroot bukan public/)
+ * dialirkan lewat foto.php supaya tidak 404.
+ */
 function url_foto(?string $path): string
 {
-    return rtrim((string) cfg('storage_url'), '/') . '/' . ltrim((string) $path, '/');
+    $path = ltrim((string) $path, '/');
+
+    if ($path === '') {
+        return '';
+    }
+
+    $paksa = trim((string) cfg('storage_url', ''));
+
+    if ($paksa !== '') {
+        return rtrim($paksa, '/') . '/' . url_encode_path($path);
+    }
+
+    $kandidat = [
+        proyek_root() . '/public/storage/' . $path, // hasil php artisan storage:link
+        foto_fisik($path),                          // docroot = root project
+    ];
+
+    foreach ($kandidat as $file) {
+        $url = url_statis($file);
+
+        if ($url !== null) {
+            return $url;
+        }
+    }
+
+    return url_foto_proxy($path);
+}
+
+/** URL foto lewat foto.php (selalu bisa selama user login). */
+function url_foto_proxy(?string $path): string
+{
+    $path = ltrim((string) $path, '/');
+
+    if ($path === '') {
+        return '';
+    }
+
+    return url_native() . '/foto.php?p=' . str_replace('%2F', '/', rawurlencode($path));
 }
 
 // ---------------------------------------------------------------------------
-// Asset
+// Lokasi file & URL (supaya tidak 404 di semua jenis hosting)
 // ---------------------------------------------------------------------------
 
-/** URL CSS Tailwind hasil build Laravel; fallback ke CDN. */
-function css_url(): ?string
+function proyek_root(): string
+{
+    return dirname(__DIR__);
+}
+
+/** DOCUMENT_ROOT (folder yang benar-benar dilayani web server), atau null. */
+function docroot(): ?string
+{
+    static $hasil = false;
+
+    if ($hasil !== false) {
+        return $hasil;
+    }
+
+    $hasil = null;
+
+    foreach (['DOCUMENT_ROOT', 'CONTEXT_DOCUMENT_ROOT'] as $kunci) {
+        $dir = $_SERVER[$kunci] ?? '';
+
+        if (is_string($dir) && $dir !== '' && is_dir($dir)) {
+            $hasil = rtrim(str_replace('\\', '/', (string) realpath($dir)), '/');
+
+            break;
+        }
+    }
+
+    return $hasil;
+}
+
+/** Normalisasi path absolut tanpa me-resolve symlink. */
+function path_absolut(string $path): string
+{
+    $path = str_replace('\\', '/', $path);
+    $absolut = str_starts_with($path, '/');
+    $bagian = [];
+
+    foreach (explode('/', $path) as $seg) {
+        if ($seg === '' || $seg === '.') {
+            continue;
+        }
+
+        if ($seg === '..') {
+            array_pop($bagian);
+
+            continue;
+        }
+
+        $bagian[] = $seg;
+    }
+
+    return ($absolut ? '/' : '') . implode('/', $bagian);
+}
+
+/** Encode tiap segmen path jadi URL. */
+function url_encode_path(string $rel): string
+{
+    return implode('/', array_map('rawurlencode', explode('/', ltrim($rel, '/'))));
+}
+
+/** Path file fisik -> URL, hanya kalau file itu berada di dalam DOCUMENT_ROOT. */
+function url_statis(?string $fisik): ?string
+{
+    if ($fisik === null || $fisik === '' || ! is_file($fisik)) {
+        return null;
+    }
+
+    $root = docroot();
+
+    if ($root === null || $root === '') {
+        return null;
+    }
+
+    $kandidat = [path_absolut($fisik)];
+    $real = realpath($fisik);
+
+    if ($real !== false) {
+        $kandidat[] = str_replace('\\', '/', $real);
+    }
+
+    foreach ($kandidat as $path) {
+        if (str_starts_with($path, $root . '/')) {
+            return url_encode_path(substr($path, strlen($root)));
+        }
+    }
+
+    return null;
+}
+
+/** URL folder native (mis. "/native"), dipakai aset.php & foto.php. */
+function url_native(): string
+{
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/native/dashboard.php'));
+    $dir = rtrim(dirname($script), '/');
+
+    return $dir === '/' || $dir === '.' ? '' : $dir;
+}
+
+/** Cari file asset (js/webcam.min.js, img/favicon.ico, ...) di folder kandidat. */
+function cari_aset(string $rel): ?string
+{
+    $rel = ltrim(str_replace('\\', '/', $rel), '/');
+
+    foreach ((array) cfg('assets_dirs', []) as $dir) {
+        $file = rtrim((string) $dir, '/') . '/' . $rel;
+
+        if (is_file($file)) {
+            return $file;
+        }
+    }
+
+    return null;
+}
+
+/** Cari file hasil build Vite (mis. "assets/app-xxx.css"). */
+function cari_build(string $rel): ?string
+{
+    $rel = ltrim(str_replace('\\', '/', $rel), '/');
+
+    foreach ((array) cfg('build_dirs', []) as $dir) {
+        $file = rtrim((string) $dir, '/') . '/' . $rel;
+
+        if (is_file($file)) {
+            return $file;
+        }
+    }
+
+    return null;
+}
+
+/** URL asset: langsung kalau bisa diakses, kalau tidak dilayani aset.php. */
+function aset_url(string $rel): string
+{
+    $rel = ltrim($rel, '/');
+    $paksa = trim((string) cfg('assets_url', ''));
+
+    if ($paksa !== '') {
+        return rtrim($paksa, '/') . '/' . $rel;
+    }
+
+    $langsung = url_statis(cari_aset($rel));
+
+    if ($langsung !== null) {
+        return $langsung;
+    }
+
+    return url_native() . '/aset.php?f=' . rawurlencode($rel);
+}
+
+/** URL file hasil build Vite (CSS). */
+function build_url(string $rel): string
+{
+    $rel = ltrim($rel, '/');
+    $langsung = url_statis(cari_build($rel));
+
+    if ($langsung !== null) {
+        return $langsung;
+    }
+
+    return url_native() . '/aset.php?f=' . rawurlencode('build/' . $rel);
+}
+
+/** Nama file CSS hasil build Vite dari manifest, atau null. */
+function css_build_rel(): ?string
 {
     foreach ((array) cfg('manifest_paths', []) as $manifestPath) {
         if (! is_readable($manifestPath)) {
@@ -440,15 +648,39 @@ function css_url(): ?string
             continue;
         }
 
-        $entry = $manifest['resources/css/app.css'] ?? null;
-        $file = $entry['file'] ?? null;
+        $file = $manifest['resources/css/app.css']['file'] ?? null;
 
-        if ($file) {
-            return '/build/' . ltrim($file, '/');
+        if (is_string($file) && $file !== '') {
+            return ltrim($file, '/');
+        }
+
+        // Sebagian build menggabungkan CSS ke entry JS — cari file .css apa saja.
+        foreach ($manifest as $entry) {
+            $kandidat = is_array($entry) ? ($entry['file'] ?? null) : null;
+
+            if (is_string($kandidat) && str_ends_with($kandidat, '.css')) {
+                return ltrim($kandidat, '/');
+            }
         }
     }
 
     return null;
+}
+
+/**
+ * URL CSS Tailwind hasil build Laravel; null = pakai CDN.
+ * Kalau file hasil build tidak ada di server, kembalikan null supaya
+ * halaman tetap memakai Tailwind CDN (tidak berantakan).
+ */
+function css_url(): ?string
+{
+    $rel = css_build_rel();
+
+    if ($rel === null || cari_build($rel) === null) {
+        return null;
+    }
+
+    return build_url($rel);
 }
 
 function e($value): string

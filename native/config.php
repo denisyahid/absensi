@@ -23,8 +23,10 @@ return [
     // ===== Storage =====
     // Folder fisik hasil `php artisan storage:link` (storage/app/public)
     'storage_public' => dirname(__DIR__) . '/storage/app/public',
-    // URL publik folder tersebut (hasil symlink di public/storage)
-    'storage_url' => '/storage',
+    // Biarkan '' = URL foto dideteksi otomatis (pakai /storage kalau bisa,
+    // kalau tidak dialirkan lewat foto.php supaya tidak 404).
+    // Isi mis. '/storage' kalau ingin dipaksa selalu lewat symlink.
+    'storage_url' => '',
 
     // Sub-folder foto (sama seperti aplikasi Laravel)
     'folder_foto_absen' => 'absensi',
@@ -36,8 +38,27 @@ return [
     'manifest_paths' => [
         dirname(__DIR__) . '/public/build/manifest.json',
         dirname(__DIR__) . '/public/build/.vite/manifest.json',
+        dirname(__DIR__) . '/build/manifest.json',
     ],
-    'assets_url' => '/assets',          // lokasi webcam.min.js & sweatalert.min.js
+
+    // Folder fisik asset (berisi js/webcam.min.js, js/sweatalert.min.js, img/...).
+    // native/assets = salinan cadangan supaya halaman tetap jalan walau
+    // folder public/assets Laravel tidak ikut dipindah.
+    'assets_dirs' => [
+        __DIR__ . '/assets',
+        dirname(__DIR__) . '/public/assets',
+        dirname(__DIR__) . '/assets',
+    ],
+
+    // Folder fisik hasil build Vite (manifest.json + assets/*.css)
+    'build_dirs' => [
+        dirname(__DIR__) . '/public/build',
+        dirname(__DIR__) . '/build',
+    ],
+
+    // Biarkan '' = URL asset dihitung otomatis. Isi mis. '/assets' atau
+    // 'https://cdn.contoh.com/assets' kalau ingin dipaksa.
+    'assets_url' => '',
     'tailwind_cdn' => 'https://cdn.tailwindcss.com',
 
     // ===== Aturan absensi (samakan dengan dashboard Laravel) =====
