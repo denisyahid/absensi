@@ -350,16 +350,21 @@ text-red-500 @endif">Pulang
         </div>
 
         <script>
-            function updateClock() {
-                let now = new Date();
-                let hours = String(now.getHours()).padStart(2, '0');
-                let minutes = String(now.getMinutes()).padStart(2, '0');
-                document.getElementById('liveClock').textContent = `${hours}:${minutes}`;
-            }
+            (function () {
+                function updateClock() {
+                    const el = document.getElementById('liveClock');
+                    if (!el) return; // halaman sudah berganti (navigasi SPA)
+                    const now = new Date();
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    el.textContent = `${hours}:${minutes}`;
+                }
 
-            // Update jam setiap detik
-            setInterval(updateClock, 1000);
-            updateClock(); // Panggil langsung agar tidak kosong saat load pertama
+                // Cegah interval ganda setiap kali dashboard dibuka lewat navigasi SPA
+                clearInterval(window.__absensiClockTimer);
+                window.__absensiClockTimer = setInterval(updateClock, 1000);
+                updateClock(); // Panggil langsung agar tidak kosong saat load pertama
+            })();
         </script>
 
 
@@ -394,49 +399,179 @@ text-red-500 @endif">Pulang
 @push('script-bottom')
     <script src="/assets/js/webcam.min.js"></script>
     <script>
-        function setWebcamSize() {
-            let cameraElement = document.querySelector('#camera');
+        (function () {
+            let attachTimer = null;
+            let resizeTimer = null;
+            let attachedWidth = 0;
 
-            if (cameraElement) {
-                let width = cameraElement.clientWidth || cameraElement.parentElement.clientWidth || 320;
-                let height = width;
+            // Pada navigasi SPA (mis. redirect setelah login) file webcam.min.js dimuat
+            // secara async, sehingga `Webcam` belum tentu siap saat script ini berjalan.
+            // Tunggu sampai tersedia sebelum dipakai.
+            function whenWebcamReady(callback, tries) {
+                tries = tries || 0;
 
-                Webcam.set({
-                    width: width,
-                    height: height,
-                    image_format: 'png',
-                    jpeg_quality: 90
-                });
+                if (window.Webcam) {
+                    return callback();
+                }
 
-                Webcam.attach('#camera');
+                if (tries >= 100) {
+                    return; // menyerah setelah +/- 10 detik
+                }
+
+                setTimeout(function () {
+                    whenWebcamReady(callback, tries + 1);
+                }, 100);
             }
-        }
 
-        // Jalankan saat halaman selesai dimuat
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', setWebcamSize);
-        } else {
-            setWebcamSize();
-        }
+            // Tunggu sampai elemen #camera ada dan sudah punya ukuran.
+            function whenCameraReady(callback, tries) {
+                tries = tries || 0;
 
-        // Perbarui ukuran saat layar di-resize
-        window.addEventListener('resize', setWebcamSize);
-        // Function to take a snapshot
-        function takeSnapshot() {
-            Webcam.snap(function(data_uri) {
-                @this.capture(data_uri);
+                const el = document.querySelector('#camera');
+                const width = el ? (el.clientWidth || (el.parentElement ? el.parentElement.clientWidth : 0)) : 0;
+
+                if (el && width > 0) {
+                    return callback(el, width);
+                }
+
+                if (tries >= 100) {
+                    return;
+                }
+
+                setTimeout(function () {
+                    whenCameraReady(callback, tries + 1);
+                }, 100);
+            }
+
+            function attachCamera(force) {
+                whenWebcamReady(function () {
+                    whenCameraReady(function (el, width) {
+                        // Sudah aktif dengan ukuran yang sama -> tidak perlu attach ulang
+                        if (!force && Webcam.live && attachedWidth === width) {
+                            return;
+                        }
+
+                        try {
+                            Webcam.reset(); // lepas kamera yang lama dulu supaya tidak dobel
+                        } catch (e) {}
+
+                        Webcam.set({
+                            width: width,
+                            height: width,
+                            image_format: 'png',
+                            jpeg_quality: 90,
+                            force_flash: false,
+                            constraints: {
+                                facingMode: 'user'
+                            }
+                        });
+
+                        Webcam.attach('#camera');
+                        attachedWidth = width;
+                    });
+                });
+            }
+
+            function scheduleAttach(force) {
+                clearTimeout(attachTimer);
+                attachTimer = setTimeout(function () {
+                    attachCamera(force);
+                }, 150);
+            }
+
+            // Tetap kompatibel dengan pemanggilan lama
+            window.setWebcamSize = function () {
+                scheduleAttach(false);
+            };
+            window.attachAbsensiCamera = function () {
+                scheduleAttach(true);
+            };
+
+            // Tombol kamera memanggil fungsi ini
+            window.takeSnapshot = function () {
+                if (!window.Webcam) {
+                    return;
+                }
+
+                Webcam.snap(function (data_uri) {
+                    let komponen = @this;
+
+                    // Setelah navigasi SPA, referensi komponen bisa sudah tidak valid
+                    if (!komponen || !komponen.$wire) {
+                        const host = document.querySelector('[wire\\:id]');
+                        komponen = host && window.Livewire ? Livewire.find(host.getAttribute('wire:id')) : null;
+                    }
+
+                    if (komponen) {
+                        komponen.capture(data_uri);
+                    }
+                });
+            };
+
+            whenWebcamReady(function () {
+                Webcam.on('error', function (err) {
+                    console.error('Webcam.js Error:', err);
+
+                    if (window.Swal) {
+                        Swal.fire({
+                            title: 'Gagal!',
+                            text: 'Gagal mengakses kamera: ' + (err && err.message ? err.message : err),
+                            icon: 'warning'
+                        });
+                    }
+                });
             });
-        }
 
-        // Handle webcam errors
-        Webcam.on('error', function(err) {
-            console.error("Webcam.js Error:", err);
-            Swal.fire({
-                title: "Gagal!",
-                text: "Gagal mengakses kamera: " + err.message,
-                icon: "warning"
+            // --- Pemicu inisialisasi kamera ---
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    scheduleAttach(true);
+                });
+            } else {
+                scheduleAttach(true);
+            }
+
+            window.addEventListener('load', function () {
+                scheduleAttach(false);
             });
-        });
+
+            // Navigasi SPA Livewire: login -> dashboard, pindah menu, dsb.
+            document.addEventListener('livewire:navigating', function () {
+                clearTimeout(attachTimer);
+                attachedWidth = 0;
+
+                if (window.Webcam) {
+                    try {
+                        Webcam.reset();
+                    } catch (e) {}
+                }
+            });
+
+            document.addEventListener('livewire:navigated', function () {
+                scheduleAttach(true);
+            });
+
+            // Kembali dari cache browser / aplikasi (bfcache)
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    scheduleAttach(true);
+                }
+            });
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                    scheduleAttach(false);
+                }
+            });
+
+            // Rotasi layar / resize: attach ulang hanya kalau lebarnya berubah
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    attachCamera(false);
+                }, 400);
+            });
+        })();
     </script>
-  
+
 @endpush
