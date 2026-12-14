@@ -32,6 +32,8 @@ state([
         'libur' => '❌',
     ],
     'pesan' => '',
+    // Toleransi keterlambatan (menit). Terlambat <= nilai ini dianggap TIDAK telat.
+    'toleransiTelat' => 5,
     'shiftOptions' => [
         // 'nonshift-puasa' => 'Non shift Puasa',
         'nonshift' => 'Non shift',
@@ -94,37 +96,44 @@ $capture = function ($data) {
         $data = App\Models\Absen::whereUserId(auth()->user()->id)
             ->latest()
             ->first();
-        if ($data->foto_pulang) {
-            $fotoLama = public_path($data->foto_pulang);
-            if (file_exists($fotoLama)) {
-                unlink($fotoLama); // Hapus file lama
+
+        if ($data) {
+            if ($data->foto_pulang) {
+                $fotoLama = public_path($data->foto_pulang);
+                if (file_exists($fotoLama)) {
+                    unlink($fotoLama); // Hapus file lama
+                }
             }
+
+            $data->update([
+                'foto_pulang' => 'absensi/' . $imageName,
+                'jam_pulang' => Carbon::now(),
+                'pulang_awal' => $pulangLebihAwal,
+            ]);
         }
-        $data->update([
-            'foto_pulang' => 'absensi/' . $imageName,
-            'jam_pulang' => Carbon::now(),
-            'pulang_awal' => $pulangLebihAwal,
-        ]);
     } else {
         $now = Carbon::now(); // Waktu sekarang
         $jamMasukShift = Carbon::createFromFormat('H:i', $this->shiftTime[$this->selectedShift][0]); // Jam masuk shift
 
-        // Hitung keterlambatan (hanya jika sekarang lebih dari jam pulang shift)
+        // Hitung keterlambatan, dengan toleransi (default 5 menit)
+        $telat = null; // Default tidak telat
+
         if ($now->gt($jamMasukShift)) {
-            $diff = $jamMasukShift->diff($now);
+            $selisihMenit = (int) floor($jamMasukShift->diffInMinutes($now)); // menit penuh
 
-            $jam = $diff->h; // Ambil jumlah jam
-            $menit = $diff->i; // Ambil jumlah menit
+            // Terlambat dalam batas toleransi -> tetap dianggap tidak telat
+            if ($selisihMenit > $this->toleransiTelat) {
+                $jam = intdiv($selisihMenit, 60); // Ambil jumlah jam
+                $menit = $selisihMenit % 60; // Ambil jumlah menit
 
-            if ($jam > 0 && $menit > 0) {
-                $telat = "{$jam} jam {$menit} menit";
-            } elseif ($jam > 0) {
-                $telat = "{$jam} jam";
-            } else {
-                $telat = "{$menit} menit";
+                if ($jam > 0 && $menit > 0) {
+                    $telat = "{$jam} jam {$menit} menit";
+                } elseif ($jam > 0) {
+                    $telat = "{$jam} jam";
+                } else {
+                    $telat = "{$menit} menit";
+                }
             }
-        } else {
-            $telat = null; // Tidak telat
         }
 
         App\Models\Absen::create([

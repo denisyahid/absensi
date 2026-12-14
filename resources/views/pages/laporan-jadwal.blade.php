@@ -277,7 +277,7 @@ state([
                                                             </p>
                                                             <p>
                                                                 @php
-                                                                    $text = $s->telat;
+                                                                    $text = $s->telat ?? '';
 
                                                                     // Ambil angka dari teks
                                                                     preg_match('/(\d+)\s*jam/', $text, $jam);
@@ -289,7 +289,7 @@ state([
 
                                                                     $telat = sprintf('%02d:%02d', $jam, $menit);
 
-                                                                    $text = $s->pulang_awal;
+                                                                    $text = $s->pulang_awal ?? '';
 
                                                                     // Ambil angka dari teks
                                                                     preg_match('/(\d+)\s*jam/', $text, $jam);
