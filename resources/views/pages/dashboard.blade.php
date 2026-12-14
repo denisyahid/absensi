@@ -94,17 +94,21 @@ $capture = function ($data) {
         $data = App\Models\Absen::whereUserId(auth()->user()->id)
             ->latest()
             ->first();
-        if ($data->foto_pulang) {
-            $fotoLama = public_path($data->foto_pulang);
-            if (file_exists($fotoLama)) {
-                unlink($fotoLama); // Hapus file lama
+
+        if ($data) {
+            if ($data->foto_pulang) {
+                $fotoLama = public_path($data->foto_pulang);
+                if (file_exists($fotoLama)) {
+                    unlink($fotoLama); // Hapus file lama
+                }
             }
+
+            $data->update([
+                'foto_pulang' => 'absensi/' . $imageName,
+                'jam_pulang' => Carbon::now(),
+                'pulang_awal' => $pulangLebihAwal,
+            ]);
         }
-        $data->update([
-            'foto_pulang' => 'absensi/' . $imageName,
-            'jam_pulang' => Carbon::now(),
-            'pulang_awal' => $pulangLebihAwal,
-        ]);
     } else {
         $now = Carbon::now(); // Waktu sekarang
         $jamMasukShift = Carbon::createFromFormat('H:i', $this->shiftTime[$this->selectedShift][0]); // Jam masuk shift
