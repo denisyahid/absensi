@@ -45,6 +45,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('laporan');
     Route::view('laporan-jadwal-perbulan', 'pages.laporan-jadwal')
         ->name('laporan-jadwal');
+
+    // Izin / sakit / cuti dengan bukti foto
+    Route::post('/izin', [\App\Http\Controllers\IzinController::class, 'store'])->name('izin.store');
+    Route::post('/izin/{izin}', [\App\Http\Controllers\IzinController::class, 'destroy'])->name('izin.destroy');
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 
     Route::get('/sppd/test', SppdTest::class);
