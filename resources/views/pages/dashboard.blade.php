@@ -43,7 +43,6 @@ state([
         'dinas' => 'Dinas Luar',
     ],
     'izinKeterangan' => '',
-    'izinFoto' => null,
     'shiftOptions' => [
         // 'nonshift-puasa' => 'Non shift Puasa',
         'nonshift' => 'Non shift',
@@ -99,9 +98,14 @@ with(function () {
     ];
 });
 
-$capture = function ($data) {
+$capture = function ($data, $keterangan = null) {
     // Mode izin: foto surat/bukti disimpan sebagai data izin, bukan absensi
     if (array_key_exists($this->selectedShift, $this->jenisIzin)) {
+        // Keterangan dikirim dari input di atas kamera (biar tidak bergantung sync Livewire)
+        if ($keterangan !== null) {
+            $this->izinKeterangan = trim((string) $keterangan);
+        }
+
         return $this->simpanIzinKamera($data);
     }
 
@@ -223,39 +227,6 @@ $simpanIzinKamera = function ($data) {
     return $this->redirect('/dashboard');
 };
 
-// Simpan izin dari file yang diunggah (galeri / kamera HP)
-$simpanIzin = function () {
-    if (! array_key_exists($this->selectedShift, $this->jenisIzin)) {
-        return;
-    }
-
-    $this->validate(
-        [
-            'izinKeterangan' => 'required|min:3|max:500',
-            'izinFoto' => 'required|image|max:5120',
-        ],
-        [
-            'izinKeterangan.required' => 'Keterangan wajib diisi, contoh: demam / surat dokter.',
-            'izinKeterangan.min' => 'Keterangan minimal 3 karakter.',
-            'izinFoto.required' => 'Foto surat sakit / bukti keperluan wajib diunggah.',
-            'izinFoto.image' => 'Bukti harus berupa gambar (JPG/PNG).',
-            'izinFoto.max' => 'Ukuran foto maksimal 5 MB.',
-        ],
-    );
-
-    App\Models\Izin::create([
-        'user_id' => auth()->id(),
-        'tanggal' => now()->toDateString(),
-        'tanggal_selesai' => null,
-        'jenis' => $this->selectedShift,
-        'keterangan' => $this->izinKeterangan,
-        'foto' => $this->izinFoto->store('izin', 'public'),
-    ]);
-
-    session()->flash('message', 'Izin berhasil disimpan!');
-    return $this->redirect('/dashboard');
-};
-
 $masuklagi = function () {
     $this->data = null;
     $this->masuk = false;
@@ -333,7 +304,34 @@ $masuklagi = function () {
             @endif
             </div>
             <div class="min-h-[72px]">
-            @if ($izinHariIni)
+            @if ($selectedShift && array_key_exists($selectedShift, $jenisIzin) && !$masuk)
+                {{-- Mode izin: keterangan menggantikan kartu Masuk/Pulang, posisinya di atas kamera --}}
+                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                    <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
+                    <div class="flex-1 px-2 py-1">
+                        <p class="text-sm font-semibold text-purple-700 dark:text-purple-300">
+                            {{ $jenisIzin[$selectedShift] }}
+                        </p>
+
+                        <input type="text" id="izinKeteranganInput" wire:model="izinKeterangan"
+                            oninput="sembunyikanPesanIzin()"
+                            placeholder="Keterangan: contoh demam / surat dokter"
+                            class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+
+                        <p id="izinKeteranganPesan" class="hidden text-[11px] font-semibold text-red-500">
+                            Keterangan wajib diisi dulu, baru tekan tombol kamera.
+                        </p>
+
+                        @error('izinKeterangan')
+                            <span class="block text-[11px] font-semibold text-red-500">{{ $message }}</span>
+                        @enderror
+
+                        <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+                            Tekan tombol kamera di bawah untuk foto surat sakit / bukti keperluan.
+                        </p>
+                    </div>
+                </div>
+            @elseif ($izinHariIni)
                 <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
                     <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
                     <div class="flex-1 px-3 py-2">
@@ -353,7 +351,7 @@ $masuklagi = function () {
                             class="text-[11px] font-semibold text-purple-600 underline">Lihat bukti</a>
                     </div>
                 </div>
-            @elseif ($selectedShift && !array_key_exists($selectedShift, $jenisIzin))
+            @elseif ($selectedShift)
                 
             <div @if ($data) @if (!$data->foto_pulang)  @endif
                 @endif
@@ -476,46 +474,6 @@ text-red-500 @endif">Pulang
                 </div>
             </div>
         </div>
-
-        {{-- Panel izin: muncul saat memilih Sakit / Izin / Cuti pada dropdown --}}
-        @if ($selectedShift && array_key_exists($selectedShift, $jenisIzin) && !$masuk)
-            <div class="p-3 mt-2 border-2 border-purple-400 rounded-xl bg-purple-50 dark:bg-gray-800">
-                <p class="text-sm font-bold text-purple-700 dark:text-purple-300">
-                    {{ $jenisIzin[$selectedShift] }}
-                </p>
-                <p class="text-[11px] text-gray-600 dark:text-gray-400">
-                    Isi keterangan, lalu foto surat sakit / bukti keperluan lewat tombol kamera di atas
-                    atau unggah file di bawah.
-                </p>
-
-                <input type="text" wire:model="izinKeterangan" placeholder="Keterangan: contoh demam, surat dokter"
-                    class="w-full p-2 mt-2 text-sm text-gray-800 border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
-                @error('izinKeterangan')
-                    <span class="text-[11px] text-red-500">{{ $message }}</span>
-                @enderror
-
-                <label class="block mt-2 text-[11px] font-semibold text-gray-700 dark:text-gray-300">
-                    Foto surat / bukti (unggah file)
-                    <input type="file" wire:model="izinFoto" accept="image/*"
-                        class="w-full p-2 mt-1 text-xs border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
-                </label>
-                <div wire:loading wire:target="izinFoto" class="text-[10px] text-blue-500">Mengunggah foto...</div>
-                @error('izinFoto')
-                    <span class="block text-[11px] text-red-500">{{ $message }}</span>
-                @enderror
-
-                @if ($izinFoto)
-                    <img src="{{ $izinFoto->temporaryUrl() }}" alt="Pratinjau bukti"
-                        class="object-cover w-24 h-24 mt-2 border rounded">
-                @endif
-
-                <button type="button" wire:click="simpanIzin" wire:loading.attr="disabled"
-                    wire:target="izinFoto,simpanIzin"
-                    class="w-full py-2 mt-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-50">
-                    Simpan Izin
-                </button>
-            </div>
-        @endif
 
         <script>
             (function () {
@@ -655,8 +613,44 @@ text-red-500 @endif">Pulang
                 scheduleAttach(true);
             };
 
-            // Tombol kamera memanggil fungsi ini
+            // Sembunyikan pesan wajib keterangan saat user mulai mengetik
+            window.sembunyikanPesanIzin = function () {
+                const pesan = document.getElementById('izinKeteranganPesan');
+                const input = document.getElementById('izinKeteranganInput');
+
+                if (pesan) {
+                    pesan.classList.add('hidden');
+                }
+
+                if (input) {
+                    input.classList.remove('border-red-500');
+                }
+            };
+
+            // Tombol kamera memanggil fungsi ini.
+            // Pada mode izin, tombol kamera sekaligus menjadi tombol simpan:
+            // keterangan wajib diisi dulu, baru foto diambil dan data disimpan.
             window.takeSnapshot = function () {
+                const inputKeterangan = document.getElementById('izinKeteranganInput');
+                let keterangan = null;
+
+                if (inputKeterangan) {
+                    keterangan = inputKeterangan.value;
+
+                    if (keterangan.trim().length < 3) {
+                        const pesan = document.getElementById('izinKeteranganPesan');
+                        inputKeterangan.classList.add('border-red-500');
+
+                        if (pesan) {
+                            pesan.classList.remove('hidden');
+                        }
+
+                        inputKeterangan.focus();
+
+                        return; // jangan ambil foto sebelum keterangan diisi
+                    }
+                }
+
                 if (!window.Webcam) {
                     return;
                 }
@@ -671,7 +665,7 @@ text-red-500 @endif">Pulang
                     }
 
                     if (komponen) {
-                        komponen.capture(data_uri);
+                        komponen.capture(data_uri, keterangan);
                     }
                 });
             };
