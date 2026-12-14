@@ -14,6 +14,10 @@ izin yang disimpan dari sini langsung terlihat di halaman laporan/logbook Larave
 | `config.php` | Konfigurasi DB, storage, asset, toleransi telat |
 | `lib.php` | Koneksi PDO, session, login, helper absensi/izin/foto |
 | `dashboard.php` | Halaman dashboard + pemroses form (login, absensi, izin, logout) |
+| `aset.php` | Menyajikan CSS/JS/gambar dari `public/assets` & `public/build` (anti-404) |
+| `foto.php` | Mengalirkan foto dari `storage/app/public` (anti-404, wajib login) |
+| `cek.php` | Halaman pemeriksaan: path, asset, storage, koneksi DB |
+| `assets/` | Salinan `webcam.min.js`, `sweatalert.min.js`, `favicon.ico` (cadangan) |
 
 ## Cara pasang
 
@@ -27,7 +31,9 @@ izin yang disimpan dari sini langsung terlihat di halaman laporan/logbook Larave
    └── native/
        ├── config.php
        ├── lib.php
-       └── dashboard.php
+       ├── dashboard.php
+       ├── aset.php   foto.php   cek.php
+       └── assets/    (cadangan webcam.min.js, sweatalert.min.js, favicon.ico)
    ```
 
 2. **(Opsional) isi `native/config.php`** kalau DB/storage berbeda dari default.
@@ -36,9 +42,13 @@ izin yang disimpan dari sini langsung terlihat di halaman laporan/logbook Larave
 
    Bila `native/` diletakkan **di luar** project Laravel, sesuaikan manual:
    - `storage_public` → path `storage/app/public` Laravel
-   - `manifest_paths` → path `public/build/manifest.json`
-   - `assets_url` → URL tempat `webcam.min.js` & `sweatalert.min.js`
-     (file aslinya ada di `public/assets/js/` project Laravel)
+   - `manifest_paths` / `build_dirs` → folder `public/build` Laravel
+   - `assets_dirs` → folder `public/assets` Laravel (isi `js/webcam.min.js`,
+     `js/sweatalert.min.js`, `img/favicon.ico`)
+
+   Url asset & foto **tidak perlu diisi**: halaman menghitung sendiri. Kalau file
+   tidak bisa diakses langsung, otomatis dilayani `aset.php` / `foto.php`.
+   Ingin dipaksa? Isi `assets_url` (mis. `/assets`) atau `storage_url` (mis. `/storage`).
 
 3. **Pastikan storage link & migration sudah jalan** (dari project Laravel):
 
@@ -51,6 +61,7 @@ izin yang disimpan dari sini langsung terlihat di halaman laporan/logbook Larave
    Tanpa migration, penyimpanan izin akan gagal (tabel `izins` belum ada).
 
 4. **Buka halamannya**, misal `https://absensi.contoh.com/native/dashboard.php`.
+   Kalau tampilannya berantakan, buka `https://absensi.contoh.com/native/cek.php` dulu.
 
    Halaman akan menampilkan form login. Gunakan **email & password yang sama** dengan
    aplikasi Laravel (password Laravel memakai bcrypt, jadi `password_verify()` cocok).
@@ -98,6 +109,35 @@ izin yang disimpan dari sini langsung terlihat di halaman laporan/logbook Larave
   dipasang di sub-folder, sesuaikan link tersebut di `dashboard.php`.
 - File ini **tidak mengubah** aplikasi Laravel sama sekali; ia hanya membaca/menulis ke
   database dan folder storage yang sama.
+
+## Kalau muncul 404 / halaman berantakan
+
+Buka **`/native/cek.php`** — semua path, asset, storage, dan koneksi DB diperiksa di situ
+(baris merah = yang bermasalah).
+
+Yang sudah ditangani otomatis:
+
+| Masalah | Penanganan |
+|---|---|
+| `DOCUMENT_ROOT` bukan folder `public/` (mis. hosting menaruh project di `public_html`) | URL asset dihitung dari `DOCUMENT_ROOT`; kalau tidak bisa, CSS/JS disajikan lewat `aset.php` |
+| `app-xxxx.css` 404 (build Vite belum ada di server) | otomatis fallback ke **Tailwind CDN** |
+| `webcam.min.js` / `sweatalert.min.js` 404 | otomatis dilayani `aset.php`; kalau filenya memang tidak ada, diambil dari CDN |
+| `php artisan storage:link` belum dijalankan → `/storage/...` 404 | foto dialirkan lewat `foto.php` (butuh login), plus `onerror` pada setiap `<img>` |
+| Nama file foto mengandung spasi / karakter khusus | URL di-encode per segmen |
+
+Kalau `cek.php` tetap menunjukkan baris merah:
+
+- **Folder assets tidak ketemu** → salinan cadangan sudah ada di `native/assets/`
+  (dipakai lebih dulu), atau isi `assets_dirs` di `config.php` dengan path folder
+  `public/assets` project Laravel.
+- **File CSS build tidak ada** → jalankan `npm run build` di server, atau biarkan
+  memakai Tailwind CDN (tampilan mirip, tidak identik).
+- **Folder storage tidak bisa ditulis** → `chmod -R 775 storage/app/public` dan
+  pastikan pemiliknya sama dengan user web server.
+- **Foto tetap 404 padahal file ada** → isi `storage_url` dengan URL yang benar
+  (mis. `https://domain.com/storage`) atau pastikan `storage_public` menunjuk folder
+  `storage/app/public` yang sebenarnya.
+
 
 ## Uji cepat
 

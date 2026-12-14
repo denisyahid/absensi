@@ -239,7 +239,7 @@ $cssUrl = css_url();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e(cfg('app_name', 'Presensi')) ?></title>
-    <link rel="icon" type="image/png" href="<?= e(cfg('assets_url', '/assets')) ?>/img/favicon.ico">
+    <link rel="icon" type="image/png" href="<?= e(aset_url('img/favicon.ico')) ?>">
 
     <?php if ($cssUrl): ?>
         <link rel="stylesheet" href="<?= e($cssUrl) ?>">
@@ -301,7 +301,7 @@ $cssUrl = css_url();
         $izinHariIni = izin_hari_ini((int) $user['id']);
         $data = absen_terakhir((int) $user['id']);
 
-        $fotoUser = $user['foto'] ? url_foto((string) $user['foto']) : rtrim((string) cfg('assets_url', '/assets'), '/') . '/img/favicon.ico';
+        $fotoUser = $user['foto'] ? url_foto((string) $user['foto']) : aset_url('img/favicon.ico');
 
         if (mode_masuk_lagi()) {
             $data = null;
@@ -361,7 +361,8 @@ $cssUrl = css_url();
                             <div class="w-2 bg-gray-800 dark:bg-gray-900"></div>
                             <div class="flex items-center flex-1 px-2 py-3">
                                 <img class="object-cover w-20 h-20 border-2 border-gray-600 rounded-full"
-                                    alt="Foto user" src="<?= e($fotoUser) ?>">
+                                    alt="Foto user" src="<?= e($fotoUser) ?>"
+                                    onerror="this.onerror=null;this.src='<?= e(($user['foto'] ?? '') !== '' ? url_foto_proxy((string) $user['foto']) : aset_url('img/favicon.ico')) ?>'">
                                 <div class="flex-1 min-w-0 mx-3">
                                     <p class="text-xl text-gray-900 truncate dark:text-gray-200"><?= e($user['name']) ?></p>
                                     <p class="text-gray-600 truncate dark:text-gray-200"><?= e($user['email']) ?></p>
@@ -446,7 +447,8 @@ $cssUrl = css_url();
                                     </div>
                                     <?php if ($data && ! empty($data['foto_masuk'])): ?>
                                         <img class="object-cover w-12 h-12 my-auto mr-2 rounded-full"
-                                            alt="Foto masuk" src="<?= e(url_foto($data['foto_masuk'])) ?>">
+                                            alt="Foto masuk" src="<?= e(url_foto($data['foto_masuk'])) ?>"
+                                            onerror="this.onerror=null;this.src='<?= e(url_foto_proxy($data['foto_masuk'])) ?>'">
                                     <?php endif; ?>
                                 </div>
 
@@ -467,7 +469,8 @@ $cssUrl = css_url();
                                     </div>
                                     <?php if ($data && ! empty($data['foto_pulang'])): ?>
                                         <img class="object-cover w-12 h-12 my-auto mr-2 rounded-full"
-                                            alt="Foto pulang" src="<?= e(url_foto($data['foto_pulang'])) ?>">
+                                            alt="Foto pulang" src="<?= e(url_foto($data['foto_pulang'])) ?>"
+                                            onerror="this.onerror=null;this.src='<?= e(url_foto_proxy($data['foto_pulang'])) ?>'">
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -535,8 +538,11 @@ $cssUrl = css_url();
             </div>
         </main>
 
-        <script src="<?= e(rtrim((string) cfg('assets_url', '/assets'), '/')) ?>/js/sweatalert.min.js"></script>
-        <script src="<?= e(rtrim((string) cfg('assets_url', '/assets'), '/')) ?>/js/webcam.min.js"></script>
+        <?php // Asset lokal; kalau file-nya tidak ada di server, otomatis ambil dari CDN. ?>
+        <script src="<?= e(aset_url('js/sweatalert.min.js')) ?>"
+            onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sweetalert2@11';document.head.appendChild(s);"></script>
+        <script src="<?= e(aset_url('js/webcam.min.js')) ?>"
+            onerror="this.onerror=null;var w=document.createElement('script');w.src='https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js';document.head.appendChild(w);"></script>
 
         <script>
             const SHIFT = <?= json_encode($shiftSemua, JSON_UNESCAPED_UNICODE) ?>;
