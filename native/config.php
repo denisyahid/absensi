@@ -61,6 +61,11 @@ return [
     'assets_url' => '',
     'tailwind_cdn' => 'https://cdn.tailwindcss.com',
 
+    // ===== Link ke halaman Laravel (menu dropdown selain Dashboard/Logbook) =====
+    // Kosong = satu domain, halaman Laravel di root (mis. /users).
+    // Isi mis. '/absensi' atau 'https://domain.com/absensi' kalau beda lokasi.
+    'laravel_url' => '',
+
     // ===== Aturan absensi (samakan dengan dashboard Laravel) =====
     'toleransi_telat' => 5,             // menit; telat <= nilai ini tidak dihitung
     'wajib_verifikasi_email' => false,  // true = hanya user dengan email_verified_at

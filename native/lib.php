@@ -271,6 +271,60 @@ function jenis_izin(): array
     ];
 }
 
+/**
+ * Pilihan pada dashboard native: hanya Sakit & Izin.
+ * (halaman native khusus izin/sakit; absensi shift tetap di aplikasi Laravel)
+ */
+function jenis_izin_native(): array
+{
+    return array_intersect_key(jenis_izin(), array_flip(['sakit', 'izin']));
+}
+
+/** Nama bulan Indonesia 1-12. */
+function nama_bulan(int $bulan): string
+{
+    return [
+        1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ][$bulan] ?? '';
+}
+
+/** Tanggal gaya Indonesia tanpa Carbon. */
+function tgl_indo(?string $datetime, bool $denganHari = true): string
+{
+    if (! $datetime) {
+        return '-';
+    }
+
+    $ts = strtotime($datetime);
+
+    if ($ts === false) {
+        return '-';
+    }
+
+    $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    $teks = (int) date('j', $ts) . ' ' . nama_bulan((int) date('n', $ts)) . ' ' . date('Y', $ts);
+
+    return $denganHari ? $hari[(int) date('w', $ts)] . ', ' . $teks : $teks;
+}
+
+/** Apakah izin (baris tabel izins) mencakup tanggal tertentu (Y-m-d). */
+function izin_mencakup(array $izin, string $tanggal): bool
+{
+    $mulai = substr((string) $izin['tanggal'], 0, 10);
+    $selesai = ! empty($izin['tanggal_selesai']) ? substr((string) $izin['tanggal_selesai'], 0, 10) : $mulai;
+
+    return $tanggal >= $mulai && $tanggal <= $selesai;
+}
+
+/** URL halaman Laravel (menu di luar dashboard/logbook native). */
+function url_laravel(string $path = ''): string
+{
+    $base = rtrim(trim((string) cfg('laravel_url', '')), '/');
+
+    return $base . '/' . ltrim($path, '/');
+}
+
 // ---------------------------------------------------------------------------
 // Absensi
 // ---------------------------------------------------------------------------
@@ -564,7 +618,7 @@ function url_statis(?string $fisik): ?string
 /** URL folder native (mis. "/native"), dipakai aset.php & foto.php. */
 function url_native(): string
 {
-    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/native/dashboard.php'));
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/native/index.php'));
     $dir = rtrim(dirname($script), '/');
 
     return $dir === '/' || $dir === '.' ? '' : $dir;

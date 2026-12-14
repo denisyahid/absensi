@@ -117,7 +117,7 @@ try {
         <?php endforeach; ?>
     </table>
 
-    <p><a href="dashboard.php">&larr; Kembali ke dashboard</a></p>
+    <p><a href="index.php">&larr; Kembali ke dashboard</a></p>
 </body>
 
 </html>
