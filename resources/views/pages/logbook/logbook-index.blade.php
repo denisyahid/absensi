@@ -27,6 +27,10 @@ with(function () {
         'days' => range(1, Carbon\Carbon::create(null, 1)->daysInMonth),
         'absen' => App\Models\Absen::get(),
         'logbook' => App\Models\Logbook::get(),
+        // Guard: halaman tetap jalan walau migration izins belum dijalankan
+        'izins' => \Illuminate\Support\Facades\Schema::hasTable('izins')
+            ? App\Models\Izin::orderBy('tanggal')->get()
+            : collect(),
     ];
 });
 
@@ -189,6 +193,11 @@ $ganti = function ($userid, $day, $status) {
                                             $formattedTanggal;
                                     });
 
+                                    // Izin / sakit pada tanggal ini
+                                    $izinHariIni = $izins->first(function ($izin) use ($user, $tanggal) {
+                                        return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
+                                    });
+
                                     // Menentukan ikon shift
                                     $shiftIcons = [
                                         'pagi' => '🌅',
@@ -302,6 +311,28 @@ $ganti = function ($userid, $day, $status) {
                                                     </p>
                                                 </div>
                                             @endforeach
+                                        @elseif ($izinHariIni)
+                                            <div
+                                                class="relative w-full p-2 mb-1 text-[8px] bg-purple-100 border border-purple-300 rounded-xl text-start">
+                                                <p class="w-full mb-1 text-[8px] font-semibold text-center border-b">
+                                                    {{ $izinHariIni->labelJenis() }}
+                                                </p>
+                                                <p class="text-[8px] text-center">
+                                                    {{ $tanggal->translatedFormat('d M Y') }}
+                                                </p>
+
+                                                @if ($izinHariIni->keterangan)
+                                                    <p class="mt-1 leading-tight text-[8px]">
+                                                        {{ $izinHariIni->keterangan }}
+                                                    </p>
+                                                @endif
+
+                                                <a href="/storage/{{ $izinHariIni->foto }}" target="_blank"
+                                                    rel="noopener">
+                                                    <img src="/storage/{{ $izinHariIni->foto }}" alt="Bukti izin"
+                                                        class="object-cover w-8 h-8 mx-auto mt-1 border border-purple-400 rounded">
+                                                </a>
+                                            </div>
                                         @else
                                             <div class="p-5 text-xs">
                                                 Libur
@@ -338,7 +369,7 @@ $ganti = function ($userid, $day, $status) {
 
                 @forelse ($users as $user)
                     @php
-                        $hariMobile = collect($days)->reverse()->filter(function ($day) use ($user, $year, $month, $logbook) {
+                        $hariMobile = collect($days)->reverse()->filter(function ($day) use ($user, $year, $month, $logbook, $izins) {
                             $tanggal = Carbon\Carbon::create($year, $month, $day);
                             $formatted = $tanggal->format('Y-m-d');
 
@@ -352,7 +383,11 @@ $ganti = function ($userid, $day, $status) {
                                 ->where('tanggal', $formatted)
                                 ->isNotEmpty();
 
-                            return $punyaAbsen || $punyaLog;
+                            $punyaIzin = $izins->contains(function ($izin) use ($user, $tanggal) {
+                                return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
+                            });
+
+                            return $punyaAbsen || $punyaLog || $punyaIzin;
                         });
                     @endphp
 
@@ -382,6 +417,10 @@ $ganti = function ($userid, $day, $status) {
                                         ->where('user_id', $user->id)
                                         ->where('tanggal', $formattedTanggal)
                                         ->first();
+
+                                    $izinHariIni = $izins->first(function ($izin) use ($user, $tanggal) {
+                                        return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
+                                    });
                                 @endphp
 
                                 <div class="px-3 py-2.5">
@@ -403,6 +442,22 @@ $ganti = function ($userid, $day, $status) {
                                             {{ $s->jam_masuk->format('H:i') }}–{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'Belum' }}
                                         </p>
                                     @endforeach
+
+                                    @if ($izinHariIni)
+                                        <div class="mt-1 rounded-lg bg-purple-100 px-2 py-1 dark:bg-purple-900">
+                                            <p class="text-[11px] font-semibold text-purple-800 dark:text-purple-200">
+                                                {{ $izinHariIni->labelJenis() }}
+                                            </p>
+                                            @if ($izinHariIni->keterangan)
+                                                <p class="text-[11px] text-purple-700 dark:text-purple-300">
+                                                    {{ $izinHariIni->keterangan }}</p>
+                                            @endif
+                                            <a href="/storage/{{ $izinHariIni->foto }}" target="_blank" rel="noopener"
+                                                class="text-[11px] font-semibold text-purple-700 underline dark:text-purple-300">
+                                                Lihat bukti
+                                            </a>
+                                        </div>
+                                    @endif
 
                                     @if ($log)
                                         <a href="/logbook/{{ $log->id }}" wire:navigate
