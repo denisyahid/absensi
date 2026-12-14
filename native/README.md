@@ -76,6 +76,11 @@ berisi: Dashboard, Logbook, Daftar User, SPPD, Laporan, Laporan Jadwal, dan Logo
 - Setelah jenis dipilih, muncul kartu **keterangan** (di atas kamera).
 - Tombol kamera = tombol simpan: keterangan < 3 karakter → foto tidak diambil dan
   muncul pesan merah. Tidak ada upload file, tidak ada tombol simpan terpisah.
+- **Kamera belakang** dipakai otomatis di HP (cocok untuk foto surat sakit / bukti izin).
+  Tombol kecil di pojok kanan atas kamera untuk berganti ke kamera depan; pilihan
+  diingat browser (localStorage). Kalau perangkat tidak punya kamera belakang
+  (mis. laptop) otomatis kembali ke kamera depan, dan pratinjau kamera depan dicerminkan
+  sedangkan kamera belakang tidak.
 - Data masuk ke `izins(user_id, tanggal, tanggal_selesai, jenis, keterangan, foto, ...)`,
   foto ke `storage/app/public/izin/izin_{user_id}_{timestamp}.png` — sama seperti Laravel,
   jadi otomatis tampil di logbook/laporan.
@@ -103,6 +108,7 @@ berisi: Dashboard, Logbook, Daftar User, SPPD, Laporan, Laporan Jadwal, dan Logo
   ada, fallback **Tailwind CDN** (butuh internet).
 - **Session terpisah** (`presensi_native`), tidak mengganggu session Laravel.
 - Kamera butuh **HTTPS** (atau localhost) agar browser mengizinkan akses kamera.
+- Default kamera belakang hanya di halaman native; dashboard Laravel tidak diubah.
 - Halaman lain (users, laporan, SPPD, detail logbook) tetap memakai Laravel.
 
 ## Kalau muncul 404 / halaman berantakan

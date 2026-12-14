@@ -273,7 +273,13 @@ $cssUrl = css_url();
 
                         <!-- ================= KAMERA ================= -->
                         <div class="relative w-full mt-2 overflow-hidden bg-black border border-gray-300 rounded-sm aspect-square">
-                            <div id="camera" style="transform: scaleX(-1);" class="absolute inset-0 z-0 w-full h-full"></div>
+                            <div id="camera" class="absolute inset-0 z-0 w-full h-full"></div>
+
+                            <button type="button" id="tombolGantiKamera" onclick="gantiKamera()"
+                                title="Ganti kamera depan / belakang"
+                                class="absolute z-20 px-2 py-1 text-[11px] font-semibold text-white rounded-md top-2 right-2 bg-black/60">
+                                <span id="labelKamera">Belakang</span>
+                            </button>
 
                             <div class="absolute left-0 right-0 z-10 grid items-center grid-cols-3 gap-2 p-2 bg-black/40 backdrop-blur-sm"
                                 style="bottom: 0;">
@@ -349,9 +355,43 @@ $cssUrl = css_url();
             }
 
             // ---------- kamera ----------
+            // Default: kamera BELAKANG (cocok untuk foto surat sakit/bukti izin di HP).
+            // Pilihan terakhir disimpan di localStorage; bisa diganti lewat tombol di pojok kamera.
+            const KUNCI_KAMERA = 'presensi_native_kamera';
+            let modeKamera = 'environment';
+            let sudahFallback = false;
+
+            try {
+                if (localStorage.getItem(KUNCI_KAMERA) === 'user') modeKamera = 'user';
+            } catch (e) {}
+
             let attachTimer = null;
             let resizeTimer = null;
             let attachedWidth = 0;
+            let attachedMode = '';
+
+            function perbaruiInfoKamera() {
+                const label = el('labelKamera');
+                if (label) label.textContent = modeKamera === 'environment' ? 'Belakang' : 'Depan';
+
+                // Pratinjau kamera depan dicerminkan, kamera belakang tidak
+                const kamera = el('camera');
+                if (kamera) kamera.style.transform = modeKamera === 'user' ? 'scaleX(-1)' : 'none';
+            }
+
+            function gantiKamera() {
+                modeKamera = modeKamera === 'environment' ? 'user' : 'environment';
+                sudahFallback = false;
+
+                try {
+                    localStorage.setItem(KUNCI_KAMERA, modeKamera);
+                } catch (e) {}
+
+                perbaruiInfoKamera();
+                scheduleAttach(true);
+            }
+
+            window.gantiKamera = gantiKamera;
 
             function whenWebcamReady(callback, tries) {
                 tries = tries || 0;
@@ -373,7 +413,7 @@ $cssUrl = css_url();
             function attachCamera(force) {
                 whenWebcamReady(function() {
                     whenCameraReady(function(kamera, width) {
-                        if (!force && Webcam.live && attachedWidth === width) return;
+                        if (!force && Webcam.live && attachedWidth === width && attachedMode === modeKamera) return;
 
                         try { Webcam.reset(); } catch (e) {}
 
@@ -383,11 +423,12 @@ $cssUrl = css_url();
                             image_format: 'png',
                             jpeg_quality: 90,
                             force_flash: false,
-                            constraints: { facingMode: 'user' }
+                            constraints: { facingMode: modeKamera }
                         });
 
                         Webcam.attach('#camera');
                         attachedWidth = width;
+                        attachedMode = modeKamera;
                     });
                 });
             }
@@ -410,6 +451,17 @@ $cssUrl = css_url();
             whenWebcamReady(function() {
                 Webcam.on('error', function(err) {
                     console.error('Webcam.js Error:', err);
+
+                    // Perangkat tanpa kamera belakang (mis. laptop) -> pakai kamera depan
+                    if (modeKamera === 'environment' && !sudahFallback) {
+                        sudahFallback = true;
+                        modeKamera = 'user';
+                        perbaruiInfoKamera();
+                        scheduleAttach(true);
+
+                        return;
+                    }
+
                     if (window.Swal) {
                         Swal.fire({
                             title: 'Gagal!',
@@ -467,6 +519,7 @@ $cssUrl = css_url();
             }
 
             // tampilan awal
+            perbaruiInfoKamera();
             perbaruiTampilan();
 
             <?php if ($flash): ?>
