@@ -190,7 +190,7 @@ $ganti = function ($userid, $day, $status) {
                                                 <td class="p-2 border">
                                                     {{ Carbon\Carbon::parse($logbook->tanggal)->translatedFormat('l, d F Y') }}
                                                 </td>
-                                                <td class="p-2 border">{{ $logbook->name }}</td>
+                                                <td class="p-2 border">{{ \App\Support\Nama::tampil($logbook->name) }}</td>
                                                 <td class="p-2 border">{{ $logbook->keterangan }}</td>
                                                 <td class="p-2 border">
                                                     <img src="/storage/{{ $logbook->foto }}" class="h-20" alt="">

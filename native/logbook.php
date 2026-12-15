@@ -266,7 +266,7 @@ $cssUrl = css_url();
                                         onerror="this.onerror=null;this.src='<?= e(($u['foto'] ?? '') !== '' ? url_foto_proxy((string) $u['foto']) : aset_url('img/favicon.ico')) ?>'"
                                         alt="">
                                     <div>
-                                        <h2 class="text-gray-800 dark:text-white"><?= e($u['name']) ?></h2>
+                                        <h2 class="text-gray-800 dark:text-white"><?= e(nama_tampil($u['name'])) ?></h2>
                                         <p class="text-sm text-yellow-600 dark:text-gray-400"><?= e($u['jabatan']) ?></p>
                                     </div>
                                 </div>
@@ -282,7 +282,7 @@ $cssUrl = css_url();
                                 ?>
                                 <div class="relative">
                                     <div class="px-1 pt-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md <?= $tgl === $hariIni ? 'bg-blue-300 ' : 'bg-gray-200 text-gray-800' ?>">
-                                        <small class="absolute top-0 left-0 text-[8px] text-start px-1"><?= e($u['name']) ?></small>
+                                        <small class="absolute top-0 left-0 text-[8px] text-start px-1"><?= e(nama_tampil($u['name'])) ?></small>
 
                                         <?php if ($absenHari): ?>
                                             <?php foreach ($absenHari as $s): ?>
@@ -384,7 +384,7 @@ $cssUrl = css_url();
                                 onerror="this.onerror=null;this.src='<?= e(($u['foto'] ?? '') !== '' ? url_foto_proxy((string) $u['foto']) : aset_url('img/favicon.ico')) ?>'"
                                 alt="">
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-gray-800 truncate dark:text-white"><?= e($u['name']) ?></p>
+                                <p class="text-sm font-semibold text-gray-800 truncate dark:text-white"><?= e(nama_tampil($u['name'])) ?></p>
                                 <p class="text-xs text-yellow-600 truncate dark:text-gray-400"><?= e($u['jabatan']) ?></p>
                             </div>
                         </div>

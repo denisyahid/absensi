@@ -183,7 +183,7 @@ with(function () {
                                             @else
                                                 <span
                                                     class="flex items-center justify-center w-10 h-10 text-sm font-semibold text-blue-600 bg-blue-100 rounded-full shrink-0 dark:bg-blue-900/40 dark:text-blue-300">
-                                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                    {{ $user->inisialNama() }}
                                                 </span>
                                             @endif
                                             <div>

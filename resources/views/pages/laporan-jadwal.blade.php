@@ -225,8 +225,16 @@ mount(function () {
                             <div class="flex gap-2 mt-5 whitespace-nowrap">
                                 <div class="p-2 min-w-[300px] max-w-[300px] text-start text-xs font-semibold border rounded-md">
                                     <div class="flex items-center gap-x-3">
-                                        <img class="object-cover w-10 h-10 rounded-full" src="/storage/{{ $user->foto }}"
-                                            alt="">
+                                        @if ($user->foto)
+                                            <img class="object-cover w-10 h-10 rounded-full ring-1 ring-gray-200"
+                                                src="/storage/{{ $user->foto }}" alt="{{ $user->name }}">
+                                        @else
+                                            <span
+                                                class="flex items-center justify-center flex-none w-10 h-10 text-xs font-semibold text-white rounded-full"
+                                                style="background-color:#2563eb">
+                                                {{ $user->inisialNama() }}
+                                            </span>
+                                        @endif
                                         <div>
                                             <h2 class="text-gray-800 ">{{ $user->name }}</h2>
                                             <p class="text-sm text-yellow-600 dark:text-gray-400">
@@ -290,9 +298,19 @@ mount(function () {
                                         @endphp
 
                                         <div class="relative">
+                                            @php
+                                                // Warna latar sel: hijau muda untuk yang masuk,
+                                                // ungu muda untuk izin/sakit, putih bila tidak ada data.
+                                                $kelasSel = $s
+                                                    ? 'border-emerald-200 bg-emerald-100'
+                                                    : ($izinHariIni
+                                                        ? 'border-purple-200 bg-purple-100'
+                                                        : 'border-gray-200 bg-white');
+                                                $kelasHariIni = $tanggal->isToday() ? 'ring-2 ring-blue-400' : '';
+                                            @endphp
+
                                             <div
-                                                class="print-color min-w-[110px] max-w-[110px] rounded-xl border px-1.5 py-1.5 text-start shadow-sm
-                                                    {{ $tanggal->isToday() ? 'border-blue-400 bg-blue-50' : 'border-gray-200 bg-white' }}">
+                                                class="print-color min-w-[110px] max-w-[110px] rounded-xl border px-1.5 py-1.5 text-start shadow-sm {{ $kelasSel }} {{ $kelasHariIni }}">
 
                                                 {{-- Tanggal --}}
                                                 <p class="text-[9px] font-semibold tracking-wide {{ $tanggal->isToday() ? 'text-blue-700' : 'text-gray-400' }}">
