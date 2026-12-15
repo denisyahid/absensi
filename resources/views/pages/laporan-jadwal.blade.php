@@ -460,8 +460,6 @@ mount(function () {
                                         }
                                     </script>
 
-        </div>
-
     {{-- Lightbox bukti izin / sakit (klik sel izin untuk membuka) --}}
     <div id="buktiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
         style="background: rgba(0,0,0,.78)" onclick="if (event.target === this) tutupBukti()">
@@ -512,6 +510,8 @@ mount(function () {
             });
         })();
     </script>
+
+        </div>
 
     </body>
     </html>
