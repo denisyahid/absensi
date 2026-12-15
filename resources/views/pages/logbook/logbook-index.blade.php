@@ -115,13 +115,7 @@ $ganti = function ($userid, $day, $status) {
 
         <div class="p-3 pb-10 only-screen sm:p-6">
             <div class="relative">
-                <!-- Tombol Geser Kiri (hanya desktop) -->
-                <button onclick="left()"
-                    class="absolute left-0 z-10 hidden p-2 bg-gray-200 rounded-full shadow-md -top-2 md:block">
-                    ◀
-                </button>
-
-                <div class="mb-3 flex w-full gap-2 md:absolute md:mb-0 md:w-1/3 md:-top-2 md:left-1/3">
+                <div class="mb-3 flex w-full gap-2 md:w-64 md:ml-auto">
                     {{-- <input type="text" name="" value=" {{ $year }}" id=""> --}}
                     <select class="w-1/2 text-xs rounded-xl" wire:model.live="year" id="year">
                         <option value="2025">2025</option>
@@ -146,208 +140,269 @@ $ganti = function ($userid, $day, $status) {
                         <option value="12">Desember</option>
                     </select>
                 </div>
-                <!-- Tombol Geser Kanan (hanya desktop) -->
-                <button onclick="right()"
-                    class="absolute right-0 z-10 hidden p-2 bg-gray-200 rounded-full shadow-md -top-2 md:block">
-                    ▶
-                </button>
+                {{-- Tampilan desktop: matriks tanggal x karyawan --}}
+                <div class="hidden md:block">
+                    <div class="overflow-hidden bg-white border border-gray-200 rounded-xl dark:border-gray-700 dark:bg-gray-800">
 
-                {{-- Tampilan desktop: grid horizontal --}}
-                <div class="hidden p-4 overflow-x-auto scroll-container md:block">
-                    <div class="flex gap-2 whitespace-nowrap">
-                        <div class="p-3 min-w-[300px] max-w-[300px] text-center font-semibold rounded-md"></div>
-                        @foreach ($days as $day)
-                            @php
-                                Carbon\Carbon::setLocale('id');
-                                $tanggal = Carbon\Carbon::create($year, $month, $day);
-                            @endphp
-                            <div
-                                class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
-                                {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
-                                {{ $tanggal->translatedFormat('l') }}
-                                {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
+                        {{-- Toolbar --}}
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-gray-100 dark:border-gray-700">
+                            <div class="flex flex-wrap items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full" style="background-color:#2563eb"></span> Hari ini
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full" style="background-color:#a855f7"></span> Izin / Sakit
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full" style="background-color:#10b981"></span> Ada logbook
+                                </span>
                             </div>
-                        @endforeach
-                    </div>
-                    @foreach ($users as $user)
-                        <div class="flex gap-2 mt-5 whitespace-nowrap">
-                            <div class="p-2 min-w-[300px] max-w-[300px] text-start text-xs font-semibold border rounded-md">
-                                <div class="flex items-center gap-x-3">
-                                    <img class="object-cover w-10 h-10 rounded-full" src="/storage/{{ $user->foto }}"
-                                        alt="">
-                                    <div>
-                                        <h2 class="text-gray-800 dark:text-white">{{ $user->name }}</h2>
-                                        <p class="text-sm text-yellow-600 dark:text-gray-400">
-                                            {{ $user->jabatan }}</p>
-                                    </div>
-                                </div>
+
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="left()" title="Geser ke kiri"
+                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">&#9664;</button>
+                                <button type="button" onclick="right()" title="Geser ke kanan"
+                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">&#9654;</button>
                             </div>
-                            @foreach ($days as $day)
-                                @php
-                                    $tanggal = Carbon\Carbon::create($year, $month, $day);
-                                    $hari = $tanggal->dayOfWeek;
-                                    $formattedTanggal = $tanggal->format('Y-m-d');
+                        </div>
 
-                                    $shift = $user->allabsen->filter(function ($absen) use ($formattedTanggal) {
-                                        return Carbon\Carbon::parse($absen->jam_masuk)->format('Y-m-d') ===
-                                            $formattedTanggal;
-                                    });
+                        <div class="overflow-auto scroll-container" style="max-height: 72vh">
+                            <div class="min-w-max">
 
-                                    // Izin / sakit pada tanggal ini
-                                    $izinHariIni = $izins->first(function ($izin) use ($user, $tanggal) {
-                                        return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
-                                    });
-
-                                    // Menentukan ikon shift
-                                    $shiftIcons = [
-                                        'pagi' => '🌅',
-                                        'siang' => '🌞',
-                                        'malam' => '🌙',
-                                        'malam-cs' => '🌙',
-                                        'pagi-cs' => '🌅',
-                                        'malam-satpam' => '🌙',
-                                        'pagi-satpam' => '🌅',
-                                        'nonshift' => '🌅',
-                                        'nonshift-puasa' => '🌅',
-                                        'libur' => '❌',
-                                    ];
-                                @endphp
-
-                                <div class="relative">
+                                {{-- Header tanggal (sticky saat scroll) --}}
+                                <div
+                                    class="sticky top-0 z-30 flex gap-1.5 px-2 py-2 bg-gray-50 border-b border-gray-100 dark:border-gray-700 dark:bg-gray-900">
                                     <div
-                                        class="px-1 pt-3  min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
-                {{ $tanggal->isToday() ? 'bg-blue-300 ' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
-                                        <small class="absolute top-0 left-0 text-[8px] text-start px-1">
-                                            {{ $user->name }}
-                                        </small>
+                                        class="sticky left-0 z-40 flex items-end min-w-[236px] max-w-[236px] px-2 pb-1 text-[10px] font-medium tracking-wide uppercase bg-gray-50 text-gray-400 dark:bg-gray-900">
+                                        Karyawan
+                                    </div>
 
-                                        @if ($shift->count())
-                                            @foreach ($shift as $s)
-                                                <div
-                                                    class="relative w-full p-2 mb-1 text-xs bg-white border border-gray-200 rounded-xl text-start">
-
-                                                    <p class="absolute -right-4 -top-4">
-                                                        <img id="openModal{{ $s->id }}"
-                                                            class="object-cover w-8 h-8 border-2 border-blue-300 rounded-full cursor-pointer"
-                                                            onclick="document.getElementById('modal{{ $s->id }}').classList.remove('hidden')"
-                                                            src="/storage/{{ $s->foto_pulang ? $s->foto_pulang : $s->foto_masuk }}"
-                                                            alt="">
-                                                    </p>
-
-                                                    <!-- Modal -->
-                                                    <div id="modal{{ $s->id }}"
-                                                        onclick="if (event.target === this) this.classList.add('hidden')"
-                                                        class="fixed inset-0 z-10 hidden overflow-y-auto bg-black bg-opacity-50">
-                                                        <div class="flex items-center justify-center min-h-screen">
-                                                            <div class="p-6 bg-white rounded-lg shadow-lg">
-                                                                <h2 class="text-lg font-semibold">Foto Masuk dan Pulang</h2>
-                                                                <div class="justify-between w-full">
-                                                                    <img src="/storage/{{ $s->foto_masuk }}" class="w-full"
-                                                                        alt="">
-                                                                    <img src="/storage/{{ $s->foto_pulang }}"
-                                                                        class="w-full" alt="">
-                                                                </div>
-                                                                <button id="closeModal{{ $s->id }}"
-                                                                    onclick="document.getElementById('modal{{ $s->id }}').classList.add('hidden')"
-                                                                    class="px-4 py-2 mt-4 text-white bg-red-500 rounded">Tutup</button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <p class="w-full mb-1 text-center border-b">
-                                                        {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
-                                                        {{ $shiftIcons[$s->status_shift] ?? '' }}
-                                                    </p>
-                                                    <p class="mb-2">
-                                                        <span class="p-[2px] bg-blue-300 rounded-full">
-                                                            {{ $s->jam_masuk->format('H:i') }} </span>
-                                                        -
-                                                        <span
-                                                            class="p-[2px] @if ($s->jam_pulang) bg-blue-300 @else bg-red-300 @endif rounded-full">
-                                                            {{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'Belum' }}
-                                                        </span>
-
-
-                                                    </p>
-                                                    <p>
-                                                        @php
-                                                            $text = $s->telat ?? '';
-
-                                                            // Ambil angka dari teks
-                                                            preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                            preg_match('/(\d+)\s*menit/', $text, $menit);
-
-                                                            // Konversi ke format TIME
-                                                            $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                            $menit = isset($menit[1]) ? (int) $menit[1] : 0;
-
-                                                            $telat = sprintf('%02d:%02d', $jam, $menit);
-
-                                                            $text = $s->pulang_awal ?? '';
-
-                                                            // Ambil angka dari teks
-                                                            preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                            preg_match('/(\d+)\s*menit/', $text, $menit);
-
-                                                            // Konversi ke format TIME
-                                                            $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                            $menit = isset($menit[1]) ? (int) $menit[1] : 0;
-
-                                                            $awal = sprintf('%02d:%02d', $jam, $menit);
-
-                                                            $log = $logbook
-                                                                ->where('user_id', $user->id)
-                                                                ->where('tanggal', $formattedTanggal)
-                                                                ->first();
-                                                        @endphp
-                                                        @if ($log)
-                                                            <a href="logbook/{{ $log->id }}"
-                                                                class="p-2 mt-3 text-white bg-green-500 rounded-xl">Lihat
-                                                                Logbook</a>
-                                                        @else
-                                                            <a href="/logbook/isi?tanggal={{ $tanggal->format('d-m-Y') }}"
-                                                                class="p-2 mt-3 text-white bg-blue-500 rounded-xl">Isi
-                                                                Logbook</a>
-                                                        @endif
-                                                    </p>
-                                                </div>
-                                            @endforeach
-                                        @elseif ($izinHariIni)
-                                            {{-- Izin / sakit: tanggal + keterangan saja, klik untuk lihat bukti --}}
-                                            <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
-                                                class="block w-full p-2 mb-1 text-left bg-purple-50 border border-purple-200 rounded-xl">
-                                                <span class="block mb-0.5 text-[8px] font-semibold text-purple-700">
-                                                    {{ $izinHariIni->labelJenis() }}
-                                                </span>
-                                                <span class="block text-[8px] font-medium text-gray-500">
-                                                    {{ $tanggal->translatedFormat('l') }}
-                                                    {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
-                                                </span>
-
-                                                @if ($izinHariIni->keterangan)
-                                                    <span class="block mt-0.5 text-[8px] leading-tight text-gray-600">
-                                                        {{ $izinHariIni->keterangan }}
-                                                    </span>
-                                                @endif
-
-                                                <span class="block mt-1 text-[8px] font-medium text-purple-500">Lihat bukti</span>
-                                            </button>
-                                        @else
-                                            <div class="p-5 text-xs text-gray-400">
-                                                {{ $tanggal->translatedFormat('l') }}
+                                    @foreach ($days as $day)
+                                        @php
+                                            Carbon\Carbon::setLocale('id');
+                                            $tanggalHeader = Carbon\Carbon::create($year, $month, $day);
+                                            $akhirPekan = in_array($tanggalHeader->dayOfWeek, [0, 6]);
+                                        @endphp
+                                        <div class="min-w-[104px] max-w-[104px] px-1 py-1 text-center rounded-lg
+                                                {{ $tanggalHeader->isToday() ? 'text-white shadow-sm' : 'bg-white dark:bg-gray-800' }}"
+                                            @if ($tanggalHeader->isToday()) style="background-color:#2563eb" @endif>
+                                            <div
+                                                class="text-[9px] font-medium {{ $tanggalHeader->isToday() ? 'text-blue-100' : ($akhirPekan ? 'text-gray-400' : 'text-gray-500') }}">
+                                                {{ $tanggalHeader->translatedFormat('l') }}
+                                            </div>
+                                            <div
+                                                class="text-xs font-semibold leading-tight {{ $tanggalHeader->isToday() ? 'text-white' : 'text-gray-700 dark:text-gray-200' }}">
                                                 {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                                             </div>
-                                        @endif
-                                    </div>
+                                        </div>
+                                    @endforeach
                                 </div>
-                            @endforeach
+
+                                @foreach ($users as $user)
+                                    <div
+                                        class="flex gap-1.5 px-2 py-1.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/60 dark:border-gray-700/60 dark:hover:bg-gray-700/20">
+
+                                        {{-- Kolom karyawan (sticky di kiri) --}}
+                                        <div
+                                            class="sticky left-0 z-20 flex items-center gap-2 min-w-[236px] max-w-[236px] px-2 py-1 bg-white dark:bg-gray-800">
+                                            @if ($user->foto)
+                                                <img src="/storage/{{ $user->foto }}" alt="{{ $user->name }}"
+                                                    class="object-cover w-8 h-8 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                                            @else
+                                                <span
+                                                    class="flex items-center justify-center w-8 h-8 text-[11px] font-semibold text-white rounded-full"
+                                                    style="background-color:#2563eb">
+                                                    {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                                                </span>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <p class="text-[11px] font-semibold text-gray-800 truncate dark:text-gray-100">
+                                                    {{ $user->name }}</p>
+                                                <p class="text-[10px] text-gray-400 truncate">{{ $user->jabatan ?: '-' }}</p>
+                                            </div>
+                                        </div>
+
+                                        @foreach ($days as $day)
+                                            @php
+                                                $tanggal = Carbon\Carbon::create($year, $month, $day);
+                                                $formattedTanggal = $tanggal->format('Y-m-d');
+
+                                                $shift = $user->allabsen->filter(function ($absen) use ($formattedTanggal) {
+                                                    return $absen->jam_masuk &&
+                                                        Carbon\Carbon::parse($absen->jam_masuk)->format('Y-m-d') === $formattedTanggal;
+                                                });
+
+                                                // Izin / sakit pada tanggal ini
+                                                $izinHariIni = $izins->first(function ($izin) use ($user, $tanggal) {
+                                                    return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
+                                                });
+
+                                                // Ikon shift
+                                                $shiftIcons = [
+                                                    'pagi' => '🌅',
+                                                    'siang' => '🌞',
+                                                    'malam' => '🌙',
+                                                    'malam-cs' => '🌙',
+                                                    'pagi-cs' => '🌅',
+                                                    'malam-satpam' => '🌙',
+                                                    'pagi-satpam' => '🌅',
+                                                    'nonshift' => '🌅',
+                                                    'nonshift-puasa' => '🌅',
+                                                    'libur' => '❌',
+                                                ];
+                                            @endphp
+
+                                            <div class="min-w-[104px] max-w-[104px] shrink-0">
+                                                @if ($shift->count())
+                                                    @foreach ($shift as $s)
+                                                        <div
+                                                            class="p-1.5 mb-1 text-start bg-white border rounded-lg shadow-sm border-gray-100 dark:border-gray-700 dark:bg-gray-800">
+
+                                                            <div class="flex items-center justify-between gap-1">
+                                                                <span
+                                                                    class="text-[10px] font-semibold text-gray-800 dark:text-gray-100">
+                                                                    {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
+                                                                    <span class="ml-0.5">{{ $shiftIcons[$s->status_shift] ?? '' }}</span>
+                                                                </span>
+
+                                                                @if ($s->foto_masuk || $s->foto_pulang)
+                                                                    <button type="button"
+                                                                        onclick="document.getElementById('modal{{ $s->id }}').classList.remove('hidden')"
+                                                                        class="shrink-0" title="Lihat foto absensi">
+                                                                        <img src="/storage/{{ $s->foto_pulang ?: $s->foto_masuk }}"
+                                                                            alt="Foto absensi"
+                                                                            class="object-cover w-6 h-6 rounded-full ring-1 ring-gray-200 hover:ring-2 hover:ring-blue-400">
+                                                                    </button>
+                                                                @endif
+                                                            </div>
+
+                                                            {{-- Modal foto masuk & pulang --}}
+                                                            <div id="modal{{ $s->id }}"
+                                                                onclick="if (event.target === this) this.classList.add('hidden')"
+                                                                class="fixed inset-0 z-50 hidden p-4 overflow-y-auto"
+                                                                style="background:rgba(0,0,0,.75)">
+                                                                <div class="flex items-center justify-center min-h-full">
+                                                                    <div class="w-full max-w-2xl p-4 bg-white rounded-xl shadow-2xl">
+                                                                        <div class="flex items-center justify-between mb-3">
+                                                                            <h2 class="text-sm font-semibold text-gray-800">
+                                                                                Foto Absensi — {{ $user->name }}
+                                                                            </h2>
+                                                                            <button type="button"
+                                                                                onclick="document.getElementById('modal{{ $s->id }}').classList.add('hidden')"
+                                                                                class="flex items-center justify-center w-7 h-7 text-lg leading-none text-gray-500 rounded-full hover:bg-gray-100">&times;</button>
+                                                                        </div>
+
+                                                                        <div class="grid gap-2 sm:grid-cols-2">
+                                                                            <figure>
+                                                                                <img src="/storage/{{ $s->foto_masuk }}"
+                                                                                    alt="Foto masuk"
+                                                                                    class="w-full rounded-lg">
+                                                                                <figcaption
+                                                                                    class="mt-1 text-[10px] text-center text-gray-500">
+                                                                                    Masuk {{ $s->jam_masuk->format('H:i') }}
+                                                                                </figcaption>
+                                                                            </figure>
+
+                                                                            @if ($s->foto_pulang)
+                                                                                <figure>
+                                                                                    <img src="/storage/{{ $s->foto_pulang }}"
+                                                                                        alt="Foto pulang"
+                                                                                        class="w-full rounded-lg">
+                                                                                    <figcaption
+                                                                                        class="mt-1 text-[10px] text-center text-gray-500">
+                                                                                        Pulang {{ $s->jam_pulang?->format('H:i') }}
+                                                                                    </figcaption>
+                                                                                </figure>
+                                                                            @endif
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <p class="mt-1 text-[10px] font-medium text-gray-600 dark:text-gray-300"
+                                                                style="font-variant-numeric: tabular-nums">
+                                                                {{ $s->jam_masuk->format('H:i') }}
+                                                                <span class="text-gray-300">-</span>
+                                                                <span
+                                                                    class="{{ $s->jam_pulang ? '' : 'text-rose-500' }}">{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'belum' }}</span>
+                                                            </p>
+
+                                                            @php
+                                                                $text = $s->telat ?? '';
+                                                                preg_match('/(\d+)\s*jam/', $text, $jam);
+                                                                preg_match('/(\d+)\s*menit/', $text, $menit);
+                                                                $telat = sprintf('%02d:%02d', isset($jam[1]) ? (int) $jam[1] : 0, isset($menit[1]) ? (int) $menit[1] : 0);
+
+                                                                $text = $s->pulang_awal ?? '';
+                                                                preg_match('/(\d+)\s*jam/', $text, $jam);
+                                                                preg_match('/(\d+)\s*menit/', $text, $menit);
+                                                                $awal = sprintf('%02d:%02d', isset($jam[1]) ? (int) $jam[1] : 0, isset($menit[1]) ? (int) $menit[1] : 0);
+
+                                                                $log = $logbook
+                                                                    ->where('user_id', $user->id)
+                                                                    ->where('tanggal', $formattedTanggal)
+                                                                    ->first();
+                                                            @endphp
+
+                                                            @if ($telat !== '00:00' || $awal !== '00:00')
+                                                                <div class="mt-0.5 space-y-0.5">
+                                                                    @if ($telat !== '00:00')
+                                                                        <p
+                                                                            class="flex items-center justify-between text-[9px] leading-none text-amber-600">
+                                                                            <span>Telat</span>
+                                                                            <span class="font-semibold"
+                                                                                style="font-variant-numeric: tabular-nums">{{ $telat }}</span>
+                                                                        </p>
+                                                                    @endif
+                                                                    @if ($awal !== '00:00')
+                                                                        <p
+                                                                            class="flex items-center justify-between text-[9px] leading-none text-rose-500">
+                                                                            <span>Awal</span>
+                                                                            <span class="font-semibold"
+                                                                                style="font-variant-numeric: tabular-nums">{{ $awal }}</span>
+                                                                        </p>
+                                                                    @endif
+                                                                </div>
+                                                            @endif
+
+                                                            <a href="{{ $log ? 'logbook/' . $log->id : '/logbook/isi?tanggal=' . $tanggal->format('d-m-Y') }}"
+                                                                class="mt-1 block px-1 py-0.5 text-[9px] font-medium text-center rounded-md {{ $log ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700' }}">
+                                                                {{ $log ? 'Lihat Logbook' : 'Isi Logbook' }}
+                                                            </a>
+                                                        </div>
+                                                    @endforeach
+                                                @elseif ($izinHariIni)
+                                                    {{-- Izin / sakit: tanggal + keterangan, klik untuk lihat bukti --}}
+                                                    <button type="button"
+                                                        data-bukti="/storage/{{ $izinHariIni->foto }}"
+                                                        class="block w-full p-1.5 mb-1 text-left border rounded-lg bg-purple-50 border-purple-200 hover:border-purple-300">
+                                                        <span
+                                                            class="block text-[10px] font-semibold text-purple-700">{{ $izinHariIni->labelJenis() }}</span>
+
+                                                        @if ($izinHariIni->keterangan)
+                                                            <span
+                                                                class="block mt-0.5 text-[9px] leading-tight text-gray-600">{{ $izinHariIni->keterangan }}</span>
+                                                        @endif
+
+                                                        <span class="block mt-1 text-[9px] font-medium text-purple-500">Lihat
+                                                            bukti</span>
+                                                    </button>
+                                                @else
+                                                    <div
+                                                        class="flex items-center justify-center h-[60px] text-[9px] text-gray-300 border border-dashed border-gray-100 rounded-lg dark:border-gray-700">
+                                                        {{ $tanggal->translatedFormat('l') }}
+                                                        {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-                    @endforeach
-
+                    </div>
                 </div>
-
-
-
 
             <!-- Tampilan HP: daftar harian (tanpa scroll ke samping) -->
             <div class="mt-3 space-y-4 md:hidden">

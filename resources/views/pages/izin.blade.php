@@ -108,6 +108,16 @@ $warnaJenis = [
             </button>
         </div>
 
+        @if ($errors->any())
+            <div class="px-3 py-2 mt-4 text-xs border rounded-lg text-red-700 bg-red-50 border-red-200">
+                <ul class="pl-4 list-disc">
+                    @foreach ($errors->all() as $pesanError)
+                        <li>{{ $pesanError }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @unless ($punyaTabel)
             <div class="px-3 py-2 mt-4 text-xs border rounded-lg text-amber-800 bg-amber-50 border-amber-200">
                 Tabel <code>izins</code> belum ada. Jalankan <code>php artisan migrate</code> dulu.
@@ -232,19 +242,22 @@ $warnaJenis = [
                                     </td>
 
                                     <td class="px-4 py-2.5 text-center">
-                                        <a href="/storage/{{ $izin->foto }}" target="_blank" rel="noopener"
-                                            class="inline-block">
+                                        <button type="button" data-bukti="{{ '/storage/' . $izin->foto }}"
+                                            data-nama="{{ $izin->user?->name }}"
+                                            onclick="bukaBuktiIzin(this.dataset.bukti, this.dataset.nama)"
+                                            title="Lihat bukti"
+                                            class="inline-block overflow-hidden border border-gray-200 rounded-md dark:border-gray-600 hover:opacity-80">
                                             <img src="/storage/{{ $izin->foto }}" alt="Bukti izin"
-                                                class="object-cover w-9 h-9 border border-gray-200 rounded-md dark:border-gray-600 hover:opacity-80">
-                                        </a>
+                                                class="object-cover w-9 h-9">
+                                        </button>
                                     </td>
 
                                     <td class="px-4 py-2.5 text-right">
                                         @if ($bisaKelola || $izin->user_id == auth()->id())
-                                            <form method="POST" action="{{ route('izin.destroy', $izin) }}"
-                                                onsubmit="return confirm('Hapus data izin ini?')">
+                                            <form method="POST" action="{{ route('izin.destroy', $izin) }}">
                                                 @csrf
-                                                <button type="submit"
+                                                <input type="hidden" name="password" class="izin-hapus-password">
+                                                <button type="button" onclick="hapusIzin(this)"
                                                     class="text-[11px] font-medium text-gray-400 hover:text-red-600">
                                                     Hapus
                                                 </button>
@@ -381,8 +394,84 @@ $warnaJenis = [
         </div>
     </div>
 
+    {{-- Modal bukti izin / sakit --}}
+    <div id="buktiIzinModal"
+        class="fixed inset-0 z-50 items-center justify-center hidden p-4"
+        style="background:rgba(17,24,39,.85)" onclick="if (event.target === this) tutupBuktiIzin()">
+        <div class="relative w-full max-w-lg">
+            <img id="buktiIzinImg" src="" alt="Bukti izin"
+                class="object-contain w-full max-h-[75vh] bg-white rounded-xl shadow-2xl">
+            <p id="buktiIzinCaption" class="mt-2 text-xs font-medium text-center text-white/80"></p>
+            <button type="button" onclick="tutupBuktiIzin()"
+                class="absolute flex items-center justify-center w-8 h-8 text-xl leading-none bg-white rounded-full shadow -right-2 -top-2 text-gray-700">&times;</button>
+        </div>
+    </div>
+
     <script>
     // Disimpan di window supaya tetap ada setelah navigasi Livewire (wire:navigate)
+    window.bukaBuktiIzin = function (src, nama) {
+        const modal = document.getElementById('buktiIzinModal');
+        const gambar = document.getElementById('buktiIzinImg');
+        const keterangan = document.getElementById('buktiIzinCaption');
+
+        if (!modal || !gambar) return;
+
+        gambar.src = src || '';
+        if (keterangan) keterangan.textContent = nama ? 'Bukti izin — ' + nama : 'Bukti izin';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.tutupBuktiIzin = function () {
+        const modal = document.getElementById('buktiIzinModal');
+
+        if (!modal) return;
+
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    // Klik Hapus: minta kata sandi lewat SweetAlert, lalu kirim form
+    window.hapusIzin = function (tombol) {
+        const form = tombol.closest('form');
+        if (!form) return;
+
+        const kirim = function (password) {
+            const input = form.querySelector('.izin-hapus-password');
+            if (input) input.value = password || '';
+            form.submit();
+        };
+
+        if (typeof Swal === 'undefined') {
+            const password = window.prompt('Masukkan kata sandi Anda untuk menghapus data izin ini:');
+            if (password) kirim(password);
+            return;
+        }
+
+        Swal.fire({
+            title: 'Hapus data izin?',
+            text: 'Anda yakin? Data izin beserta foto buktinya akan dihapus permanen.',
+            input: 'password',
+            inputPlaceholder: 'Kata sandi Anda',
+            showCancelButton: true,
+            confirmButtonText: 'Hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            focusConfirm: false,
+            inputValidator: function (nilai) {
+                return nilai ? null : 'Kata sandi wajib diisi.';
+            }
+        }).then(function (hasil) {
+            if (hasil.isConfirmed) kirim(hasil.value);
+        });
+    };
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') tutupBuktiIzin();
+    });
+
     window.openIzinModal = function () {
         const modal = document.getElementById('izinModal');
 
@@ -401,7 +490,7 @@ $warnaJenis = [
         }
     };
 
-    @if ($errors->any())
+    @if ($errors->hasAny(['user_id', 'tanggal', 'tanggal_selesai', 'jenis', 'keterangan', 'foto']))
         openIzinModal();
     @endif
 </script>
