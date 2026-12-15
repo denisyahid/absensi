@@ -587,7 +587,8 @@ $ganti = function ($userid, $day, $status) {
                     </thead>
                     <tbody>
                         @php
-                            $tanggal = Carbon\Carbon::create(2026, $month, 1);
+                            // Ikut bulan & tahun yang dipilih (sebelumnya tahun dikunci 2026)
+                            $tanggal = Carbon\Carbon::create((int) ($year ?: now()->year), (int) ($month ?: now()->month), 1);
                             $awalBulan = $tanggal->startOfMonth()->toDateString();
                             $akhirBulan = $tanggal->endOfMonth()->toDateString();
 
@@ -609,8 +610,18 @@ $ganti = function ($userid, $day, $status) {
                     </tbody>
                 </table>
 
+                @php
+                    // Tanggal tanda tangan versi cetak: otomatis akhir bulan yang sedang dibuka
+                    Carbon\Carbon::setLocale('id');
+                    $tanggalTtd = Carbon\Carbon::create(
+                        (int) ($year ?: now()->year),
+                        max(1, min(12, (int) ($month ?: now()->month))),
+                        1,
+                    )->endOfMonth();
+                @endphp
+
                 <div class="mt-6 text-right">
-                    <p>Garut, 31 Januari 2025</p>
+                    <p>Garut, {{ $tanggalTtd->translatedFormat('d F Y') }}</p>
                     <p class="mt-4 font-semibold">Mengetahui,</p>
                     <p class="mt-2">Kepala Seksi Penunjang Medis dan Farmasi</p>
                     <p class="mt-6 font-bold">Rahmat Budiana, S.Kep., Ners, MSi</p>

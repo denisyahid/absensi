@@ -1579,7 +1579,17 @@ mount(function () {
              <div class="flex justify-end">
 
                                     <div class="w-[400px] mt-6 text-center">
-                                        <input value="@php Carbon\Carbon::setLocale('id'); echo "Garut, " . Carbon\Carbon::now()->translatedFormat('d F Y');@endphp" type="text" id="tanggalTtd" class="w-full font-bold text-center border-none outline-none focus:outline-none ring-none">
+                                        @php
+                                            // Tanggal di atas tanda tangan otomatis mengikuti AKHIR BULAN laporan
+                                            // (Desember -> 31 Desember, Februari -> 28/29). Tetap bisa diedit manual.
+                                            Carbon\Carbon::setLocale('id');
+                                            $bulanTtd = max(1, min(12, (int) ($month ?: now()->month)));
+                                            $tahunTtd = (int) ($year ?: now()->year);
+                                            $tanggalTtd = Carbon\Carbon::create($tahunTtd, $bulanTtd, 1)->endOfMonth();
+                                        @endphp
+                                        <input value="Garut, {{ $tanggalTtd->translatedFormat('d F Y') }}" type="text"
+                                            id="tanggalTtd" title="Tanggal akhir bulan — bisa diedit"
+                                            class="w-full font-bold text-center border-none outline-none focus:outline-none ring-none">
                                         <p class="font-semibold">Mengetahui,</p>
 
                                         {{-- Pilih pejabat penanda tangan --}}
