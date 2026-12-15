@@ -65,19 +65,23 @@ $ganti = function ($userid, $day, $status) {
 
 
 ?>
-<x-slot name="header">
-    <div class="flex justify-between w-full only-screen">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
-            Daftar Jadwal Karyawan
-        </h2>
-        @unless (auth()->user()->jabatan === 'manajemen')
-            {{-- Sengaja tanpa wire:navigate: halaman cetak dimuat penuh agar script-nya ikut jalan --}}
-            <a href="/logbook/pdf" class="p-2 text-xs text-white bg-green-500 rounded">Laporan</a>
-        @endunless
-    </div>
-</x-slot>
-
 <div>
+    {{-- Header halaman (judul + tombol Laporan) hanya untuk layar lebar;
+         di HP seluruh header disembunyikan agar tidak menutupi konten. --}}
+    <div class="hidden mt-16 bg-white shadow sm:block dark:bg-gray-800 only-screen">
+        <div class="px-4 py-6 mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <div class="flex justify-between w-full">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                    Daftar Jadwal Karyawan
+                </h2>
+                @unless (auth()->user()->jabatan === 'manajemen')
+                    {{-- Sengaja tanpa wire:navigate: halaman cetak dimuat penuh agar script-nya ikut jalan --}}
+                    <a href="/logbook/pdf" class="p-2 text-xs text-white bg-green-500 rounded">Laporan</a>
+                @endunless
+            </div>
+        </div>
+    </div>
+
     {{-- <div class="w-full text-white bg-blue-500 only-screen">
         <div class="container flex items-center justify-between px-6 py-4 mx-auto">
             <div class="flex">
