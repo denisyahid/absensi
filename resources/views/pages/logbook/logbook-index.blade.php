@@ -255,7 +255,8 @@ $ganti = function ($userid, $day, $status) {
                                                     </div>
 
                                                     <p class="w-full mb-1 text-center border-b">
-                                                        {{ $s->status_shift . $shiftIcons[$s->status_shift] }}
+                                                        {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
+                                                        {{ $shiftIcons[$s->status_shift] ?? '' }}
                                                     </p>
                                                     <p class="mb-2">
                                                         <span class="p-[2px] bg-blue-300 rounded-full">
@@ -312,28 +313,25 @@ $ganti = function ($userid, $day, $status) {
                                                 </div>
                                             @endforeach
                                         @elseif ($izinHariIni)
-                                            <div
-                                                class="relative w-full p-2 mb-1 text-[8px] bg-purple-100 border border-purple-300 rounded-xl text-start">
-                                                <p class="w-full mb-1 text-[8px] font-semibold text-center border-b">
+                                            {{-- Izin / sakit: tanggal + keterangan saja, klik untuk lihat bukti --}}
+                                            <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
+                                                class="block w-full p-2 mb-1 text-left bg-purple-50 border border-purple-200 rounded-xl">
+                                                <span class="block mb-0.5 text-[8px] font-semibold text-purple-700">
                                                     {{ $izinHariIni->labelJenis() }}
-                                                </p>
-                                                <p class="text-[8px] text-center">
+                                                </span>
+                                                <span class="block text-[8px] font-medium text-gray-500">
                                                     {{ $tanggal->translatedFormat('l') }}
                                                     {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
-                                                </p>
+                                                </span>
 
                                                 @if ($izinHariIni->keterangan)
-                                                    <p class="mt-1 leading-tight text-[8px]">
+                                                    <span class="block mt-0.5 text-[8px] leading-tight text-gray-600">
                                                         {{ $izinHariIni->keterangan }}
-                                                    </p>
+                                                    </span>
                                                 @endif
 
-                                                <a href="/storage/{{ $izinHariIni->foto }}" target="_blank"
-                                                    rel="noopener">
-                                                    <img src="/storage/{{ $izinHariIni->foto }}" alt="Bukti izin"
-                                                        class="object-cover w-8 h-8 mx-auto mt-1 border border-purple-400 rounded">
-                                                </a>
-                                            </div>
+                                                <span class="block mt-1 text-[8px] font-medium text-purple-500">Lihat bukti</span>
+                                            </button>
                                         @else
                                             <div class="p-5 text-xs text-gray-400">
                                                 {{ $tanggal->translatedFormat('l') }}
@@ -439,7 +437,8 @@ $ganti = function ($userid, $day, $status) {
 
                                     @foreach ($shift as $s)
                                         <p class="mt-1 text-[11px] text-gray-600 dark:text-gray-300">
-                                            {{ $shiftIconsMobile[$s->status_shift] ?? '' }} {{ $s->status_shift }}
+                                            {{ $shiftIconsMobile[$s->status_shift] ?? '' }}
+                                            {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
                                             ·
                                             {{ $s->jam_masuk->format('H:i') }}–{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'Belum' }}
                                         </p>
@@ -454,10 +453,10 @@ $ganti = function ($userid, $day, $status) {
                                                 <p class="text-[11px] text-purple-700 dark:text-purple-300">
                                                     {{ $izinHariIni->keterangan }}</p>
                                             @endif
-                                            <a href="/storage/{{ $izinHariIni->foto }}" target="_blank" rel="noopener"
+                                            <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
                                                 class="text-[11px] font-semibold text-purple-700 underline dark:text-purple-300">
                                                 Lihat bukti
-                                            </a>
+                                            </button>
                                         </div>
                                     @endif
 
@@ -563,4 +562,53 @@ $ganti = function ($userid, $day, $status) {
 
 
 
+    {{-- Lightbox bukti izin / sakit (klik kartu izin untuk membuka) --}}
+    <div id="buktiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+        style="background: rgba(0,0,0,.78)" onclick="if (event.target === this) tutupBukti()">
+        <div class="relative">
+            <img id="buktiImg" src="" alt="Bukti izin" class="max-h-[80vh] w-auto bg-white rounded-lg shadow-2xl">
+            <button type="button" onclick="tutupBukti()"
+                class="absolute flex items-center justify-center w-8 h-8 text-xl leading-none text-gray-700 bg-white rounded-full shadow -right-2 -top-2">&times;</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            if (window.__buktiInit) return;
+            window.__buktiInit = true;
+
+            window.bukaBukti = function(src) {
+                var modal = document.getElementById('buktiModal');
+                var img = document.getElementById('buktiImg');
+
+                if (!modal || !img || !src) return;
+
+                img.src = src;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.tutupBukti = function() {
+                var modal = document.getElementById('buktiModal');
+
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.addEventListener('click', function(e) {
+                var pemicu = e.target.closest('[data-bukti]');
+
+                if (pemicu) {
+                    e.preventDefault();
+                    bukaBukti(pemicu.getAttribute('data-bukti'));
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') tutupBukti();
+            });
+        })();
+    </script>
 </div>

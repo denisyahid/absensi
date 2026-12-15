@@ -278,6 +278,11 @@ mount(function () {
                                             ];
                                             $s = $shift->last();
 
+                                            // Label shift dirapikan: 'nonshift' -> 'Nonshift', 'malam-cs' -> 'Malam CS'
+                                            $labelShift = $s
+                                                ? str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', (string) $s->status_shift)))
+                                                : '';
+
                                             // Izin / sakit pada tanggal ini
                                             $izinHariIni = $izins->first(function ($izin) use ($user, $tanggal) {
                                                 return $izin->user_id == $user->id && $izin->mencakupTanggal($tanggal);
@@ -286,91 +291,80 @@ mount(function () {
 
                                         <div class="relative">
                                             <div
-                                                class="print-color px-1 pt-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-xl shadow-sm
-                                                    {{ $tanggal->isToday() ? 'border-blue-500 bg-blue-50 text-blue-900' : 'border-gray-200 bg-white text-gray-800' }} cursor-pointer">
-                                                {{-- <small class="absolute top-0 left-0 text-[8px] ms-5 font-bold text-center px-1">
-                                                    {{ $user->name }} <br>
+                                                class="print-color min-w-[110px] max-w-[110px] rounded-xl border px-1.5 py-1.5 text-start shadow-sm
+                                                    {{ $tanggal->isToday() ? 'border-blue-400 bg-blue-50' : 'border-gray-200 bg-white' }}">
+
+                                                {{-- Tanggal --}}
+                                                <p class="text-[9px] font-semibold tracking-wide {{ $tanggal->isToday() ? 'text-blue-700' : 'text-gray-400' }}">
                                                     {{ $formattedTanggal2 }}
-                                                </small> --}}
+                                                </p>
 
                                                 @if ($s)
-                                                        <div
-                                                            class="relative w-full p-2 mb-1 text-[8px] bg-blue-50 border border-blue-200 rounded-lg text-start">
-                                                        
-                                                            
-                                                            <p class="w-full mb-1 text-[8px] text-center border-b">
-                                                                {{ $s->status_shift  }} <br/> 
-                                                                {{ $formattedTanggal2 }}
-                                                            
-                                                            </p>
-                                                            <p class="mb-2 text-[8px]">
-                                                                <span class="p-[2px] print-color bg-blue-300 rounded-full">
-                                                                    {{ $s->jam_masuk->format('H:i') }} </span>
-                                                                -
-                                                                <span
-                                                                    class="p-[2px] print-color @if ($s->jam_pulang) bg-blue-300 @else bg-red-300 @endif rounded-full">
-                                                                    {{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'Belum' }}
-                                                                </span>
+                                                    {{-- Nama shift + ikon --}}
+                                                    <div class="mt-1 flex items-center justify-between gap-1">
+                                                        <span class="text-[9px] font-semibold text-gray-900">{{ $labelShift }}</span>
+                                                        <span class="text-[9px] leading-none">{{ $shiftIcons[$s->status_shift] ?? '' }}</span>
+                                                    </div>
 
+                                                    {{-- Jam masuk - pulang --}}
+                                                    <p class="mt-0.5 text-[9px] font-medium text-gray-700" style="font-variant-numeric: tabular-nums">
+                                                        {{ $s->jam_masuk->format('H:i') }}<span class="mx-0.5 text-gray-300">-</span><span class="{{ $s->jam_pulang ? '' : 'text-rose-500' }}">{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'belum' }}</span>
+                                                    </p>
 
-                                                            </p>
-                                                            <p>
-                                                                @php
-                                                                    $text = $s->telat ?? '';
+                                                    @php
+                                                        $text = $s->telat ?? '';
 
-                                                                    // Ambil angka dari teks
-                                                                    preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                                    preg_match('/(\d+)\s*menit/', $text, $menit);
+                                                        // Ambil angka dari teks
+                                                        preg_match('/(\d+)\s*jam/', $text, $jam);
+                                                        preg_match('/(\d+)\s*menit/', $text, $menit);
 
-                                                                    // Konversi ke format TIME
-                                                                    $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                                    $menit = isset($menit[1]) ? (int) $menit[1] : 0;
+                                                        // Konversi ke format TIME
+                                                        $jam = isset($jam[1]) ? (int) $jam[1] : 0;
+                                                        $menit = isset($menit[1]) ? (int) $menit[1] : 0;
 
-                                                                    $telat = sprintf('%02d:%02d', $jam, $menit);
+                                                        $telat = sprintf('%02d:%02d', $jam, $menit);
 
-                                                                    $text = $s->pulang_awal ?? '';
+                                                        $text = $s->pulang_awal ?? '';
 
-                                                                    // Ambil angka dari teks
-                                                                    preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                                    preg_match('/(\d+)\s*menit/', $text, $menit);
+                                                        // Ambil angka dari teks
+                                                        preg_match('/(\d+)\s*jam/', $text, $jam);
+                                                        preg_match('/(\d+)\s*menit/', $text, $menit);
 
-                                                                    // Konversi ke format TIME
-                                                                    $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                                    $menit = isset($menit[1]) ? (int) $menit[1] : 0;
+                                                        // Konversi ke format TIME
+                                                        $jam = isset($jam[1]) ? (int) $jam[1] : 0;
+                                                        $menit = isset($menit[1]) ? (int) $menit[1] : 0;
 
-                                                                    $awal = sprintf('%02d:%02d', $jam, $menit);
+                                                        $awal = sprintf('%02d:%02d', $jam, $menit);
+                                                    @endphp
 
-                                                                @endphp
-                                                                @if($telat != '00:00')
-                                                                 <span class="p-[2px] print-color bg-yellow-300 text-[8px] rounded-full">
-                                                                    {{ $telat }} </span>
-                                                                @endif
-                                                                @if($awal != '00:00')
-                                                                <span class="p-[2px] print-color bg-yellow-300 text-[8px] rounded-full">
-                                                                    {{ $awal }} </span>
-                                                                @endif
-                                                            </p>
+                                                    @if ($telat !== '00:00' || $awal !== '00:00')
+                                                        <div class="mt-1 space-y-0.5 border-t border-gray-100 pt-1">
+                                                            @if ($telat !== '00:00')
+                                                                <p class="flex items-center justify-between text-[8px] leading-none text-amber-600">
+                                                                    <span>Telat</span>
+                                                                    <span class="font-semibold" style="font-variant-numeric: tabular-nums">{{ $telat }}</span>
+                                                                </p>
+                                                            @endif
+                                                            @if ($awal !== '00:00')
+                                                                <p class="flex items-center justify-between text-[8px] leading-none text-rose-500">
+                                                                    <span>Plg awal</span>
+                                                                    <span class="font-semibold" style="font-variant-numeric: tabular-nums">{{ $awal }}</span>
+                                                                </p>
+                                                            @endif
                                                         </div>
+                                                    @endif
                                                 @elseif ($izinHariIni)
-                                                    <div class="relative p-1 text-[8px] border border-purple-300 bg-purple-100 print-color rounded-lg">
-                                                        <p class="font-semibold">{{ $formattedTanggal2 }}</p>
-                                                        <p class="mt-1 font-bold text-purple-800">
-                                                            {{ $izinHariIni->labelJenis() }}</p>
-
+                                                    {{-- Izin / sakit: tanggal + keterangan, klik untuk lihat bukti --}}
+                                                    <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
+                                                        class="mt-1 block w-full text-start">
+                                                        <span class="block text-[9px] font-semibold text-purple-700">{{ $izinHariIni->labelJenis() }}</span>
                                                         @if ($izinHariIni->keterangan)
-                                                            <p class="mt-1 leading-tight">{{ $izinHariIni->keterangan }}</p>
+                                                            <span class="mt-0.5 block max-h-[2.4em] overflow-hidden text-[8px] leading-tight text-gray-600">{{ $izinHariIni->keterangan }}</span>
                                                         @endif
-
-                                                        <a href="/storage/{{ $izinHariIni->foto }}" target="_blank" rel="noopener">
-                                                            <img src="/storage/{{ $izinHariIni->foto }}" alt="Bukti izin"
-                                                                class="mx-auto mt-1 h-10 w-10 rounded object-cover border border-purple-400">
-                                                        </a>
-
-                                                    </div>
+                                                        <span class="only-screen mt-1 block text-[8px] font-medium text-purple-500">Lihat bukti</span>
+                                                    </button>
                                                 @else
-                                                    <div class="p-5 text-[8px] text-gray-400 bg-gray-50 border border-gray-200 print-color rounded-lg">
-                                                        {{ $formattedTanggal2 }}
-                                                    </div>
+                                                    <p class="mt-2 text-[8px] text-gray-300">-</p>
                                                 @endif
                                             </div>
                                         </div>
@@ -467,6 +461,57 @@ mount(function () {
                                     </script>
 
         </div>
+
+    {{-- Lightbox bukti izin / sakit (klik sel izin untuk membuka) --}}
+    <div id="buktiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+        style="background: rgba(0,0,0,.78)" onclick="if (event.target === this) tutupBukti()">
+        <div class="relative">
+            <img id="buktiImg" src="" alt="Bukti izin"
+                class="max-h-[80vh] w-auto rounded-lg bg-white shadow-2xl">
+            <button type="button" onclick="tutupBukti()"
+                class="absolute flex items-center justify-center w-8 h-8 text-xl leading-none text-gray-700 bg-white rounded-full shadow -right-2 -top-2">&times;</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            if (window.__buktiInit) return;
+            window.__buktiInit = true;
+
+            window.bukaBukti = function(src) {
+                var modal = document.getElementById('buktiModal');
+                var img = document.getElementById('buktiImg');
+
+                if (!modal || !img || !src) return;
+
+                img.src = src;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.tutupBukti = function() {
+                var modal = document.getElementById('buktiModal');
+
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.addEventListener('click', function(e) {
+                var pemicu = e.target.closest('[data-bukti]');
+
+                if (pemicu) {
+                    e.preventDefault();
+                    bukaBukti(pemicu.getAttribute('data-bukti'));
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') tutupBukti();
+            });
+        })();
+    </script>
 
     </body>
     </html>
