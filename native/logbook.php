@@ -152,12 +152,17 @@ $izinPada = static function (int $userId, string $tanggal) use ($izinPerUser): ?
 
 $hariPenuh = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-/** "Senin, 15 Desember 2026" */
+/** "Senin, 15 Desember 2026" (dipakai daftar mobile) */
 $tglPenuh = static function (int $ts) use ($hariPenuh): string {
     return $hariPenuh[(int) date('w', $ts)]
         . ', ' . (int) date('j', $ts)
         . ' ' . nama_bulan((int) date('n', $ts))
         . ' ' . date('Y', $ts);
+};
+
+/** "Senin 03" — untuk kolom grid (bulan & tahun sudah ada di judul) */
+$tglKolom = static function (int $ts) use ($hariPenuh): string {
+    return $hariPenuh[(int) date('w', $ts)] . ' ' . date('d', $ts);
 };
 
 $flash = flash_take();
@@ -242,10 +247,7 @@ $cssUrl = css_url();
                             $tgl = date('Y-m-d', $ts);
                             ?>
                             <div class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md <?= $tgl === $hariIni ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' ?>">
-                                <?= str_pad((string) $d, 2, '0', STR_PAD_LEFT) ?> <br>
-                                <span class="text-[8px]">
-                                    <?= e($tglPenuh($ts)) ?>
-                                </span>
+                                <?= e($tglKolom($ts)) ?>
                             </div>
                         <?php endfor; ?>
                     </div>
@@ -334,7 +336,7 @@ $cssUrl = css_url();
                                                 <p class="w-full mb-1 text-[8px] font-semibold text-center border-b">
                                                     <?= e(label_jenis_izin((string) $izinHari['jenis'])) ?>
                                                 </p>
-                                                <p class="text-[8px] text-center"><?= e($tglPenuh($ts)) ?></p>
+                                                <p class="text-[8px] text-center"><?= e($tglKolom($ts)) ?></p>
 
                                                 <?php if (! empty($izinHari['keterangan'])): ?>
                                                     <p class="mt-1 leading-tight text-[8px]"><?= e((string) $izinHari['keterangan']) ?></p>
@@ -348,7 +350,7 @@ $cssUrl = css_url();
                                                 </a>
                                             </div>
                                         <?php else: ?>
-                                            <div class="p-5 text-xs text-gray-400"><?= e($tglPenuh($ts)) ?></div>
+                                            <div class="p-5 text-xs text-gray-400"><?= e($tglKolom($ts)) ?></div>
                                         <?php endif; ?>
                                     </div>
                                 </div>

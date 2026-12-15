@@ -256,7 +256,7 @@ mount(function () {
                                             $tanggal = \Carbon\Carbon::create($year, $month, $day);
                                             $hari = $tanggal->dayOfWeek;
                                             $formattedTanggal = $tanggal->format('Y-m-d');
-                                            $formattedTanggal2 = $tanggal->translatedFormat('l, d F Y');
+                                            $formattedTanggal2 = $tanggal->translatedFormat('l') . ' ' . $tanggal->format('d');
 
                                             $shift = $user->allabsen->filter(function ($absen) use ($formattedTanggal) {
                                                 return $absen->jam_masuk &&
