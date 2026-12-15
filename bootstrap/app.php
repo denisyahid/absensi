@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'manajemen' => \App\Http\Middleware\ManajemenOnly::class,
+            'bukan-manajemen' => \App\Http\Middleware\BukanManajemen::class,
         ]);
 
         $middleware->trustProxies(

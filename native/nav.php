@@ -9,12 +9,18 @@
 
 declare(strict_types=1);
 
-$menuNav = [
-    ['label' => 'Dashboard', 'href' => 'index.php'],
+$menuNav = [];
+
+// Dashboard absensi (izin/sakit) hanya untuk karyawan, bukan manajemen
+if (($user['jabatan'] ?? '') !== 'manajemen') {
+    $menuNav[] = ['label' => 'Dashboard', 'href' => 'index.php'];
+}
+
+$menuNav = array_merge($menuNav, [
     ['label' => 'Izin / Sakit', 'href' => url_laravel('izin')],
     ['label' => 'Logbook', 'href' => 'logbook.php'],
     ['label' => 'Laporan Jadwal', 'href' => url_laravel('laporan-jadwal-perbulan')],
-];
+]);
 
 // Daftar User & SPPD hanya untuk jabatan manajemen
 if (($user['jabatan'] ?? '') === 'manajemen') {

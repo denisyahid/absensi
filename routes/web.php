@@ -24,6 +24,7 @@ Route::middleware(['guest'])->group(function () {
 // dan mengarah ke komponen yang tidak ada.
 Route::middleware(['auth', 'verified'])->group(function () {
     Volt::route('dashboard', 'pages.dashboard')
+        ->middleware('bukan-manajemen')
         ->name('dashboard');
     // Daftar User & SPPD: hanya manajemen (menu juga disembunyikan untuk user lain).
     Route::middleware('manajemen')->group(function () {
