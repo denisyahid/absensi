@@ -176,7 +176,7 @@ new class extends Component
                 @else
                     <div class="flex items-center justify-center w-20 h-20 text-2xl font-semibold text-white rounded-full shadow"
                         style="background-color:#2563eb">
-                        {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                        {{ auth()->user()->inisialNama() }}
                     </div>
                 @endif
 

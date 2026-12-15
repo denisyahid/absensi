@@ -44,6 +44,25 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    /**
+     * Nama untuk ditampilkan: "DENI"/"deni" -> "Deni" (gelar tetap utuh).
+     *
+     * Accessor ini hanya mengubah tampilan, nilai di database tetap apa adanya
+     * sampai user benar-benar disimpan ulang.
+     */
+    public function getNameAttribute($value): string
+    {
+        return \App\Support\Nama::tampil($value);
+    }
+
+    /**
+     * Inisial nama untuk avatar bulat, mis. "Deni Saputra" -> "DS".
+     */
+    public function inisialNama(): string
+    {
+        return \App\Support\Nama::inisial($this->name);
+    }
+
     public function jadwals()
     {
         return $this->hasMany(Schedule::class, 'user_id');

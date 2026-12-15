@@ -250,6 +250,79 @@ function shift_label(string $key): string
     return str_replace('Cs', 'CS', $label);
 }
 
+/**
+ * Nama untuk ditampilkan: "DENI"/"deni" -> "Deni" (gelar seperti "S.Kep." tetap).
+ */
+function nama_tampil(?string $nama): string
+{
+    $nama = trim((string) preg_replace('/\s+/u', ' ', (string) $nama));
+
+    if ($nama === '') {
+        return '';
+    }
+
+    $hasil = [];
+
+    foreach (preg_split('/\s+/u', $nama) ?: [] as $kata) {
+        if (str_contains($kata, '.')) {
+            $bagian = [];
+
+            foreach (explode('.', $kata) as $satu) {
+                $bagian[] = $satu === ''
+                    ? $satu
+                    : mb_strtoupper(mb_substr($satu, 0, 1)) . mb_strtolower(mb_substr($satu, 1));
+            }
+
+            $hasil[] = implode('.', $bagian);
+
+            continue;
+        }
+
+        $adaBesar = (bool) preg_match('/\p{Lu}/u', $kata);
+        $adaKecil = (bool) preg_match('/\p{Ll}/u', $kata);
+
+        if ($adaBesar && $adaKecil && preg_match('/\p{Lu}/u', mb_substr($kata, 1))) {
+            $hasil[] = $kata;
+
+            continue;
+        }
+
+        $hasil[] = mb_strtoupper(mb_substr($kata, 0, 1)) . mb_strtolower(mb_substr($kata, 1));
+    }
+
+    return implode(' ', $hasil);
+}
+
+/**
+ * Inisial untuk avatar: "Deni Saputra" -> "DS".
+ */
+function nama_inisial(?string $nama, int $maksimal = 2): string
+{
+    $nama = nama_tampil($nama);
+
+    if ($nama === '') {
+        return '?';
+    }
+
+    $huruf = [];
+
+    foreach (preg_split('/\s+/u', $nama) ?: [] as $kata) {
+        $bersih = (string) preg_replace('/[^\p{L}\p{N}]/u', '', $kata);
+
+        if ($bersih === '') {
+            continue;
+        }
+
+        $huruf[] = mb_strtoupper(mb_substr($bersih, 0, 1));
+
+        if (count($huruf) >= $maksimal) {
+            break;
+        }
+    }
+
+    return $huruf === [] ? '?' : implode('', $huruf);
+}
+
 function shift_ikon(string $key): string
 {
     return [

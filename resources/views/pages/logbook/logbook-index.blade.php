@@ -213,7 +213,7 @@ $ganti = function ($userid, $day, $status) {
                                                 <span
                                                     class="flex items-center justify-center w-8 h-8 text-[11px] font-semibold text-white rounded-full"
                                                     style="background-color:#2563eb">
-                                                    {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                                                    {{ $user->inisialNama() }}
                                                 </span>
                                             @endif
                                             <div class="min-w-0">
@@ -595,7 +595,7 @@ $ganti = function ($userid, $day, $status) {
                                 <td class="p-2 text-center border">1</td>
                                 <td class="p-2 border">
                                     {{ Carbon\Carbon::parse($logbook->tanggal)->translatedFormat('l, d F Y') }}</td>
-                                <td class="p-2 border">{{ $logbook->name }}</td>
+                                <td class="p-2 border">{{ \App\Support\Nama::tampil($logbook->name) }}</td>
                                 <td class="p-2 border">{{ $logbook->keterangan }}</td>
                                 <td class="p-2 border"> <img src="/storage/{{ $logbook->foto }}" alt="">
                                 </td>

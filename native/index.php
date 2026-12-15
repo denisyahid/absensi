@@ -209,7 +209,7 @@ $cssUrl = css_url();
                                     src="<?= e($user['foto'] ? url_foto((string) $user['foto']) : aset_url('img/favicon.ico')) ?>"
                                     onerror="this.onerror=null;this.src='<?= e(($user['foto'] ?? '') !== '' ? url_foto_proxy((string) $user['foto']) : aset_url('img/favicon.ico')) ?>'">
                                 <div class="flex-1 min-w-0 mx-3">
-                                    <p class="text-xl text-gray-900 truncate dark:text-gray-200"><?= e($user['name']) ?></p>
+                                    <p class="text-xl text-gray-900 truncate dark:text-gray-200"><?= e(nama_tampil($user['name'])) ?></p>
                                     <p class="text-gray-600 truncate dark:text-gray-200"><?= e($user['email']) ?></p>
                                     <p class="text-gray-600 truncate dark:text-gray-200"><?= e($user['jabatan']) ?></p>
                                 </div>

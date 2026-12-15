@@ -43,7 +43,7 @@ $fotoNav = ! empty($user['foto']) ? url_foto((string) $user['foto']) : aset_url(
                     class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
                     <img class="object-cover w-9 h-9 rounded-full" src="<?= e($fotoNav) ?>" alt="Foto profil"
                         onerror="this.onerror=null;this.src='<?= e(aset_url('img/favicon.ico')) ?>'">
-                    <span class="hidden text-sm text-gray-700 sm:block dark:text-gray-200"><?= e($user['name']) ?></span>
+                    <span class="hidden text-sm text-gray-700 sm:block dark:text-gray-200"><?= e(nama_tampil($user['name'])) ?></span>
                     <svg class="w-4 h-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
                             d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
@@ -54,7 +54,7 @@ $fotoNav = ! empty($user['foto']) ? url_foto((string) $user['foto']) : aset_url(
                 <div id="navDropMenu"
                     class="absolute right-0 hidden w-56 py-1 mt-2 overflow-hidden bg-white border border-gray-100 rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700">
                     <div class="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
-                        <p class="text-sm font-semibold text-gray-800 truncate dark:text-gray-100"><?= e($user['name']) ?></p>
+                        <p class="text-sm font-semibold text-gray-800 truncate dark:text-gray-100"><?= e(nama_tampil($user['name'])) ?></p>
                         <p class="text-xs text-gray-500 truncate dark:text-gray-400"><?= e($user['jabatan']) ?></p>
                     </div>
 

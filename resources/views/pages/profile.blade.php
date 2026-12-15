@@ -30,7 +30,7 @@
                 @else
                     <div class="flex items-center justify-center w-12 h-12 text-base font-semibold text-white rounded-full"
                         style="background-color:#2563eb">
-                        {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                        {{ auth()->user()->inisialNama() }}
                     </div>
                 @endif
 
