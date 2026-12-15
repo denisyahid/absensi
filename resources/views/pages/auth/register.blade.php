@@ -43,31 +43,33 @@ new #[Layout('components.layouts.guest')] class extends Component {
 }; ?>
 
 <div>
-    <form wire:submit="register">
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Nama')" />
-            <x-text-input wire:model="name" id="name" class="block w-full mt-1" type="text" name="name" required
-                autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+    <h2 class="auth-title">Buat akun</h2>
+    <p class="auth-desc">Lengkapi data berikut untuk bisa melakukan presensi.</p>
+
+    <form wire:submit="register" class="auth-form" data-simpan-akun>
+        <div class="auth-field">
+            <label class="auth-label" for="name">Nama lengkap</label>
+            <input id="name" name="name" type="text" class="auth-input" wire:model="name" required autofocus
+                autocomplete="name" placeholder="Nama sesuai data pegawai">
+            @error('name')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block w-full mt-1" type="email" name="email"
-                required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="auth-field">
+            <label class="auth-label" for="email">Email</label>
+            <input id="email" name="email" type="email" class="auth-input" wire:model="email" required
+                autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                placeholder="nama@email.com">
+            @error('email')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="mt-4">
-            <x-input-label for="jabatan" :value="__('Jabatan / Unit')" />
-
-            <select
-                class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                wire:model="jabatan" id="jabatan" class="block w-full mt-1" type="jabatan" name="jabatan" required
-                autocomplete="username">
-                <option value="">Pilih </option>
+        <div class="auth-field">
+            <label class="auth-label" for="jabatan">Jabatan / unit</label>
+            <select id="jabatan" name="jabatan" class="auth-input" wire:model="jabatan" required>
+                <option value="">Pilih jabatan / unit</option>
                 <option value="dokter_umum">Dokter Umum</option>
                 <option value="dokter_spesialis">Dokter Spesialis</option>
                 <option value="it">IT</option>
@@ -87,62 +89,82 @@ new #[Layout('components.layouts.guest')] class extends Component {
                 <option value="satpam">Satpam</option>
                 <option value="cs">Cleaning Service</option>
             </select>
-            <x-input-error :messages="$errors->get('jabatan')" class="mt-2" />
-        </div>
-        <div class="mt-4">
-            <x-input-label for="jabatan" :value="__('Foto')" />
-            <label for="dropzone-file"
-                class="flex items-center px-3 py-3 text-center bg-white border-2 border-dashed rounded-lg cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-
-                <h2 class="mx-3 text-gray-400">Foto</h2>
-
-                <input id="dropzone-file" wire:model="foto" type="file" class="hidden" />
-            </label>
-            @if ($foto)
-            <div class="flex justify-center w-full">
-                <img src="{{ str($foto->temporaryUrl())->replace('/livewire/preview-file/','/storage/tmp/') }}" class="object-cover w-24 h-24 mt-2 border-2 rounded-full"
-                alt="">
-            </div>
-            @endif
-            @error('foto')
-                <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span>
+            @error('jabatan')
+                <p class="auth-error">{{ $message }}</p>
             @enderror
-
-        </div>
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input wire:model="password" id="password" class="block w-full mt-1" type="password" name="password"
-                required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+        <div class="auth-field">
+            <label class="auth-label" for="dropzone-file">Foto pegawai</label>
 
-            <x-text-input wire:model="password_confirmation" id="password_confirmation" class="block w-full mt-1"
-                type="password" name="password_confirmation" required autocomplete="new-password" />
+            <label class="auth-upload" for="dropzone-file">
+                <span class="auth-upload-ikon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                </span>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                <span class="auth-upload-teks">
+                    <span class="auth-upload-judul">{{ $foto ? 'Ganti foto' : 'Pilih foto' }}</span>
+                    <span class="auth-upload-sub">Dipakai untuk verifikasi presensi (JPG / PNG)</span>
+                </span>
+
+                <span class="auth-akun-masuk" wire:loading.remove wire:target="foto">Pilih</span>
+                <span class="auth-akun-masuk" wire:loading wire:target="foto">…</span>
+
+                <input id="dropzone-file" wire:model="foto" type="file" accept="image/*" class="hidden"
+                    style="display:none;">
+            </label>
+
+            @if ($foto)
+                <img src="{{ str($foto->temporaryUrl())->replace('/livewire/preview-file/','/storage/tmp/') }}"
+                    class="auth-avatar-pratinjau" alt="Pratinjau foto">
+            @endif
+
+            @error('foto')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="text-sm text-gray-600 underline rounded-md hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                href="{{ route('login') }}" wire:navigate>
-                {{ __('Sudah Punya Akun?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Daftar') }}
-            </x-primary-button>
+        <div class="auth-field">
+            <label class="auth-label" for="password">Kata sandi</label>
+            <div class="auth-input-wrap">
+                <input id="password" name="password" type="password" class="auth-input" wire:model="password" required
+                    autocomplete="new-password" placeholder="Minimal 8 karakter">
+                <button type="button" class="auth-toggle" data-toggle-password="password"
+                    aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            <p class="auth-hint">Gunakan minimal 8 karakter, mudah diingat tapi sulit ditebak.</p>
+            @error('password')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
         </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="password_confirmation">Ulangi kata sandi</label>
+            <div class="auth-input-wrap">
+                <input id="password_confirmation" name="password_confirmation" type="password" class="auth-input"
+                    wire:model="password_confirmation" required autocomplete="new-password"
+                    placeholder="Ketik ulang kata sandi">
+                <button type="button" class="auth-toggle" data-toggle-password="password_confirmation"
+                    aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            @error('password_confirmation')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <button class="auth-btn" type="submit" wire:loading.attr="disabled" wire:target="register, foto">
+            <span wire:loading.remove wire:target="register">Daftar</span>
+            <span wire:loading wire:target="register">Mendaftar…</span>
+        </button>
     </form>
+
+    <p class="auth-alt">
+        Sudah punya akun?
+        <a class="auth-link" href="{{ route('login') }}" wire:navigate>Masuk di sini</a>
+    </p>
 </div>
