@@ -66,13 +66,7 @@ with(function(){
                     }
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        Swal.fire({
-                            title: "Terhapus!",
-                            html: `<b>${name}</b> berhasil dihapus.`,
-                            icon: "success",
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+                        notifSukses(name + ' berhasil dihapus.', 'Terhapus');
                     }
                 });
             }
