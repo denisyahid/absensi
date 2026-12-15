@@ -65,6 +65,22 @@ with(function () {
         return $total > 0 ? sprintf('%02d:%02d', intdiv($total, 60), $total % 60) : null;
     };
 
+    // Jam shift (rencana) untuk modal detail absensi
+    $shiftWaktu = [
+        'nonshift' => ['07:30', '16:00'],
+        'pagi' => ['07:30', '14:00'],
+        'siang' => ['14:00', '20:00'],
+        'malam' => ['20:00', '07:30'],
+        'pagi-cs' => ['06:00', '14:00'],
+        'midle-cs' => ['14:00', '22:00'],
+        'malam-cs' => ['22:00', '06:00'],
+        'pagi-satpam' => ['07:00', '19:00'],
+        'malam-satpam' => ['19:00', '07:00'],
+        'pagi-secwan' => ['07:00', '15:00'],
+        'sore-secwan' => ['14:00', '22:00'],
+        'ambulance' => ['08:00', '08:00'],
+    ];
+
     // Kelompokkan absensi per pegawai & tanggal sekali saja (hemat proses)
     $absenPerTanggal = [];
 
@@ -101,6 +117,14 @@ with(function () {
                 $totalIzinBulan++;
             }
 
+            // Durasi kerja (jam pulang - jam masuk) untuk modal detail
+            $durasiKerja = null;
+
+            if ($s && $s->jam_pulang) {
+                $menitKerja = (int) Carbon\Carbon::parse($s->jam_masuk)->diffInMinutes(Carbon\Carbon::parse($s->jam_pulang));
+                $durasiKerja = sprintf('%02d:%02d', intdiv($menitKerja, 60), $menitKerja % 60);
+            }
+
             $baris[] = [
                 'hari' => $tanggal->translatedFormat('D'),
                 'tanggal' => $day,
@@ -117,6 +141,13 @@ with(function () {
                 'izin' => $izinHariIni ? $izinHariIni->labelJenis() : null,
                 'izinKeterangan' => $izinHariIni ? $izinHariIni->keterangan : null,
                 'izinFoto' => $izinHariIni ? $izinHariIni->foto : null,
+                // Data tambahan untuk modal detail absensi (foto + jam)
+                'tanggalLabel' => $tanggal->translatedFormat('l, d F Y'),
+                'shiftMasuk' => $s ? ($shiftWaktu[$s->status_shift][0] ?? null) : null,
+                'shiftPulang' => $s ? ($shiftWaktu[$s->status_shift][1] ?? null) : null,
+                'fotoMasuk' => $s && $s->foto_masuk ? '/storage/' . $s->foto_masuk : null,
+                'fotoPulang' => $s && $s->foto_pulang ? '/storage/' . $s->foto_pulang : null,
+                'durasi' => $durasiKerja,
             ];
         }
 
@@ -128,6 +159,7 @@ with(function () {
         'days' => $days,
         'izins' => $izins,
         'harian' => $harian,
+        'shiftWaktu' => $shiftWaktu,
         'totalMasukBulan' => $totalMasukBulan,
         'totalIzinBulan' => $totalIzinBulan,
     ];
@@ -167,7 +199,6 @@ mount(function () {
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
         <!-- Scripts -->
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>
             :root {
@@ -694,6 +725,293 @@ mount(function () {
                 background: #2563eb;
                 border: 1px solid #2563eb;
             }
+
+            /* ---------- Tombol detail absensi (tampilan HP) ---------- */
+            .lp-day-tap {
+                display: flex;
+                width: 100%;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 3px 6px;
+                margin: 3px 0 0;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                background: #f8fafc;
+                font-family: inherit;
+                cursor: pointer;
+                text-align: left;
+            }
+
+            .lp-day-tap:active {
+                background: #eef6ff;
+                border-color: #bfdbfe;
+            }
+
+            .lp-day-detail {
+                display: inline-flex;
+                align-items: center;
+                gap: 1px;
+                flex: none;
+                font-size: 9px;
+                font-weight: 800;
+                color: #2563eb;
+            }
+
+            /* ---------- Sel absensi di tabel (bisa diklik) ---------- */
+            .lp-sel-absen {
+                cursor: pointer;
+                transition: box-shadow .15s, transform .15s;
+            }
+
+            .lp-sel-absen:hover {
+                box-shadow: 0 0 0 2px #6ee7b7, 0 4px 10px rgba(16, 185, 129, .18);
+            }
+
+            .lp-sel-absen:focus-visible {
+                outline: 2px solid #059669;
+                outline-offset: 2px;
+            }
+
+            .lp-sel-hint {
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                margin: 4px 0 0;
+                font-size: 8px;
+                font-weight: 700;
+                color: #059669;
+                opacity: .85;
+            }
+
+            /* ---------- Modal detail absensi ---------- */
+            .ab-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 60;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 14px;
+                background: rgba(15, 23, 42, .72);
+                -webkit-backdrop-filter: blur(2px);
+                backdrop-filter: blur(2px);
+            }
+
+            .ab-overlay[hidden] {
+                display: none !important;
+            }
+
+            .ab-modal {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                max-width: 420px;
+                max-height: 92vh;
+                overflow-y: auto;
+                background: #ffffff;
+                border-radius: 18px;
+                box-shadow: 0 24px 60px rgba(2, 6, 23, .38);
+                font-family: inherit;
+                color: #0f172a;
+            }
+
+            .ab-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 14px 16px 10px;
+                border-bottom: 1px solid #eef2f6;
+            }
+
+            .ab-nama {
+                margin: 0;
+                font-size: 15px;
+                font-weight: 800;
+                line-height: 1.3;
+                color: #0f172a;
+            }
+
+            .ab-jabatan {
+                margin: 2px 0 0;
+                font-size: 11px;
+                color: #64748b;
+                text-transform: capitalize;
+            }
+
+            .ab-tutup {
+                flex: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                padding: 0;
+                border: 0;
+                border-radius: 999px;
+                background: #f1f5f9;
+                color: #475569;
+                font-family: inherit;
+                font-size: 18px;
+                line-height: 1;
+                cursor: pointer;
+            }
+
+            .ab-tutup:hover {
+                background: #e2e8f0;
+            }
+
+            .ab-body {
+                padding: 12px 16px 16px;
+            }
+
+            .ab-meta {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+
+            .ab-tanggal {
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #334155;
+            }
+
+            .ab-pill {
+                padding: 2px 8px;
+                border: 1px solid #a7f3d0;
+                border-radius: 999px;
+                background: #ecfdf5;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #047857;
+            }
+
+            .ab-foto-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .ab-foto {
+                position: relative;
+                margin: 0;
+                overflow: hidden;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                background: #f8fafc;
+            }
+
+            .ab-foto img {
+                display: block;
+                width: 100%;
+                height: 124px;
+                object-fit: cover;
+                cursor: zoom-in;
+                background: #0f172a;
+            }
+
+            .ab-foto figcaption {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                padding: 6px 8px;
+                font-size: 10px;
+                font-weight: 700;
+                color: #64748b;
+            }
+
+            .ab-foto figcaption b {
+                font-variant-numeric: tabular-nums;
+                color: #0f172a;
+            }
+
+            .ab-kosong {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 124px;
+                padding: 8px;
+                font-size: 10.5px;
+                line-height: 1.4;
+                text-align: center;
+                color: #94a3b8;
+            }
+
+            .ab-detail {
+                margin: 12px 0 0;
+                padding: 0;
+                list-style: none;
+                border-top: 1px solid #eef2f6;
+            }
+
+            .ab-detail li {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 7px 0;
+                border-bottom: 1px solid #f4f7fa;
+                font-size: 12px;
+            }
+
+            .ab-detail li span {
+                color: #64748b;
+            }
+
+            .ab-detail li b {
+                font-weight: 700;
+                color: #0f172a;
+                font-variant-numeric: tabular-nums;
+                text-align: right;
+            }
+
+            .ab-merah {
+                color: #e11d48 !important;
+            }
+
+            .ab-amber {
+                color: #b45309 !important;
+            }
+
+            .ab-kaki {
+                display: flex;
+                gap: 8px;
+                margin-top: 14px;
+            }
+
+            .ab-btn {
+                flex: 1;
+                padding: 10px;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                background: #ffffff;
+                color: #334155;
+                font-family: inherit;
+                font-size: 12.5px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .ab-btn-utama {
+                border-color: #047857;
+                background: #047857;
+                color: #ffffff;
+            }
+
+            @media print {
+                .ab-overlay {
+                    display: none !important;
+                }
+
+                .lp-sel-absen:hover {
+                    box-shadow: none !important;
+                }
+            }
         </style>
 
         <script src="/assets/js/sweatalert.min.js"></script>
@@ -873,12 +1191,35 @@ mount(function () {
                                                             {{ $h['labelShift'] }}
                                                             <span class="lp-emoji">{{ $h['ikon'] }}</span>
                                                         </p>
-                                                        <p class="lp-day-time">
-                                                            {{ $h['masuk'] }}
-                                                            <span class="lp-arrow">&rarr;</span>
-                                                            <span
-                                                                class="{{ $h['pulang'] ? '' : 'lp-missing' }}">{{ $h['pulang'] ?: 'belum pulang' }}</span>
-                                                        </p>
+                                                        <button type="button" class="lp-day-time lp-day-tap" data-absen
+                                                            data-nama="{{ $user->name }}"
+                                                            data-jabatan="{{ $user->jabatan }}"
+                                                            data-tanggal="{{ $h['tanggalLabel'] }}"
+                                                            data-shift="{{ $h['labelShift'] }}"
+                                                            data-masuk="{{ $h['masuk'] }}"
+                                                            data-pulang="{{ $h['pulang'] }}"
+                                                            data-telat="{{ $h['telat'] }}"
+                                                            data-awal="{{ $h['awal'] }}"
+                                                            data-shift-masuk="{{ $h['shiftMasuk'] }}"
+                                                            data-shift-pulang="{{ $h['shiftPulang'] }}"
+                                                            data-durasi="{{ $h['durasi'] }}"
+                                                            data-foto-masuk="{{ $h['fotoMasuk'] }}"
+                                                            data-foto-pulang="{{ $h['fotoPulang'] }}"
+                                                            aria-label="Lihat foto dan detail absensi tanggal {{ $h['tanggal'] }}">
+                                                            <span>
+                                                                {{ $h['masuk'] }}
+                                                                <span class="lp-arrow">&rarr;</span>
+                                                                <span
+                                                                    class="{{ $h['pulang'] ? '' : 'lp-missing' }}">{{ $h['pulang'] ?: 'belum pulang' }}</span>
+                                                            </span>
+                                                            <span class="lp-day-detail">Detail
+                                                                <svg viewBox="0 0 24 24" width="11" height="11"
+                                                                    fill="none" stroke="currentColor" stroke-width="3"
+                                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                                    <path d="M9 18l6-6-6-6" />
+                                                                </svg>
+                                                            </span>
+                                                        </button>
                                                     @else
                                                         <p class="lp-day-title lp-day-title-izin">{{ $h['izin'] }}</p>
                                                         @if ($h['izinKeterangan'])
@@ -1118,10 +1459,52 @@ mount(function () {
                                                         ? 'border-purple-200 bg-purple-100'
                                                         : 'border-gray-200 bg-white');
                                                 $kelasHariIni = $tanggal->isToday() ? 'ring-2 ring-blue-400' : '';
+
+                                                // Telat & pulang awal dalam format jam:menit
+                                                $telat = '00:00';
+                                                $awal = '00:00';
+
+                                                if ($s) {
+                                                    $teksTelat = (string) ($s->telat ?? '');
+                                                    preg_match('/(\d+)\s*jam/', $teksTelat, $telatJam);
+                                                    preg_match('/(\d+)\s*menit/', $teksTelat, $telatMenit);
+                                                    $telat = sprintf('%02d:%02d', (int) ($telatJam[1] ?? 0), (int) ($telatMenit[1] ?? 0));
+
+                                                    $teksAwal = (string) ($s->pulang_awal ?? '');
+                                                    preg_match('/(\d+)\s*jam/', $teksAwal, $awalJam);
+                                                    preg_match('/(\d+)\s*menit/', $teksAwal, $awalMenit);
+                                                    $awal = sprintf('%02d:%02d', (int) ($awalJam[1] ?? 0), (int) ($awalMenit[1] ?? 0));
+                                                }
+
+                                                // Jam shift (rencana) & durasi kerja untuk modal detail
+                                                $jamShift = $s ? ($shiftWaktu[$s->status_shift] ?? null) : null;
+                                                $durasiKerja = null;
+
+                                                if ($s && $s->jam_pulang) {
+                                                    $menitKerja = (int) Carbon\Carbon::parse($s->jam_masuk)->diffInMinutes(Carbon\Carbon::parse($s->jam_pulang));
+                                                    $durasiKerja = sprintf('%02d:%02d', intdiv($menitKerja, 60), $menitKerja % 60);
+                                                }
                                             @endphp
 
                                             <div
-                                                class="print-color min-w-[110px] max-w-[110px] rounded-xl border px-1.5 py-1.5 text-start shadow-sm {{ $kelasSel }} {{ $kelasHariIni }}">
+                                                @if ($s)
+                                                    role="button" tabindex="0" data-absen
+                                                    data-nama="{{ $user->name }}"
+                                                    data-jabatan="{{ $user->jabatan }}"
+                                                    data-tanggal="{{ $tanggal->translatedFormat('l, d F Y') }}"
+                                                    data-shift="{{ $labelShift }}"
+                                                    data-masuk="{{ $s->jam_masuk->format('H:i') }}"
+                                                    data-pulang="{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : '' }}"
+                                                    data-telat="{{ $telat !== '00:00' ? $telat : '' }}"
+                                                    data-awal="{{ $awal !== '00:00' ? $awal : '' }}"
+                                                    data-shift-masuk="{{ $jamShift[0] ?? '' }}"
+                                                    data-shift-pulang="{{ $jamShift[1] ?? '' }}"
+                                                    data-durasi="{{ $durasiKerja ?? '' }}"
+                                                    data-foto-masuk="{{ $s->foto_masuk ? '/storage/' . $s->foto_masuk : '' }}"
+                                                    data-foto-pulang="{{ $s->foto_pulang ? '/storage/' . $s->foto_pulang : '' }}"
+                                                    title="Klik untuk lihat foto & detail absensi"
+                                                @endif
+                                                class="print-color min-w-[110px] max-w-[110px] rounded-xl border px-1.5 py-1.5 text-start shadow-sm {{ $kelasSel }} {{ $kelasHariIni }} {{ $s ? 'lp-sel-absen' : '' }}">
 
                                                 {{-- Tanggal --}}
                                                 <p class="text-[9px] font-semibold tracking-wide {{ $tanggal->isToday() ? 'text-blue-700' : 'text-gray-400' }}">
@@ -1140,32 +1523,6 @@ mount(function () {
                                                         {{ $s->jam_masuk->format('H:i') }}<span class="mx-0.5 text-gray-300">-</span><span class="{{ $s->jam_pulang ? '' : 'text-rose-500' }}">{{ $s->jam_pulang ? $s->jam_pulang->format('H:i') : 'belum' }}</span>
                                                     </p>
 
-                                                    @php
-                                                        $text = $s->telat ?? '';
-
-                                                        // Ambil angka dari teks
-                                                        preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                        preg_match('/(\d+)\s*menit/', $text, $menit);
-
-                                                        // Konversi ke format TIME
-                                                        $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                        $menit = isset($menit[1]) ? (int) $menit[1] : 0;
-
-                                                        $telat = sprintf('%02d:%02d', $jam, $menit);
-
-                                                        $text = $s->pulang_awal ?? '';
-
-                                                        // Ambil angka dari teks
-                                                        preg_match('/(\d+)\s*jam/', $text, $jam);
-                                                        preg_match('/(\d+)\s*menit/', $text, $menit);
-
-                                                        // Konversi ke format TIME
-                                                        $jam = isset($jam[1]) ? (int) $jam[1] : 0;
-                                                        $menit = isset($menit[1]) ? (int) $menit[1] : 0;
-
-                                                        $awal = sprintf('%02d:%02d', $jam, $menit);
-                                                    @endphp
-
                                                     @if ($telat !== '00:00' || $awal !== '00:00')
                                                         <div class="mt-1 space-y-0.5 border-t border-gray-100 pt-1">
                                                             @if ($telat !== '00:00')
@@ -1182,6 +1539,17 @@ mount(function () {
                                                             @endif
                                                         </div>
                                                     @endif
+
+                                                    {{-- Petunjuk klik (tidak ikut tercetak) --}}
+                                                    <p class="only-screen lp-sel-hint">
+                                                        <svg viewBox="0 0 24 24" width="9" height="9" fill="none"
+                                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                                            stroke-linejoin="round">
+                                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                                            <circle cx="12" cy="13" r="4" />
+                                                        </svg>
+                                                        Foto &amp; detail
+                                                    </p>
                                                 @elseif ($izinHariIni)
                                                     {{-- Izin / sakit: tanggal + keterangan, klik untuk lihat bukti --}}
                                                     <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
@@ -1300,6 +1668,195 @@ mount(function () {
                 class="absolute flex items-center justify-center w-8 h-8 text-xl leading-none text-gray-700 bg-white rounded-full shadow -right-2 -top-2">&times;</button>
         </div>
     </div>
+
+    {{-- Modal detail absensi: foto masuk & pulang + rincian jam --}}
+    <div id="absenModal" class="ab-overlay" hidden onclick="if (event.target === this) tutupAbsen()">
+        <div class="ab-modal" role="dialog" aria-modal="true" aria-labelledby="absenNama">
+            <div class="ab-head">
+                <div>
+                    <p id="absenNama" class="ab-nama">-</p>
+                    <p id="absenJabatan" class="ab-jabatan"></p>
+                </div>
+                <button type="button" class="ab-tutup" onclick="tutupAbsen()" aria-label="Tutup">&times;</button>
+            </div>
+
+            <div class="ab-body">
+                <div class="ab-meta">
+                    <span id="absenTanggal" class="ab-tanggal"></span>
+                    <span id="absenShift" class="ab-pill" hidden></span>
+                </div>
+
+                <div class="ab-foto-grid">
+                    <figure class="ab-foto">
+                        <img id="absenFotoMasuk" alt="Foto absen masuk" hidden>
+                        <div id="absenFotoMasukKosong" class="ab-kosong">Belum ada foto masuk</div>
+                        <figcaption>
+                            <span>Masuk</span>
+                            <b id="absenJamMasuk">-</b>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="ab-foto">
+                        <img id="absenFotoPulang" alt="Foto absen pulang" hidden>
+                        <div id="absenFotoPulangKosong" class="ab-kosong">Belum ada foto pulang</div>
+                        <figcaption>
+                            <span>Pulang</span>
+                            <b id="absenJamPulang">-</b>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <ul id="absenDetail" class="ab-detail"></ul>
+
+                <div class="ab-kaki">
+                    <button type="button" class="ab-btn" onclick="tutupAbsen()">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            if (window.__absenDetailInit) return;
+            window.__absenDetailInit = true;
+
+            function el(id) {
+                return document.getElementById(id);
+            }
+
+            function teks(id, nilai) {
+                var target = el(id);
+
+                if (target) {
+                    target.textContent = nilai;
+                }
+            }
+
+            function pasangFoto(idGambar, idKosong, src) {
+                var gambar = el(idGambar);
+                var kosong = el(idKosong);
+
+                if (!gambar || !kosong) return;
+
+                if (src) {
+                    gambar.src = src;
+                    gambar.hidden = false;
+                    kosong.hidden = true;
+                    gambar.onclick = function() {
+                        window.open(src, '_blank');
+                    };
+                } else {
+                    gambar.hidden = true;
+                    gambar.removeAttribute('src');
+                    kosong.hidden = false;
+                }
+            }
+
+            function barisDetail(label, nilai, kelas) {
+                var li = document.createElement('li');
+                var kiri = document.createElement('span');
+                var kanan = document.createElement('b');
+
+                kiri.textContent = label;
+                kanan.textContent = nilai;
+
+                if (kelas) {
+                    kanan.className = kelas;
+                }
+
+                li.appendChild(kiri);
+                li.appendChild(kanan);
+
+                return li;
+            }
+
+            window.bukaAbsen = function(pemicu) {
+                var d = pemicu.dataset || {};
+
+                teks('absenNama', d.nama || '-');
+                teks('absenJabatan', d.jabatan || '');
+                teks('absenTanggal', d.tanggal || '');
+                teks('absenJamMasuk', d.masuk || '-');
+                teks('absenJamPulang', d.pulang || '-');
+
+                var shift = el('absenShift');
+
+                if (shift) {
+                    shift.textContent = d.shift || '';
+                    shift.hidden = !d.shift;
+                }
+
+                pasangFoto('absenFotoMasuk', 'absenFotoMasukKosong', d.fotoMasuk || '');
+                pasangFoto('absenFotoPulang', 'absenFotoPulangKosong', d.fotoPulang || '');
+
+                var daftar = el('absenDetail');
+
+                if (daftar) {
+                    daftar.innerHTML = '';
+
+                    daftar.appendChild(barisDetail('Jam masuk', d.masuk || '-'));
+                    daftar.appendChild(barisDetail(
+                        'Jam pulang',
+                        d.pulang || 'Belum absen pulang',
+                        d.pulang ? '' : 'ab-merah'
+                    ));
+
+                    if (d.shiftMasuk && d.shiftPulang) {
+                        daftar.appendChild(barisDetail('Jadwal shift', d.shiftMasuk + ' - ' + d.shiftPulang));
+                    }
+
+                    daftar.appendChild(barisDetail(
+                        'Keterlambatan',
+                        d.telat || 'Tidak telat',
+                        d.telat ? 'ab-amber' : ''
+                    ));
+
+                    daftar.appendChild(barisDetail('Pulang awal', d.awal || '-', d.awal ? 'ab-merah' : ''));
+                    daftar.appendChild(barisDetail('Durasi kerja', d.durasi || '-'));
+                }
+
+                var modal = el('absenModal');
+
+                if (modal) {
+                    modal.hidden = false;
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            window.tutupAbsen = function() {
+                var modal = el('absenModal');
+
+                if (!modal) return;
+
+                modal.hidden = true;
+                document.body.style.overflow = '';
+            };
+
+            document.addEventListener('click', function(e) {
+                var pemicu = e.target.closest ? e.target.closest('[data-absen]') : null;
+
+                if (pemicu) {
+                    e.preventDefault();
+                    bukaAbsen(pemicu);
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    var pemicu = e.target.closest ? e.target.closest('[data-absen]') : null;
+
+                    if (pemicu && e.target.getAttribute('role') === 'button') {
+                        e.preventDefault();
+                        bukaAbsen(pemicu);
+                    }
+                }
+
+                if (e.key === 'Escape') {
+                    tutupAbsen();
+                }
+            });
+        })();
+    </script>
 
     <script>
         (function() {
