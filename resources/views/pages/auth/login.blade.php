@@ -26,7 +26,7 @@ new #[Layout('components.layouts.guest')] class extends Component
 
 <div>
     <h2 class="auth-title">Masuk</h2>
-    <p class="auth-desc">Masuk untuk melakukan presensi masuk &amp; pulang.</p>
+    <p class="auth-desc">Khusus pegawai outsourcing — masuk untuk presensi masuk &amp; pulang.</p>
 
     @if (session('status'))
         <div class="auth-note">{{ session('status') }}</div>
@@ -82,8 +82,6 @@ new #[Layout('components.layouts.guest')] class extends Component
                 <input id="remember" name="remember" type="checkbox" wire:model="form.remember">
                 Ingat saya
             </label>
-
-            <a class="auth-link" href="{{ route('password.request') }}" wire:navigate>Lupa sandi?</a>
         </div>
 
         <div style="margin-top:12px;">

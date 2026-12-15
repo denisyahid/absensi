@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0e7c46">
     <meta name="format-detection" content="telephone=no">
 
-    <title>Presensi · RSUD Malangbong</title>
+    <title>Presensi Pegawai Outsourcing · RSUD Malangbong</title>
     <link rel="icon" type="image/png" href="/assets/img/favicon.ico">
 
     {{-- Aset lokal (tanpa CDN) supaya tetap ringan di WebView Android / iPhone --}}
@@ -564,7 +564,7 @@
             <a href="/" wire:navigate>
                 <img src="/assets/img/logo.jpg" alt="Logo RSUD Malangbong">
             </a>
-            <h1 class="auth-brand-title">Presensi Pegawai</h1>
+            <h1 class="auth-brand-title">Presensi Pegawai Outsourcing</h1>
             <p class="auth-brand-sub">RSUD Malangbong</p>
         </header>
 
