@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
+        $middleware->alias([
+            'manajemen' => \App\Http\Middleware\ManajemenOnly::class,
+        ]);
+
         $middleware->trustProxies(
             '*',
             headers: Illuminate\Http\Request::HEADER_X_FORWARDED_FOR

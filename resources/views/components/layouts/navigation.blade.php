@@ -32,12 +32,14 @@ new class extends Component {
                 </div>
 
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('users')" :active="request()->routeIs('users')">
-                        {{ __('Daftar User') }}
-                    </x-nav-link>
-                </div>
+                @if (auth()->user()->jabatan == 'manajemen')
+                    <!-- Daftar User: hanya manajemen -->
+                    <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                        <x-nav-link :href="route('users')" :active="request()->routeIs('users')">
+                            {{ __('Daftar User') }}
+                        </x-nav-link>
+                    </div>
+                @endif
 
                 <!-- Navigation Links -->
                 {{-- <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
@@ -45,12 +47,20 @@ new class extends Component {
                         {{ __('Jadwal') }}
                     </x-nav-link>
                 </div> --}}
-                <!-- Navigation Links -->
+                @if (auth()->user()->jabatan == 'manajemen')
+                    <!-- SPPD: hanya manajemen -->
+                    <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                        <x-nav-link href="/rujukan" :active="request()->routeIs('rujukan')">
+                            {{ __('SPPD') }}
+                        </x-nav-link>
+                    </div>
+                @endif
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link href="/rujukan" :active="request()->routeIs('rujukan')">
-                        {{ __('SPPD') }}
+                    <x-nav-link href="/izin" :active="request()->routeIs('izin.index')">
+                        {{ __('Izin / Sakit') }}
                     </x-nav-link>
                 </div>
+
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link href="/logbook" :active="request()->routeIs('logbook')">
                         {{ __('Logbook') }}
@@ -58,13 +68,7 @@ new class extends Component {
                 </div>
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link href="/laporan" :active="request()->routeIs('laporan')">
-                        {{ __('Laporan') }}
-                    </x-nav-link>
-                </div>
-
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link href="/laporan-jadwal" :active="request()->routeIs('laporan-jadwal')">
+                    <x-nav-link :href="route('laporan-jadwal')" :active="request()->routeIs('laporan-jadwal')">
                         {{ __('Laporan Jadwal') }}
                     </x-nav-link>
                 </div>
@@ -145,21 +149,23 @@ new class extends Component {
                 <x-responsive-nav-link href="/profile">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link href="/users">
-                    {{ __('Daftar User') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link href="/rujukan">
-                    {{ __('SPPD') }}
+                <x-responsive-nav-link href="/izin">
+                    {{ __('Izin / Sakit') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link href="/logbook">
                     {{ __('Logbook') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link href="/laporan">
-                    {{ __('Laporan') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link href="/laporan-jadwal">
+                <x-responsive-nav-link :href="route('laporan-jadwal')">
                     {{ __('Laporan Jadwal') }}
                 </x-responsive-nav-link>
+                @if (auth()->user()->jabatan == 'manajemen')
+                    <x-responsive-nav-link href="/users">
+                        {{ __('Daftar User') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link href="/rujukan">
+                        {{ __('SPPD') }}
+                    </x-responsive-nav-link>
+                @endif
                 <!-- Authentication -->
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf

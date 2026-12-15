@@ -269,11 +269,13 @@ $masuklagi = function () {
                 class="hidden absolute left-0 right-0 top-full z-50 mt-2 rounded-lg bg-white shadow-lg dark:bg-gray-800 sm:hidden">
                 <div class="space-y-1 p-3">
                     <a href="{{ route('dashboard') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</a>
-                    <a href="{{ route('users') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Daftar User</a>
-                    <a href="/rujukan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">SPPD</a>
+                    <a href="{{ route('izin.index') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Izin / Sakit</a>
                     <a href="/logbook" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Logbook</a>
-                    <a href="/laporan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan</a>
-                    <a href="/laporan-jadwal" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan Jadwal</a>
+                    <a href="{{ route('laporan-jadwal') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan Jadwal</a>
+                    @if (auth()->user()->jabatan == 'manajemen')
+                        <a href="{{ route('users') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Daftar User</a>
+                        <a href="/rujukan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">SPPD</a>
+                    @endif
                     <a href="/profile" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Profile</a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf

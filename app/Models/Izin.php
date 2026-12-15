@@ -42,17 +42,27 @@ class Izin extends Model
     }
 
     /**
-     * Label jenis izin yang ramah dibaca.
+     * Peta kode jenis -> label (dipakai dropdown filter & form).
+     *
+     * @return array<string, string>
      */
-    public function labelJenis(): string
+    public static function labelJenisSemua(): array
     {
-        return match ($this->jenis) {
+        return [
             'sakit' => 'Sakit',
             'izin' => 'Izin',
             'cuti' => 'Cuti',
             'dinas' => 'Dinas Luar',
             'keperluan' => 'Keperluan Pribadi',
-            default => 'Lainnya',
-        };
+            'lainnya' => 'Lainnya',
+        ];
+    }
+
+    /**
+     * Label jenis izin yang ramah dibaca.
+     */
+    public function labelJenis(): string
+    {
+        return static::labelJenisSemua()[$this->jenis] ?? 'Lainnya';
     }
 }
