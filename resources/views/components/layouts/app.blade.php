@@ -39,6 +39,8 @@
 </head>
 
 <body class="font-sans antialiased">
+    @include('components.notif-sukses')
+
     <div class="bg-gray-100 dark:bg-gray-900">
         <livewire:components.layouts.navigation />
 
@@ -50,13 +52,10 @@
                 </div>
             </header>
         @endif
-        @if (session()->has('success'))
+        {{-- Semua proses yang berhasil: toast sukses yang hilang otomatis --}}
+        @if (session()->has('success') || session()->has('message'))
             <script>
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: "{{ session('success') }}!",
-                    icon: "success"
-                });
+                window.notifSukses(@js(session('success') ?: session('message')));
             </script>
         @endif
         <!-- Navigasi HP (tampil di semua halaman, hanya layar kecil) -->

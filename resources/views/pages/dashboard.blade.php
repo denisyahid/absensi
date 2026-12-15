@@ -471,15 +471,6 @@ text-red-500 @endif">Pulang
         </script>
 
 
-        @if (session()->has('message'))
-            <script>
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: "{{ session('message') }}!",
-                    icon: "success"
-                });
-            </script>
-        @endif
 
         @if (session()->has('error'))
             <script>

@@ -13,8 +13,18 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <script src="/assets/js/sweatalert.min.js"></script>
     </head>
     <body class="font-sans antialiased text-gray-900">
+        @include('components.notif-sukses')
+
+        {{-- Contoh: notifikasi setelah logout --}}
+        @if (session()->has('success') || session()->has('message'))
+            <script>
+                window.notifSukses(@js(session('success') ?: session('message')));
+            </script>
+        @endif
+
         <div class="flex flex-col items-center min-h-screen pt-6 bg-gray-100 sm:justify-center sm:pt-0 dark:bg-gray-900">
             <div>
                 <a href="/" >
