@@ -26,8 +26,10 @@ rules([
 ]);
 
 updated([
-    'foto' => function(){ $this->edit = true;},
-    'tanggal' => function(){ Carbon\Carbon::createFromFormat('d-m-Y', $this->tanggal);}
+    // Foto diganti -> mode edit (unggah bukti baru)
+    'foto' => function () {
+        $this->edit = true;
+    },
 ]);
 
 $simpan = function () {
@@ -53,41 +55,56 @@ state([
 
 <x-layouts.app>
     @volt
-    <x-slot name="header">
-        <div class="flex justify-between p-3 shadow-xl">
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                {{ __('Isi Logbook') }}
-
-            </h2>
-            <a href="/logbook" wire:navigate class="p-2 text-xs text-white rounded bg-slate-500">Kembali </a>
-        </div>
-    </x-slot>
         <div>
+            {{-- Judul + tombol Kembali hanya untuk layar lebar, di HP navigasi lewat menu --}}
+            <div class="hidden mt-16 bg-white shadow-xl sm:block dark:bg-gray-800 only-screen">
+                <div class="flex justify-between p-3">
+                    <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+                        Lihat / Edit Logbook
+                    </h2>
+                    <a href="/logbook" wire:navigate class="p-2 text-xs text-white rounded bg-slate-500">Kembali</a>
+                </div>
+            </div>
+
             <div class="flex justify-center p-3 mt-2">
                 
                 <form wire:submit="simpan" class="w-full max-w-lg ">
-                    <div class="w-full p-2 my-5">
-                        <div class="flex w-full overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
-                            <div class="w-2 bg-gray-800 dark:bg-gray-900"></div>
-        
-                            <div class="flex items-center px-2 py-3">
-                                <img class="object-cover w-20 h-20 border-2 border-gray-600 rounded-full" alt="User avatar"
-                                    src="/storage/{{ auth()->user()->foto }}">
-        
-                                <div class="mx-3">
-                                    <p class="text-xl text-gray-900 dark:text-gray-200">{{ auth()->user()->name }} .</p>
-                                    <p class="text-gray-600 dark:text-gray-200">{{ auth()->user()->email }} .</p>
-                                    <p class="text-gray-600 dark:text-gray-200">{{ auth()->user()->jabatan }} .</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            @php
-                                // Carbon/Carbon::create($tanggal);
-                            @endphp
-                        </div>
-                    </div>
+                    @php
+                        // Keterangan tanggal logbook (kolom tanggal bertipe date, mis. 2026-12-11)
+                        $tanggalIsi = null;
+                        $nilaiTanggal = $tanggal ?? null;
 
+                        if ($nilaiTanggal instanceof \DateTimeInterface) {
+                            $tanggalIsi = \Carbon\Carbon::parse($nilaiTanggal);
+                        } elseif (is_string($nilaiTanggal) && trim($nilaiTanggal) !== '') {
+                            $teksTanggal = trim($nilaiTanggal);
+
+                            if (preg_match('/^\d{1,2}-\d{1,2}-\d{4}$/', $teksTanggal)) {
+                                // format dari query string: d-m-Y
+                                $tanggalIsi = \Carbon\Carbon::createFromFormat('d-m-Y', $teksTanggal);
+                            } else {
+                                try {
+                                    $tanggalIsi = \Carbon\Carbon::parse($teksTanggal);
+                                } catch (\Throwable $e) {
+                                    $tanggalIsi = null;
+                                }
+                            }
+                        }
+
+                        $tanggalIsi = $tanggalIsi ?: now();
+                    @endphp
+
+                    <div class="mb-2 mt-5 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-900">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Tanggal</span>
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                            {{ $tanggalIsi->translatedFormat('l, d F Y') }}
+                        </span>
+                    </div>
 
                     <div class="relative flex items-center">
                         <span class="absolute">
