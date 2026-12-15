@@ -165,16 +165,18 @@ $cssUrl = css_url();
                     </div>
                 <?php endif; ?>
 
-                <form method="post" class="mt-4 space-y-3">
+                <form method="post" class="mt-4 space-y-3" autocomplete="on">
                     <input type="hidden" name="action" value="login">
                     <div>
-                        <label class="text-xs font-semibold text-gray-600">Email</label>
-                        <input type="email" name="email" required autofocus
+                        <label class="text-xs font-semibold text-gray-600" for="loginEmail">Email</label>
+                        <input id="loginEmail" type="email" name="email" required autofocus
+                            autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
                             class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded">
                     </div>
                     <div>
-                        <label class="text-xs font-semibold text-gray-600">Password</label>
-                        <input type="password" name="password" required
+                        <label class="text-xs font-semibold text-gray-600" for="loginPassword">Kata sandi</label>
+                        <input id="loginPassword" type="password" name="password" required
+                            autocomplete="current-password"
                             class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded">
                     </div>
                     <button type="submit"

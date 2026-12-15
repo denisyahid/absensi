@@ -7,6 +7,13 @@
     <meta name="color-scheme" content="light">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    {{-- Identitas untuk fitur "akun tersimpan di perangkat" (Android / iPhone) --}}
+    @auth
+        <meta name="app-user" content="{{ auth()->user()->email }}">
+        <meta name="app-user-nama" content="{{ auth()->user()->name }}">
+        <meta name="app-user-jabatan" content="{{ auth()->user()->jabatan }}">
+    @endauth
+
     <title>Presensi</title>
     <link rel="icon" type="image/png" href="/assets/img/favicon.ico">
     <!-- Fonts -->
@@ -73,6 +80,7 @@
         </main>
     </div>
     @livewireScripts
+    @include('components.auth-script')
     @stack('script-bottom')
 
 </body>

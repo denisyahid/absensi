@@ -24,45 +24,84 @@ new #[Layout('components.layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="items-center w-full xl:my-0 sm:my-48">
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<div>
+    <h2 class="auth-title">Masuk</h2>
+    <p class="auth-desc">Masuk untuk melakukan presensi masuk &amp; pulang.</p>
 
-    <form wire:submit="login">
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block w-full mt-1" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+    @if (session('status'))
+        <div class="auth-note">{{ session('status') }}</div>
+    @endif
+
+    {{-- Akun tersimpan di perangkat (Android / iPhone): tap nama = langsung masuk --}}
+    <section id="akunTersimpan" class="auth-akun" hidden>
+        <div class="auth-akun-judul">
+            <span>Akun tersimpan</span>
+            <span style="display:flex;align-items:center;gap:6px;">
+                <span id="akunTersimpanJumlah"></span>
+                <button type="button" class="auth-akun-hapus-semua" data-akun-hapus-semua>Hapus semua</button>
+            </span>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <div id="akunTersimpanDaftar"></div>
 
-            <x-text-input wire:model="form.password" id="password" class="block w-full mt-1"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+        <p class="auth-akun-catatan">
+            Tersimpan hanya di perangkat ini. Tap nama untuk langsung masuk tanpa mengetik kata sandi.
+        </p>
+    </section>
 
-            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+    <div id="akunPemisah" class="auth-sep" hidden>
+        <span>atau masuk manual</span>
+    </div>
+
+    <form wire:submit="login" class="auth-form" data-simpan-akun>
+        <div class="auth-field">
+            <label class="auth-label" for="email">Email</label>
+            <input id="email" name="email" type="email" class="auth-input" wire:model="form.email" required
+                autofocus autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                placeholder="nama@email.com">
+            @error('form.email')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember" class="inline-flex items-center">
-                <input wire:model="form.remember" id="remember" type="checkbox" class="text-indigo-600 border-gray-300 rounded shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="text-sm text-gray-600 ms-2">{{ __('Remember me') }}</span>
+        <div class="auth-field">
+            <label class="auth-label" for="password">Kata sandi</label>
+            <div class="auth-input-wrap">
+                <input id="password" name="password" type="password" class="auth-input" wire:model="form.password"
+                    required autocomplete="current-password" placeholder="••••••••">
+                <button type="button" class="auth-toggle" data-toggle-password="password"
+                    aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            @error('form.password')
+                <p class="auth-error">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div class="auth-row">
+            <label class="auth-check" for="remember">
+                <input id="remember" name="remember" type="checkbox" wire:model="form.remember">
+                Ingat saya
             </label>
+
+            <a class="auth-link" href="{{ route('password.request') }}" wire:navigate>Lupa sandi?</a>
         </div>
 
-        <div class="flex items-center justify-center mt-4">
-            <a href="/register" class="text-sm text-gray-600 underline rounded-md hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}" wire:navigate>
-                {{ __('Buat Akun ?') }}
-            </a>
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+        <div style="margin-top:12px;">
+            <label class="auth-check" for="simpanAkun">
+                <input id="simpanAkun" type="checkbox" checked>
+                Simpan akun di perangkat ini
+            </label>
+            <p class="auth-hint">Berlaku di HP ini saja (Android / iPhone). Bisa dihapus kapan saja.</p>
         </div>
+
+        <button class="auth-btn" type="submit" wire:loading.attr="disabled" wire:target="login">
+            <span wire:loading.remove wire:target="login">Masuk</span>
+            <span wire:loading wire:target="login">Memproses…</span>
+        </button>
     </form>
+
+    <p class="auth-alt">
+        Belum punya akun?
+        <a class="auth-link" href="/register" wire:navigate>Daftar di sini</a>
+    </p>
 </div>
