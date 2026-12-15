@@ -59,9 +59,20 @@ class IzinController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->jabatan != 'manajemen' && $izin->user_id !== $user->id) {
+        if ($user->jabatan != 'manajemen' && (int) $izin->user_id !== (int) $user->id) {
             abort(403);
         }
+
+        // Konfirmasi kata sandi (diminta lewat SweetAlert di halaman izin).
+        $request->validate(
+            [
+                'password' => ['required', 'string', 'current_password'],
+            ],
+            [
+                'password.required' => 'Kata sandi wajib diisi untuk menghapus data izin.',
+                'password.current_password' => 'Kata sandi tidak sesuai. Data izin tidak dihapus.',
+            ],
+        );
 
         Storage::disk('public')->delete($izin->foto);
         $izin->delete();

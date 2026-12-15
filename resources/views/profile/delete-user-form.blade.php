@@ -17,7 +17,7 @@ new class extends Component
     {
         return [
             'password.required' => 'Kata sandi wajib diisi untuk menghapus akun.',
-            'password.current_password' => 'Kata sandi tidak sesuai.',
+            'password.current_password' => 'Kata sandi tidak sesuai. Akun tidak dihapus.',
         ];
     }
 
@@ -45,47 +45,39 @@ new class extends Component
     </header>
 
     <div class="p-5 sm:p-6">
-        <button type="button" x-data=""
-            x-on:click.prevent="$dispatch('open-modal', 'konfirmasi-hapus-akun')"
-            class="px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-sm hover:opacity-90"
+        <button type="button" x-data="{}"
+            x-on:click="
+                Swal.fire({
+                    title: 'Hapus akun?',
+                    text: 'Anda yakin? Seluruh data akun dan riwayat absensi akan dihapus permanen.',
+                    input: 'password',
+                    inputPlaceholder: 'Kata sandi Anda',
+                    inputAttributes: { autocapitalize: 'off', autocorrect: 'off' },
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, hapus akun',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#e11d48',
+                    cancelButtonColor: '#6b7280',
+                    focusConfirm: false,
+                    inputValidator: (nilai) => nilai ? null : 'Kata sandi wajib diisi.'
+                ).then((hasil) => {
+                    if (hasil.isConfirmed) {
+                        $wire.set('password', hasil.value).then(() => $wire.deleteUser());
+                    }
+                });
+            "
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-sm hover:opacity-90"
             style="background-color:#e11d48;border:1px solid #be123c">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd" />
+            </svg>
             Hapus akun saya
         </button>
+
+        @error('password')
+            <p class="mt-2 text-[11px] font-medium" style="color:#be123c">{{ $message }}</p>
+        @enderror
     </div>
-
-    <x-modal name="konfirmasi-hapus-akun" :show="$errors->isNotEmpty()" focusable>
-        <form wire:submit="deleteUser" class="p-6">
-            <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">
-                Yakin ingin menghapus akun?
-            </h2>
-
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Tindakan ini permanen. Masukkan kata sandi Anda untuk konfirmasi.
-            </p>
-
-            <div class="mt-4">
-                <label for="hapus_akun_password" class="sr-only">Kata sandi</label>
-                <input wire:model="password" id="hapus_akun_password" type="password" placeholder="Kata sandi"
-                    autocomplete="current-password"
-                    class="w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
-
-                @error('password')
-                    <p class="mt-1 text-[11px] text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="flex justify-end gap-2 mt-5">
-                <button type="button" x-on:click="$dispatch('close')"
-                    class="px-3 py-2 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200">
-                    Batal
-                </button>
-
-                <button type="submit" wire:loading.attr="disabled" wire:target="deleteUser"
-                    class="px-3 py-2 text-xs font-semibold text-white rounded-lg shadow-sm hover:opacity-90 disabled:opacity-60"
-                    style="background-color:#e11d48;border:1px solid #be123c">
-                    Ya, hapus akun
-                </button>
-            </div>
-        </form>
-    </x-modal>
 </section>
