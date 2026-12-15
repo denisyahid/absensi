@@ -1,14 +1,80 @@
 <?php
 
-use function Livewire\Volt\{state, form, rules, usesFileUploads,mount,updated};
+use function Livewire\Volt\{state, form, rules, usesFileUploads, mount, updated, with};
 usesFileUploads();
 state([
     'name' => '',
     'foto' => '',
     'keterangan' => '',
     'edit' => false,
-    'id' => ''
+    'id' => '',
+    // Referensi logbook sebelumnya yang sedang dipakai + nilai sebelum dipakai
+    'refTerpakai' => null,
+    'refSebelumnya' => null,
 ]);
+
+// Daftar referensi: judul-judul logbook lain milik user ini (terbaru dulu, unik per judul)
+with(function () {
+    $referensi = App\Models\Logbook::query()
+        ->where('user_id', auth()->id())
+        ->when($this->id, fn ($q) => $q->where('id', '!=', $this->id))
+        ->orderByDesc('tanggal')
+        ->orderByDesc('id')
+        ->limit(60)
+        ->get()
+        ->filter(fn ($log): bool => trim((string) $log->name) !== '')
+        ->unique(fn ($log): string => mb_strtolower(trim((string) $log->name)))
+        ->take(25)
+        ->map(fn ($log): array => [
+            'id' => $log->id,
+            'name' => trim((string) $log->name),
+            'keterangan' => trim((string) $log->keterangan),
+            'tanggal' => $log->tanggal
+                ? Carbon\Carbon::parse($log->tanggal)->translatedFormat('d M Y')
+                : '-',
+        ])
+        ->values();
+
+    return ['referensi' => $referensi];
+});
+
+// Pakai judul + uraian dari logbook sebelumnya (foto tetap seperti semula)
+$pakaiReferensi = function ($id) {
+    $ref = App\Models\Logbook::query()
+        ->where('user_id', auth()->id())
+        ->when($this->id, fn ($q) => $q->where('id', '!=', $this->id))
+        ->find($id);
+
+    if (! $ref) {
+        return;
+    }
+
+    $this->refSebelumnya = [
+        'name' => $this->name,
+        'keterangan' => $this->keterangan,
+    ];
+    $this->name = $ref->name;
+    $this->keterangan = $ref->keterangan;
+    $this->refTerpakai = [
+        'name' => $ref->name,
+        'tanggal' => $ref->tanggal
+            ? Carbon\Carbon::parse($ref->tanggal)->translatedFormat('d F Y')
+            : null,
+    ];
+
+    $this->resetValidation(['name', 'keterangan']);
+};
+
+// Kembalikan isian sebelum memakai referensi
+$urungkanReferensi = function () {
+    if (is_array($this->refSebelumnya)) {
+        $this->name = $this->refSebelumnya['name'] ?? '';
+        $this->keterangan = $this->refSebelumnya['keterangan'] ?? '';
+    }
+
+    $this->refTerpakai = null;
+    $this->refSebelumnya = null;
+};
 
 mount(function ($id){
     $this->id = $id;
@@ -106,18 +172,56 @@ state([
                         </span>
                     </div>
 
-                    <div class="relative flex items-center">
-                        <span class="absolute">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </span>
+                    {{-- Nama kegiatan + referensi judul logbook sebelumnya --}}
+                    <div class="lb-ref-wrap mt-5" data-lb-ref>
+                        <div class="lb-ref-kepala">
+                            <label class="lb-ref-label" for="namaKegiatan">Nama kegiatan</label>
+                            <span class="lb-ref-petunjuk">Ambil dari logbook sebelumnya</span>
+                        </div>
 
-                        <input type="text" wire:model="name"
-                            class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
-                            placeholder="Nama Kegiatan">
+                        <div class="lb-ref-relatif">
+                            <div @class(['lb-ref-kotak', 'lb-ref-kotak-salah' => $errors->has('name')])>
+                                <svg class="lb-ref-ikon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+
+                                <input id="namaKegiatan" type="text" wire:model="name" data-lb-input
+                                    class="lb-ref-input" placeholder="Contoh: Visite pasien rawat inap" autocomplete="off"
+                                    spellcheck="false">
+
+                                <button type="button" class="lb-ref-tombol" data-lb-buka aria-expanded="false"
+                                    aria-label="Ambil judul dan uraian dari logbook sebelumnya"
+                                    title="Ambil dari logbook sebelumnya">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                        <path d="M3 3v5h5" />
+                                        <path d="M12 8v4l3 2" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <x-logbook-referensi :referensi="$referensi" />
+                        </div>
+
+                        @if ($refTerpakai)
+                            <div class="lb-ref-catatan">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" />
+                                    <path d="M22 4 12 14.1l-3-3" />
+                                </svg>
+                                <span class="lb-ref-catatan-teks">
+                                    Judul &amp; uraian diambil dari logbook
+                                    <b>{{ $refTerpakai['tanggal'] ?? 'sebelumnya' }}</b>. Foto tidak berubah.
+                                </span>
+                                <button type="button" class="lb-ref-batal" wire:click="urungkanReferensi">Urungkan</button>
+                            </div>
+                        @endif
                     </div>
                     @error('name')
                         <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span>
@@ -146,18 +250,25 @@ state([
                         <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span>
                     @enderror
 
-                    <div class="relative flex items-center mt-6">
-                        <span class="absolute top-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                        </span>
+                    <div class="mt-6">
+                        <div class="lb-ref-kepala">
+                            <label class="lb-ref-label" for="keteranganLogbook">Uraian kegiatan</label>
+                            <span class="lb-ref-petunjuk">Terisi otomatis dari referensi</span>
+                        </div>
 
-                        <textarea wire:model="keterangan"
-                            class="block w-full py-3 text-gray-700 bg-white border rounded-lg min-h-32 px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
-                            placeholder="Keterangan"></textarea>
+                        <div class="relative flex items-center">
+                            <span class="absolute top-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            </span>
+
+                            <textarea id="keteranganLogbook" wire:model="keterangan" data-lb-isi
+                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg min-h-32 px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                placeholder="Tuliskan uraian kegiatan, hasil, atau catatan penting"></textarea>
+                        </div>
                     </div>
                     @error('keterangan')
                         <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span>
