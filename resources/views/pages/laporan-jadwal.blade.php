@@ -256,7 +256,7 @@ mount(function () {
                                             $tanggal = \Carbon\Carbon::create($year, $month, $day);
                                             $hari = $tanggal->dayOfWeek;
                                             $formattedTanggal = $tanggal->format('Y-m-d');
-                                            $formattedTanggal2 = $tanggal->format('d F Y');
+                                            $formattedTanggal2 = $tanggal->translatedFormat('l, d F Y');
 
                                             $shift = $user->allabsen->filter(function ($absen) use ($formattedTanggal) {
                                                 return $absen->jam_masuk &&
@@ -369,8 +369,7 @@ mount(function () {
                                                     </div>
                                                 @else
                                                     <div class="p-5 text-[8px] text-gray-400 bg-gray-50 border border-gray-200 print-color rounded-lg">
-                                                        {{ $formattedTanggal2 }} <br>
-                                                        Libur
+                                                        {{ $formattedTanggal2 }}
                                                     </div>
                                                 @endif
                                             </div>

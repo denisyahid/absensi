@@ -278,9 +278,7 @@ with(function () {
             @endif
         </div>
     @endif
-</div>
-
-{{-- ================= MODAL TAMBAH IZIN ================= --}}
+    {{-- ================= MODAL TAMBAH IZIN ================= --}}
 <div id="izinModal" class="fixed inset-0 z-50 items-start justify-center hidden p-4 overflow-y-auto bg-black/50">
     <div class="w-full max-w-lg p-5 mt-10 bg-white border border-gray-200 shadow-2xl rounded-2xl dark:bg-gray-800 dark:border-gray-700">
         <div class="flex items-start justify-between gap-3">
@@ -378,26 +376,28 @@ with(function () {
 </div>
 
 <script>
-    function openIzinModal() {
+    // Disimpan di window supaya tetap ada setelah navigasi Livewire (wire:navigate)
+    window.openIzinModal = function () {
         const modal = document.getElementById('izinModal');
 
         if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-    }
+    };
 
-    function closeIzinModal() {
+    window.closeIzinModal = function () {
         const modal = document.getElementById('izinModal');
 
         if (modal) {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-    }
+    };
 
     // Buka otomatis kalau ada error validasi supaya pesan langsung terlihat
     @if ($errors->any())
         openIzinModal();
     @endif
 </script>
+</div>

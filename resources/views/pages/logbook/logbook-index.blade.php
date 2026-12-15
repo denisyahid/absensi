@@ -165,7 +165,7 @@ $ganti = function ($userid, $day, $status) {
                                 class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
                                 {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
                                 {{ str_pad($day, 2, '0', STR_PAD_LEFT) }} <br>
-                                <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d M Y') }}</span>
+                                <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d F Y') }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -318,7 +318,7 @@ $ganti = function ($userid, $day, $status) {
                                                     {{ $izinHariIni->labelJenis() }}
                                                 </p>
                                                 <p class="text-[8px] text-center">
-                                                    {{ $tanggal->translatedFormat('d M Y') }}
+                                                    {{ $tanggal->translatedFormat('l, d F Y') }}
                                                 </p>
 
                                                 @if ($izinHariIni->keterangan)
@@ -334,8 +334,8 @@ $ganti = function ($userid, $day, $status) {
                                                 </a>
                                             </div>
                                         @else
-                                            <div class="p-5 text-xs">
-                                                Libur
+                                            <div class="p-5 text-xs text-gray-400">
+                                                {{ $tanggal->translatedFormat('l, d F Y') }}
                                             </div>
                                         @endif
                                     </div>
@@ -426,7 +426,7 @@ $ganti = function ($userid, $day, $status) {
                                 <div class="px-3 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <p class="text-xs font-semibold text-gray-800 dark:text-white">
-                                            {{ $tanggal->translatedFormat('D, d M Y') }}
+                                            {{ $tanggal->translatedFormat('l, d F Y') }}
                                         </p>
                                         @if ($tanggal->isToday())
                                             <span class="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">

@@ -150,8 +150,15 @@ $izinPada = static function (int $userId, string $tanggal) use ($izinPerUser): ?
     return null;
 };
 
-$hariSingkat = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-$bulanSingkat = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+$hariPenuh = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+/** "Senin, 15 Desember 2026" */
+$tglPenuh = static function (int $ts) use ($hariPenuh): string {
+    return $hariPenuh[(int) date('w', $ts)]
+        . ', ' . (int) date('j', $ts)
+        . ' ' . nama_bulan((int) date('n', $ts))
+        . ' ' . date('Y', $ts);
+};
 
 $flash = flash_take();
 $cssUrl = css_url();
@@ -237,7 +244,7 @@ $cssUrl = css_url();
                             <div class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md <?= $tgl === $hariIni ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' ?>">
                                 <?= str_pad((string) $d, 2, '0', STR_PAD_LEFT) ?> <br>
                                 <span class="text-[8px]">
-                                    <?= e($hariSingkat[(int) date('w', $ts)] . ', ' . $d . ' ' . $bulanSingkat[$bulan] . ' ' . $tahun) ?>
+                                    <?= e($tglPenuh($ts)) ?>
                                 </span>
                             </div>
                         <?php endfor; ?>
@@ -327,7 +334,7 @@ $cssUrl = css_url();
                                                 <p class="w-full mb-1 text-[8px] font-semibold text-center border-b">
                                                     <?= e(label_jenis_izin((string) $izinHari['jenis'])) ?>
                                                 </p>
-                                                <p class="text-[8px] text-center"><?= e(date('d', $ts) . ' ' . $bulanSingkat[$bulan] . ' ' . $tahun) ?></p>
+                                                <p class="text-[8px] text-center"><?= e($tglPenuh($ts)) ?></p>
 
                                                 <?php if (! empty($izinHari['keterangan'])): ?>
                                                     <p class="mt-1 leading-tight text-[8px]"><?= e((string) $izinHari['keterangan']) ?></p>
@@ -341,7 +348,7 @@ $cssUrl = css_url();
                                                 </a>
                                             </div>
                                         <?php else: ?>
-                                            <div class="p-5 text-xs">Libur</div>
+                                            <div class="p-5 text-xs text-gray-400"><?= e($tglPenuh($ts)) ?></div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -400,7 +407,7 @@ $cssUrl = css_url();
                                 <div class="px-3 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <p class="text-xs font-semibold text-gray-800 dark:text-white">
-                                            <?= e($hariSingkat[(int) date('w', $ts)] . ', ' . date('d', $ts) . ' ' . $bulanSingkat[$bulan] . ' ' . $tahun) ?>
+                                            <?= e($tglPenuh($ts)) ?>
                                         </p>
                                         <?php if ($tgl === $hariIni): ?>
                                             <span class="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">Hari ini</span>

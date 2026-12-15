@@ -161,7 +161,7 @@ state([
                             class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
                                 {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
                             {{ str_pad($day, 2, '0', STR_PAD_LEFT) }} <br>
-                            <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d M Y') }}</span>
+                            <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d F Y') }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -296,8 +296,8 @@ state([
                                             </div>
                                         @endforeach
                                     @else
-                                        <div class="p-5 text-xs">
-                                            Libur
+                                        <div class="p-5 text-xs text-gray-400">
+                                            {{ $tanggal->translatedFormat('l, d F Y') }}
                                         </div>
                                     @endif
                                 </div>
