@@ -22,3 +22,11 @@ yarn-error.log
 /.vscode
 /.zed
 storage/*
+
+/backups
+/database/ci.sqlite
+
+# Proyek React + API mandiri (folder react/, terpisah dari Laravel)
+/react/node_modules
+/react/dist
+/react/*.local
