@@ -68,10 +68,10 @@ $ganti = function ($userid, $day, $status) {
 <div>
     {{-- Header halaman (judul + tombol Laporan) hanya untuk layar lebar;
          di HP seluruh header disembunyikan agar tidak menutupi konten. --}}
-    <div class="hidden mt-16 bg-white shadow sm:block dark:bg-gray-800 only-screen">
+    <div class="hidden mt-16 bg-white shadow sm:block only-screen">
         <div class="px-4 py-6 mx-auto max-w-7xl sm:px-6 lg:px-8">
             <div class="flex justify-between w-full">
-                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                <h2 class="text-xl font-semibold text-gray-800">
                     Daftar Jadwal Karyawan
                 </h2>
                 @unless (auth()->user()->jabatan === 'manajemen')
@@ -148,12 +148,12 @@ $ganti = function ($userid, $day, $status) {
                 </div>
                 {{-- Tampilan desktop: matriks tanggal x karyawan --}}
                 <div class="hidden md:block">
-                    <div class="overflow-hidden bg-white border border-gray-200 rounded-xl dark:border-gray-700 dark:bg-gray-800">
+                    <div class="overflow-hidden bg-white border border-gray-200 rounded-xl">
 
                         {{-- Toolbar --}}
                         <div
-                            class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-gray-100 dark:border-gray-700">
-                            <div class="flex flex-wrap items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
+                            class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-gray-100">
+                            <div class="flex flex-wrap items-center gap-3 text-[10px] text-gray-500">
                                 <span class="inline-flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full" style="background-color:#2563eb"></span> Hari ini
                                 </span>
@@ -167,9 +167,9 @@ $ganti = function ($userid, $day, $status) {
 
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="left()" title="Geser ke kiri"
-                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">&#9664;</button>
+                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50">&#9664;</button>
                                 <button type="button" onclick="right()" title="Geser ke kanan"
-                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">&#9654;</button>
+                                    class="flex items-center justify-center w-7 h-7 text-[10px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50">&#9654;</button>
                             </div>
                         </div>
 
@@ -178,9 +178,9 @@ $ganti = function ($userid, $day, $status) {
 
                                 {{-- Header tanggal (sticky saat scroll) --}}
                                 <div
-                                    class="sticky top-0 z-30 flex gap-1.5 px-2 py-2 bg-gray-50 border-b border-gray-100 dark:border-gray-700 dark:bg-gray-900">
+                                    class="sticky top-0 z-30 flex gap-1.5 px-2 py-2 bg-gray-50 border-b border-gray-100">
                                     <div
-                                        class="sticky left-0 z-40 flex items-end min-w-[236px] max-w-[236px] px-2 pb-1 text-[10px] font-medium tracking-wide uppercase bg-gray-50 text-gray-400 dark:bg-gray-900">
+                                        class="sticky left-0 z-40 flex items-end min-w-[236px] max-w-[236px] px-2 pb-1 text-[10px] font-medium tracking-wide uppercase bg-gray-50 text-gray-400">
                                         Karyawan
                                     </div>
 
@@ -190,15 +190,14 @@ $ganti = function ($userid, $day, $status) {
                                             $tanggalHeader = Carbon\Carbon::create($year, $month, $day);
                                             $akhirPekan = in_array($tanggalHeader->dayOfWeek, [0, 6]);
                                         @endphp
-                                        <div class="min-w-[104px] max-w-[104px] px-1 py-1 text-center rounded-lg
-                                                {{ $tanggalHeader->isToday() ? 'text-white shadow-sm' : 'bg-white dark:bg-gray-800' }}"
+                                        <div class="min-w-[104px] max-w-[104px] px-1 py-1 text-center rounded-lg {{ $tanggalHeader->isToday() ? 'text-white shadow-sm' : 'bg-white ' }}"
                                             @if ($tanggalHeader->isToday()) style="background-color:#2563eb" @endif>
                                             <div
                                                 class="text-[9px] font-medium {{ $tanggalHeader->isToday() ? 'text-blue-100' : ($akhirPekan ? 'text-gray-400' : 'text-gray-500') }}">
                                                 {{ $tanggalHeader->translatedFormat('l') }}
                                             </div>
                                             <div
-                                                class="text-xs font-semibold leading-tight {{ $tanggalHeader->isToday() ? 'text-white' : 'text-gray-700 dark:text-gray-200' }}">
+                                                class="text-xs font-semibold leading-tight {{ $tanggalHeader->isToday() ? 'text-white' : 'text-gray-700 ' }}">
                                                 {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                                             </div>
                                         </div>
@@ -207,14 +206,14 @@ $ganti = function ($userid, $day, $status) {
 
                                 @foreach ($users as $user)
                                     <div
-                                        class="flex gap-1.5 px-2 py-1.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/60 dark:border-gray-700/60 dark:hover:bg-gray-700/20">
+                                        class="flex gap-1.5 px-2 py-1.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
 
                                         {{-- Kolom karyawan (sticky di kiri) --}}
                                         <div
-                                            class="sticky left-0 z-20 flex items-center gap-2 min-w-[236px] max-w-[236px] px-2 py-1 bg-white dark:bg-gray-800">
+                                            class="sticky left-0 z-20 flex items-center gap-2 min-w-[236px] max-w-[236px] px-2 py-1 bg-white">
                                             @if ($user->foto)
                                                 <img src="/storage/{{ $user->foto }}" alt="{{ $user->name }}"
-                                                    class="object-cover w-8 h-8 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                                                    class="object-cover w-8 h-8 rounded-full ring-1 ring-gray-200">
                                             @else
                                                 <span
                                                     class="flex items-center justify-center w-8 h-8 text-[11px] font-semibold text-white rounded-full"
@@ -223,7 +222,7 @@ $ganti = function ($userid, $day, $status) {
                                                 </span>
                                             @endif
                                             <div class="min-w-0">
-                                                <p class="text-[11px] font-semibold text-gray-800 truncate dark:text-gray-100">
+                                                <p class="text-[11px] font-semibold text-gray-800 truncate">
                                                     {{ $user->name }}</p>
                                                 <p class="text-[10px] text-gray-400 truncate">{{ $user->jabatan ?: '-' }}</p>
                                             </div>
@@ -263,11 +262,11 @@ $ganti = function ($userid, $day, $status) {
                                                 @if ($shift->count())
                                                     @foreach ($shift as $s)
                                                         <div
-                                                            class="p-1.5 mb-1 text-start bg-white border rounded-lg shadow-sm border-gray-100 dark:border-gray-700 dark:bg-gray-800">
+                                                            class="p-1.5 mb-1 text-start bg-white border rounded-lg shadow-sm border-gray-100">
 
                                                             <div class="flex items-center justify-between gap-1">
                                                                 <span
-                                                                    class="text-[10px] font-semibold text-gray-800 dark:text-gray-100">
+                                                                    class="text-[10px] font-semibold text-gray-800">
                                                                     {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
                                                                     <span class="ml-0.5">{{ $shiftIcons[$s->status_shift] ?? '' }}</span>
                                                                 </span>
@@ -326,7 +325,7 @@ $ganti = function ($userid, $day, $status) {
                                                                 </div>
                                                             </div>
 
-                                                            <p class="mt-1 text-[10px] font-medium text-gray-600 dark:text-gray-300"
+                                                            <p class="mt-1 text-[10px] font-medium text-gray-600"
                                                                 style="font-variant-numeric: tabular-nums">
                                                                 {{ $s->jam_masuk->format('H:i') }}
                                                                 <span class="text-gray-300">-</span>
@@ -396,7 +395,7 @@ $ganti = function ($userid, $day, $status) {
                                                     </button>
                                                 @else
                                                     <div
-                                                        class="flex items-center justify-center h-[60px] text-[9px] text-gray-300 border border-dashed border-gray-100 rounded-lg dark:border-gray-700">
+                                                        class="flex items-center justify-center h-[60px] text-[9px] text-gray-300 border border-dashed border-gray-100 rounded-lg">
                                                         {{ $tanggal->translatedFormat('l') }}
                                                         {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                                                     </div>
@@ -452,18 +451,18 @@ $ganti = function ($userid, $day, $status) {
                         });
                     @endphp
 
-                    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="flex items-center gap-3 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
+                    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                        <div class="flex items-center gap-3 border-b border-gray-200 px-3 py-2">
                             <img class="h-10 w-10 flex-none rounded-full object-cover" src="/storage/{{ $user->foto }}"
                                 alt="">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-gray-800 dark:text-white">
+                                <p class="truncate text-sm font-semibold text-gray-800">
                                     {{ $user->name }}</p>
-                                <p class="truncate text-xs text-yellow-600 dark:text-gray-400">{{ $user->jabatan }}</p>
+                                <p class="truncate text-xs text-yellow-600">{{ $user->jabatan }}</p>
                             </div>
                         </div>
 
-                        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <div class="divide-y divide-gray-100">
                             @forelse ($hariMobile as $day)
                                 @php
                                     $tanggal = Carbon\Carbon::create($year, $month, $day);
@@ -486,7 +485,7 @@ $ganti = function ($userid, $day, $status) {
 
                                 <div class="px-3 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <p class="text-xs font-semibold text-gray-800 dark:text-white">
+                                        <p class="text-xs font-semibold text-gray-800">
                                             {{ $tanggal->translatedFormat('l, d F Y') }}
                                         </p>
                                         @if ($tanggal->isToday())
@@ -497,7 +496,7 @@ $ganti = function ($userid, $day, $status) {
                                     </div>
 
                                     @foreach ($shift as $s)
-                                        <p class="mt-1 text-[11px] text-gray-600 dark:text-gray-300">
+                                        <p class="mt-1 text-[11px] text-gray-600">
                                             {{ $shiftIconsMobile[$s->status_shift] ?? '' }}
                                             {{ str_replace('Cs', 'CS', ucwords(str_replace('-', ' ', $s->status_shift))) }}
                                             ·
@@ -506,16 +505,16 @@ $ganti = function ($userid, $day, $status) {
                                     @endforeach
 
                                     @if ($izinHariIni)
-                                        <div class="mt-1 rounded-lg bg-purple-100 px-2 py-1 dark:bg-purple-900">
-                                            <p class="text-[11px] font-semibold text-purple-800 dark:text-purple-200">
+                                        <div class="mt-1 rounded-lg bg-purple-100 px-2 py-1">
+                                            <p class="text-[11px] font-semibold text-purple-800">
                                                 {{ $izinHariIni->labelJenis() }}
                                             </p>
                                             @if ($izinHariIni->keterangan)
-                                                <p class="text-[11px] text-purple-700 dark:text-purple-300">
+                                                <p class="text-[11px] text-purple-700">
                                                     {{ $izinHariIni->keterangan }}</p>
                                             @endif
                                             <button type="button" data-bukti="/storage/{{ $izinHariIni->foto }}"
-                                                class="text-[11px] font-semibold text-purple-700 underline dark:text-purple-300">
+                                                class="text-[11px] font-semibold text-purple-700 underline">
                                                 Lihat bukti
                                             </button>
                                         </div>
@@ -534,14 +533,14 @@ $ganti = function ($userid, $day, $status) {
                                     @endif
                                 </div>
                             @empty
-                                <div class="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
+                                <div class="px-3 py-4 text-center text-xs text-gray-500">
                                     Belum ada absensi / logbook bulan ini.
                                 </div>
                             @endforelse
                         </div>
                     </div>
                 @empty
-                    <div class="rounded-xl border border-gray-200 bg-white p-4 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-4 text-center text-sm text-gray-500">
                         Belum ada data karyawan.
                     </div>
                 @endforelse

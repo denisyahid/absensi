@@ -67,10 +67,10 @@ new class extends Component
     }
 }; ?>
 
-<section class="overflow-hidden bg-white border border-gray-200 rounded-xl dark:border-gray-700 dark:bg-gray-800">
-    <header class="px-5 py-4 border-b border-gray-100 sm:px-6 dark:border-gray-700">
-        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Kata Sandi</h2>
-        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+<section class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+    <header class="px-5 py-4 border-b border-gray-100 sm:px-6">
+        <h2 class="text-sm font-semibold text-gray-900">Kata Sandi</h2>
+        <p class="mt-0.5 text-xs text-gray-500">
             Gunakan kata sandi minimal 8 karakter agar akun tetap aman.
         </p>
     </header>
@@ -78,13 +78,13 @@ new class extends Component
     <form wire:submit="updatePassword" class="p-5 space-y-4 sm:p-6" autocomplete="off">
         {{-- Kata sandi saat ini --}}
         <div x-data="{ tampil: false }">
-            <label for="current_password" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+            <label for="current_password" class="block text-[11px] font-medium text-gray-500">
                 Kata sandi saat ini
             </label>
             <div class="relative mt-1">
                 <input wire:model="current_password" id="current_password" :type="tampil ? 'text' : 'password'"
                     autocomplete="current-password"
-                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
                 <button type="button" @click="tampil = !tampil"
                     class="absolute inset-y-0 right-0 px-3 text-[10px] font-medium text-gray-400 hover:text-gray-700"
                     x-text="tampil ? 'Sembunyikan' : 'Lihat'">Lihat</button>
@@ -96,13 +96,13 @@ new class extends Component
 
         {{-- Kata sandi baru --}}
         <div x-data="{ tampil: false }">
-            <label for="password" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+            <label for="password" class="block text-[11px] font-medium text-gray-500">
                 Kata sandi baru
             </label>
             <div class="relative mt-1">
                 <input wire:model="password" id="password" :type="tampil ? 'text' : 'password'"
                     autocomplete="new-password"
-                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
                 <button type="button" @click="tampil = !tampil"
                     class="absolute inset-y-0 right-0 px-3 text-[10px] font-medium text-gray-400 hover:text-gray-700"
                     x-text="tampil ? 'Sembunyikan' : 'Lihat'">Lihat</button>
@@ -114,13 +114,13 @@ new class extends Component
 
         {{-- Ulangi kata sandi baru --}}
         <div x-data="{ tampil: false }">
-            <label for="password_confirmation" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+            <label for="password_confirmation" class="block text-[11px] font-medium text-gray-500">
                 Ulangi kata sandi baru
             </label>
             <div class="relative mt-1">
                 <input wire:model="password_confirmation" id="password_confirmation"
                     :type="tampil ? 'text' : 'password'" autocomplete="new-password"
-                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                    class="w-full py-2 pl-3 pr-16 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
                 <button type="button" @click="tampil = !tampil"
                     class="absolute inset-y-0 right-0 px-3 text-[10px] font-medium text-gray-400 hover:text-gray-700"
                     x-text="tampil ? 'Sembunyikan' : 'Lihat'">Lihat</button>

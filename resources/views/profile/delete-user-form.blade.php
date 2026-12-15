@@ -36,10 +36,10 @@ new class extends Component
     }
 }; ?>
 
-<section class="overflow-hidden bg-white border rounded-xl border-rose-200 dark:border-rose-900 dark:bg-gray-800">
-    <header class="px-5 py-4 border-b border-rose-100 sm:px-6 dark:border-rose-900">
+<section class="overflow-hidden bg-white border rounded-xl border-rose-200">
+    <header class="px-5 py-4 border-b border-rose-100 sm:px-6">
         <h2 class="text-sm font-semibold" style="color:#be123c">Hapus Akun</h2>
-        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-0.5 text-xs text-gray-500">
             Setelah dihapus, seluruh data akun dan riwayat absensi tidak bisa dikembalikan.
         </p>
     </header>

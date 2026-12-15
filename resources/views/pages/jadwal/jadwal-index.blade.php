@@ -49,7 +49,7 @@ $ganti = function ($userid, $day, $status) {
 ?>
 <x-slot name="header">
     <div class="flex justify-between w-full">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
             Daftar Jadwal Karyawan
         </h2>
 
@@ -162,8 +162,7 @@ $ganti = function ($userid, $day, $status) {
                             $tanggal = \Carbon\Carbon::create($year, $month, $day);
                         @endphp
                         <div
-                            class="p-3 min-w-[100px] max-w-[100px] text-center font-semibold border rounded-md 
-                        {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
+                            class="p-3 min-w-[100px] max-w-[100px] text-center font-semibold border rounded-md {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
                             {{ str_pad($day, 2, '0', STR_PAD_LEFT) }} <br>
                             <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d M Y') }}</span>
                         </div>
@@ -216,8 +215,7 @@ $ganti = function ($userid, $day, $status) {
 
                                 <!-- Kotak Shift -->
                                 <div @click="open = !open"
-                                    class="px-3 pt-5 min-w-[100px] max-w-[100px] text-center font-semibold border rounded-md 
-                                {{ $tanggal->isToday() ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
+                                    class="px-3 pt-5 min-w-[100px] max-w-[100px] text-center font-semibold border rounded-md {{ $tanggal->isToday() ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
                                     <small class="absolute top-0 left-0 text-[8px] text-start px-1">
                                         {{ $user->name }}
                                     </small>

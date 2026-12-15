@@ -52,16 +52,16 @@ $simpan = function () {
     {{-- Judul halaman --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-            <h1 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+            <h1 class="text-xl font-semibold text-gray-800">
                 Tambah Karyawan
             </h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-500">
                 Lengkapi data di bawah untuk menambahkan karyawan baru.
             </p>
         </div>
 
         <a href="/users" wire:navigate
-            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -71,7 +71,7 @@ $simpan = function () {
     </div>
 
     <form wire:submit="simpan"
-        class="p-6 space-y-6 bg-white border border-gray-200 shadow-sm rounded-xl dark:bg-gray-900 dark:border-gray-700">
+        class="p-6 space-y-6 bg-white border border-gray-200 shadow-sm rounded-xl">
 
         {{-- Foto --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -80,7 +80,7 @@ $simpan = function () {
                     class="object-cover w-24 h-24 rounded-full ring-2 ring-blue-500/40 shrink-0">
             @else
                 <div
-                    class="flex items-center justify-center w-24 h-24 text-gray-400 bg-gray-100 rounded-full dark:bg-gray-800 dark:text-gray-600 shrink-0">
+                    class="flex items-center justify-center w-24 h-24 text-gray-400 bg-gray-100 rounded-full shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -91,16 +91,14 @@ $simpan = function () {
 
             <div class="flex-1 min-w-0">
                 <label for="dropzone-file"
-                    class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Foto</label>
+                    class="block mb-1 text-sm font-medium text-gray-700">Foto</label>
 
                 <input id="dropzone-file" wire:model="foto" type="file" accept="image/*"
-                    class="block w-full text-xs text-gray-600 dark:text-gray-400
-                        file:mr-3 file:px-3 file:py-2 file:text-xs file:font-medium file:text-white
-                        file:bg-blue-500 file:border-0 file:rounded-lg file:cursor-pointer hover:file:bg-blue-600">
+                    class="block w-full text-xs text-gray-600 file:mr-3 file:px-3 file:py-2 file:text-xs file:font-medium file:text-white file:bg-blue-500 file:border-0 file:rounded-lg file:cursor-pointer hover:file:bg-blue-600">
 
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Format gambar, maksimal 1 MB.</p>
+                <p class="mt-1 text-xs text-gray-500">Format gambar, maksimal 1 MB.</p>
 
-                <span wire:loading wire:target="foto" class="text-xs text-gray-500 dark:text-gray-400">
+                <span wire:loading wire:target="foto" class="text-xs text-gray-500">
                     Mengunggah...
                 </span>
 
@@ -113,11 +111,11 @@ $simpan = function () {
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {{-- Nama --}}
             <div>
-                <label for="name" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="name" class="block mb-1 text-sm font-medium text-gray-700">
                     Nama Lengkap
                 </label>
                 <input id="name" type="text" wire:model="name" placeholder="Nama lengkap"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                 @error('name')
                     <span class="block mt-1 text-xs text-red-500">{{ $message }}</span>
                 @enderror
@@ -125,11 +123,11 @@ $simpan = function () {
 
             {{-- Email --}}
             <div>
-                <label for="email" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="email" class="block mb-1 text-sm font-medium text-gray-700">
                     Email
                 </label>
                 <input id="email" type="email" wire:model="email" placeholder="nama@email.com"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                 @error('email')
                     <span class="block mt-1 text-xs text-red-500">{{ $message }}</span>
                 @enderror
@@ -137,11 +135,11 @@ $simpan = function () {
 
             {{-- Jabatan --}}
             <div class="sm:col-span-2">
-                <label for="jabatan" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="jabatan" class="block mb-1 text-sm font-medium text-gray-700">
                     Jabatan
                 </label>
                 <select id="jabatan" wire:model="jabatan"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                     <option value="">Pilih jabatan</option>
                     <option value="dokter_umum">Dokter Umum</option>
                     <option value="dokter_spesialis">Dokter Spesialis</option>
@@ -170,11 +168,11 @@ $simpan = function () {
 
             {{-- Nomor HP --}}
             <div>
-                <label for="nomor_hp" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="nomor_hp" class="block mb-1 text-sm font-medium text-gray-700">
                     Nomor Handphone
                 </label>
                 <input id="nomor_hp" type="tel" wire:model="nomor_hp" placeholder="08xxxxxxxxxx"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                 @error('nomor_hp')
                     <span class="block mt-1 text-xs text-red-500">{{ $message }}</span>
                 @enderror
@@ -182,11 +180,11 @@ $simpan = function () {
 
             {{-- Password --}}
             <div>
-                <label for="password" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="password" class="block mb-1 text-sm font-medium text-gray-700">
                     Password
                 </label>
                 <input id="password" type="password" wire:model="password" placeholder="Minimal 6 karakter"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                 @error('password')
                     <span class="block mt-1 text-xs text-red-500">{{ $message }}</span>
                 @enderror
@@ -195,12 +193,12 @@ $simpan = function () {
             {{-- Konfirmasi Password --}}
             <div class="sm:col-span-2">
                 <label for="confirm_password"
-                    class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    class="block mb-1 text-sm font-medium text-gray-700">
                     Konfirmasi Password
                 </label>
                 <input id="confirm_password" type="password" wire:model="confirm_password"
                     placeholder="Ulangi password"
-                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
+                    class="block w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:border-blue-400 focus:ring focus:ring-blue-300 focus:ring-opacity-40 focus:outline-none">
                 @error('confirm_password')
                     <span class="block mt-1 text-xs text-red-500">{{ $message }}</span>
                 @enderror
@@ -209,9 +207,9 @@ $simpan = function () {
 
         {{-- Aksi --}}
         <div
-            class="flex flex-col-reverse gap-2 pt-4 border-t border-gray-100 sm:flex-row sm:justify-end dark:border-gray-800">
+            class="flex flex-col-reverse gap-2 pt-4 border-t border-gray-100 sm:flex-row sm:justify-end">
             <a href="/users" wire:navigate
-                class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
                 Batal
             </a>
 

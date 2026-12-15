@@ -1,6 +1,6 @@
 <x-slot name="header">
     <div class="flex items-center justify-between px-4 py-3 shadow">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
             Isi Form Rujukan
         </h2>
 
@@ -13,27 +13,27 @@
 
 <div class="flex justify-center px-4 py-6">
     <form wire:submit.prevent="simpan"
-        class="w-full max-w-2xl p-6 space-y-6 bg-white rounded-lg shadow-lg dark:bg-gray-800">
+        class="w-full max-w-2xl p-6 space-y-6 bg-white rounded-lg shadow-lg">
         {{-- PILIH USER --}}
         <div>
-            <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-2 text-sm font-medium text-gray-700">
                 Tambahkan Teman (User)
             </label>
             <div>
                 <input type="text" wire:model.live="search" placeholder="Cari user..."
-                    class="w-full px-4 py-2 mb-4 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                    class="w-full px-4 py-2 mb-4 border rounded-lg focus:ring focus:ring-blue-300">
             </div>
             {{-- USER TERPILIH --}}
             @if (!empty($selectedUsers))
-                <div class="p-3 mb-4 border rounded-lg bg-blue-50 dark:bg-gray-900">
-                    <p class="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                <div class="p-3 mb-4 border rounded-lg bg-blue-50">
+                    <p class="mb-2 text-xs font-semibold text-blue-700">
                         User Terpilih
                     </p>
 
                     <div class="flex flex-wrap gap-2">
                         @foreach ($users->whereIn('id', $selectedUsers) as $user)
                             <span
-                                class="flex items-center gap-2 px-3 py-1 text-sm bg-white border rounded-full shadow-sm dark:bg-gray-800">
+                                class="flex items-center gap-2 px-3 py-1 text-sm bg-white border rounded-full shadow-sm">
 
                                 {{ $user->name }}
 
@@ -47,7 +47,7 @@
 
                 @foreach ($users as $user)
                     <label
-                        class="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
+                        class="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-gray-50">
                         <input type="checkbox" wire:model.live="selectedUsers" value="{{ $user->id }}"
                             class="text-blue-600 rounded">
 
@@ -76,12 +76,12 @@
 
         {{-- ALAMAT RUJUKAN --}}
         <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-1 text-sm font-medium text-gray-700">
                 Tempat Tujuan Rujukan
             </label>
 
             <input type="text" wire:model.defer="alamat_rujukan"
-                class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
 
             @error('alamat_rujukan')
                 <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -91,7 +91,7 @@
         {{-- UPLOAD FOTO --}}
         <div>
             <label
-                class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
+                class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -120,12 +120,12 @@
 
         {{-- KETERANGAN --}}
         <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-1 text-sm font-medium text-gray-700">
                 Keterangan / Nama Pasien
             </label>
 
             <textarea wire:model.defer="nama_rujukan"
-                class="w-full px-4 py-3 border rounded-lg min-h-[120px] focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600"
+                class="w-full px-4 py-3 border rounded-lg min-h-[120px] focus:ring focus:ring-blue-300"
                 placeholder="Isi keterangan rujukan..."></textarea>
 
             @error('nama_rujukan')

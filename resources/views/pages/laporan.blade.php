@@ -40,7 +40,7 @@ state([
 ?>
 <x-slot name="header">
     <div class="flex justify-between w-full">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
             Laporan Absensi Karyawan
         </h2>
 
@@ -89,7 +89,7 @@ state([
     <div class="p-6">
         @if (auth()->user()->jabatan == 'manajemen')
             <div class="flex justify-between w-full py-5">
-                <div class="w-1/3 pe-3 ">
+                <div class="w-1/3 pe-3">
 
                     <input type="text" name="search" wire:model.live="search" class="w-full text-xs me-2 rounded-xl"
                         placeholder="cari..." id="search">
@@ -158,8 +158,7 @@ state([
                             $tanggal = \Carbon\Carbon::create($year, $month, $day);
                         @endphp
                         <div
-                            class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
-                                {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
+                            class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
                             {{ str_pad($day, 2, '0', STR_PAD_LEFT) }} <br>
                             <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d F Y') }}</span>
                         </div>
@@ -173,8 +172,8 @@ state([
                                 <img class="object-cover w-10 h-10 rounded-full" src="/storage/{{ $user->foto }}"
                                     alt="">
                                 <div>
-                                    <h2 class="text-gray-800 dark:text-white">{{ $user->name }}</h2>
-                                    <p class="text-sm text-yellow-600 dark:text-gray-400">
+                                    <h2 class="text-gray-800">{{ $user->name }}</h2>
+                                    <p class="text-sm text-yellow-600">
                                         {{ $user->jabatan }}</p>
                                 </div>
                             </div>
@@ -207,8 +206,7 @@ state([
 
                             <div class="relative">
                                 <div
-                                    class="px-1 pt-3  min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
-                                        {{ $tanggal->isToday() ? 'bg-blue-300 ' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
+                                    class="px-1 pt-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md {{ $tanggal->isToday() ? 'bg-blue-300 ' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
                                     <small class="absolute top-0 left-0 text-[8px] text-start px-1">
                                         {{ $user->name }}
                                     </small>

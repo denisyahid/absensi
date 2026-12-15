@@ -116,7 +116,7 @@ select::-ms-expand {
 </head>
 <body class="font-sans antialiased">
 
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-100">
 
         <main>
             <div>
@@ -209,7 +209,7 @@ $no = 1;
                                         <!-- Dropdown pilihan pejabat -->
                                         <select id="pejabatSelect" onchange="updatePejabat(this.value)" style=" appearance: none;
     -webkit-appearance: none;
-    -moz-appearance: none; " class="w-full appearance-none only-screen  p-1 text-md border-none text-center rounded outline-none">
+    -moz-appearance: none; " class="w-full appearance-none only-screen p-1 text-md border-none text-center rounded outline-none">
                                             <option value="">-- Pilih Pejabat --</option>
                                             <option value="rahmat" selected>Rahmat Budiana, S.Kep., Ners, MSi</option>
                                             <option value="hadi">Hadi Hadiansyah, Amk</option>

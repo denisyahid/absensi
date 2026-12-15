@@ -76,7 +76,7 @@
 @endpush
 <x-slot name="header">
     <div class="flex justify-between p-3 shadow-xl">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold leading-tight text-gray-800">
             Print SPPD
 
         </h2>
@@ -95,7 +95,7 @@
     <div class="area-printer">
         {{-- surtug --}}
         @if ($data->pns->count() == 1)
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
 
@@ -156,8 +156,8 @@
                         </tr>
                         <tr class="">
                             <td class="py-0"></td>
-                            <td class="py-0 align-top ps-3 ">Jabatan </td>
-                            <td class="py-0 ">
+                            <td class="py-0 align-top ps-3">Jabatan </td>
+                            <td class="py-0">
                                 <div class="flex">
                                     <span class="pr-2">:</span>
                                     <span class="block">
@@ -226,7 +226,7 @@
                                              ${jabatan_pengirim}
                                         </div>
                                         <div class="flex justify-center w-full px-10 my-10">
-                                            <div class=" bg-slate-500">
+                                            <div class="bg-slate-500">
                                                 ${ttd_pengirim}
                                             </div>
                                         </div>
@@ -246,7 +246,7 @@
                 </div>
             </section>
         @else
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
 
@@ -396,7 +396,7 @@
 
         {{-- spd depan --}}
         @foreach ($data->pns as $pns)
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
                     <div class="grid grid-cols-2 mb-2 text-xs">
@@ -573,11 +573,11 @@
                     </table>
                 </div>
             </section>
-            <section class="px-5 bg-white  h-[330mm] sppd ">
+            <section class="px-5 bg-white h-[330mm] sppd">
                 <table class="w-full border">
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -609,7 +609,7 @@
                                 </div>
                             </div>
                             <div class="flex justify-center mb-1">
-                                <div class="justify-center text-center fle ">
+                                <div class="justify-center text-center fle">
                                     <div class="mb-1">Direktur,</div>
                                     <div class="my-10">
                                         ${ttd_pengirim}
@@ -630,7 +630,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
                                     II.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -646,8 +646,8 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -661,7 +661,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -683,7 +683,7 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -701,7 +701,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
                                     III.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -717,8 +717,8 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -732,7 +732,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -754,7 +754,7 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -772,7 +772,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
                                     IV.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -788,8 +788,8 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -803,7 +803,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -825,7 +825,7 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -843,7 +843,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
                                     V.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -859,8 +859,8 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -874,7 +874,7 @@ NIP. ${nip_pengirim}</div>
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -896,7 +896,7 @@ NIP. ${nip_pengirim}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -909,7 +909,7 @@ NIP. ${nip_pengirim}</div>
                     </tr>
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -943,7 +943,7 @@ NIP. ${nip_pengirim}</div>
                     </tr>
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -952,14 +952,14 @@ NIP. ${nip_pengirim}</div>
 
                             </div>
                              <div class="text-center">
-                                    <div class="mb-1 font-bold ">Pengguna Anggaran/ Kuasa Penggunaan Anggaran</div>
+                                    <div class="mb-1 font-bold">Pengguna Anggaran/ Kuasa Penggunaan Anggaran</div>
                                     <div class="flex justify-center my-10">
                                         <div class="">
                                             ${ttd_pengirim}
                                         </div>
                                     </div>
                                     <div class="flex justify-center mt-12">
-                                        <div class="text-center ">${nama_pengirim} <br>
+                                        <div class="text-center">${nama_pengirim} <br>
 Penata Tingkat I, III/d <br>
 NIP. ${nip_pengirim}</div>
                                     </div>
@@ -967,12 +967,12 @@ NIP. ${nip_pengirim}</div>
                         </td>
                     </tr>
                     <tr>
-                        <td class="border " colspan="2">
+                        <td class="border" colspan="2">
                             VII. Catatan Lain-Lain
                         </td>
                     </tr>
                     <tr>
-                        <td class="border " colspan="2">
+                        <td class="border" colspan="2">
                             <div class="flex w-full">
 
                                 <div>
@@ -1046,7 +1046,7 @@ NIP. ${nip_pengirim}</div>
                     <div class="font-extrabold mt-28">
                         ...........................................................................
                     </div><br>
-                    <p class="w-[50%] ms-20 font-extrabold  text-left">
+                    <p class="w-[50%] ms-20 font-extrabold text-left">
                         NIP
                     </p>
                 </div>

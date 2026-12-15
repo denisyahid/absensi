@@ -12,7 +12,7 @@ new class extends Component {
     }
 }; ?>
 <nav x-data="{ open: false }" @toggle-nav.window="open = !open"
-    class="fixed top-0 z-50 w-full sm:bg-white sm:border-b sm:border-gray-100 dark:sm:bg-gray-800 dark:sm:border-gray-700">
+    class="fixed top-0 z-50 w-full sm:bg-white sm:border-b sm:border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="hidden px-4 mx-auto max-w-7xl sm:block sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -20,7 +20,7 @@ new class extends Component {
                 <!-- Logo -->
                 <div class="hidden sm:flex items-center shrink-0">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block w-auto text-gray-800 fill-current h-9 dark:text-gray-200" />
+                        <x-application-logo class="block w-auto text-gray-800 fill-current h-9" />
                     </a>
                 </div>
 
@@ -81,7 +81,7 @@ new class extends Component {
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
-                            class="inline-flex items-center gap-2 px-2 py-1.5 text-sm font-medium leading-4 text-gray-600 transition duration-150 ease-in-out bg-white border border-transparent rounded-lg dark:text-gray-300 dark:bg-gray-800 hover:text-gray-900 dark:hover:text-white focus:outline-none">
+                            class="inline-flex items-center gap-2 px-2 py-1.5 text-sm font-medium leading-4 text-gray-600 transition duration-150 ease-in-out bg-white border border-transparent rounded-lg hover:text-gray-900 focus:outline-none">
                             <div class="flex items-center gap-2"
                                 x-data="{
                                     foto: @js(auth()->user()->foto ? '/storage/' . auth()->user()->foto : ''),
@@ -91,7 +91,7 @@ new class extends Component {
 
                                 <template x-if="foto">
                                     <img :src="foto" :alt="nama"
-                                        class="object-cover w-7 h-7 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                                        class="object-cover w-7 h-7 rounded-full ring-1 ring-gray-200">
                                 </template>
 
                                 <template x-if="!foto">
@@ -135,7 +135,7 @@ new class extends Component {
             <!-- Hamburger -->
             <div class="flex items-center -me-2 sm:hidden">
                 <button @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 text-gray-400 transition duration-150 ease-in-out rounded-md dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400">
+                    class="inline-flex items-center justify-center p-2 text-gray-400 transition duration-150 ease-in-out rounded-md hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500">
                     <svg class="w-6 h-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -159,7 +159,7 @@ new class extends Component {
         </div>
 
         <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+        <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="flex items-center gap-3 px-4"
                 x-data="{
                     foto: @js(auth()->user()->foto ? '/storage/' . auth()->user()->foto : ''),
@@ -169,7 +169,7 @@ new class extends Component {
 
                 <template x-if="foto">
                     <img :src="foto" :alt="nama"
-                        class="object-cover w-10 h-10 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                        class="object-cover w-10 h-10 rounded-full ring-1 ring-gray-200">
                 </template>
 
                 <template x-if="!foto">
@@ -178,7 +178,7 @@ new class extends Component {
                 </template>
 
                 <div class="min-w-0">
-                    <div class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate" x-text="nama"></div>
+                    <div class="text-sm font-medium text-gray-800 truncate" x-text="nama"></div>
                     <div class="text-xs font-medium text-gray-500 truncate">{{ auth()->user()->email }}</div>
                 </div>
             </div>

@@ -2,8 +2,8 @@
     <!-- Header dengan Search dan Info -->
     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Pilih User</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-medium text-gray-900">Pilih User</h3>
+            <p class="text-sm text-gray-500">
                 <span id="selected-count">{{ count($tempSelectedUsers) }}</span> user dipilih
             </p>
         </div>
@@ -11,7 +11,7 @@
         @if (count($tempSelectedUsers) > 0)
             <div class="flex gap-2">
                 <button type="button" wire:click="$toggle('showSelected')"
-                    class="px-3 py-1 text-sm text-blue-600 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300">
+                    class="px-3 py-1 text-sm text-blue-600 bg-blue-100 rounded hover:bg-blue-200">
                     <span wire:loading.remove wire:target="$toggle('showSelected')">
                         @if ($showSelected)
                             Sembunyikan
@@ -22,7 +22,7 @@
                     <span wire:loading wire:target="$toggle('showSelected')">...</span> Terpilih
                 </button>
                 <button type="button" wire:click="clearAll" wire:confirm="Yakin hapus semua pilihan?"
-                    class="px-3 py-1 text-sm text-red-600 bg-red-100 rounded hover:bg-red-200 dark:bg-red-900 dark:text-red-300">
+                    class="px-3 py-1 text-sm text-red-600 bg-red-100 rounded hover:bg-red-200">
                     Hapus Semua
                 </button>
             </div>
@@ -38,27 +38,27 @@
             </svg>
         </div>
         <input type="text" wire:model.live="search" placeholder="Cari nama, email, atau jabatan..."
-            class="w-full py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            class="w-full py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
     </div>
 
     <!-- Selected Users (Tags/Badges) -->
     @if ($showSelected && count($tempSelectedUsers) > 0)
-        <div class="p-4 rounded-lg bg-blue-50 dark:bg-gray-800">
+        <div class="p-4 rounded-lg bg-blue-50">
             <div class="flex items-center justify-between mb-2">
-                <h4 class="font-medium text-blue-800 dark:text-blue-300">User Terpilih:</h4>
+                <h4 class="font-medium text-blue-800">User Terpilih:</h4>
                 <span class="text-sm text-blue-600">{{ count($tempSelectedUsers) }} user</span>
             </div>
             <div class="flex flex-wrap gap-2">
                 @foreach ($selectedUsersData as $user)
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1 text-sm bg-white border border-blue-200 rounded-full shadow-sm dark:bg-gray-700 dark:border-blue-600">
+                        class="inline-flex items-center gap-2 px-3 py-1 text-sm bg-white border border-blue-200 rounded-full shadow-sm">
                         @if ($user->foto)
                             <img src="{{ asset('storage/' . $user->foto) }}" alt="{{ $user->name }}"
                                 class="w-5 h-5 rounded-full"
                                 onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=7F9CF5&background=EBF4FF'">
                         @endif
-                        <span class="font-medium text-gray-700 dark:text-gray-300">{{ $user->name }}</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">({{ $user->jabatan }})</span>
+                        <span class="font-medium text-gray-700">{{ $user->name }}</span>
+                        <span class="text-xs text-gray-500">({{ $user->jabatan }})</span>
                         @if ($user->id != auth()->user()->id)
                             <button type="button" wire:click="removeUser({{ $user->id }})"
                                 class="text-red-500 hover:text-red-700">
@@ -77,12 +77,12 @@
     @endif
 
     <!-- Users List dengan Select All -->
-    <div class="border rounded-lg shadow-sm dark:border-gray-700">
-        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800">
+    <div class="border rounded-lg shadow-sm">
+        <div class="flex items-center justify-between p-3 bg-gray-50">
             <div class="flex items-center space-x-3">
                 <input type="checkbox" wire:model="selectAll" id="select-all"
                     class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                <label for="select-all" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label for="select-all" class="text-sm font-medium text-gray-700">
                     Pilih Semua di Halaman Ini
                 </label>
             </div>
@@ -91,10 +91,10 @@
             </div>
         </div>
 
-        <div class="overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700 max-h-96">
+        <div class="overflow-y-auto divide-y divide-gray-200 max-h-96">
             @forelse($users as $user)
                 <div
-                    class="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-800 {{ $user->id == auth()->user()->id ? 'bg-blue-50 dark:bg-blue-900/20' : '' }}">
+                    class="flex items-center justify-between p-3 hover:bg-gray-50 {{ $user->id == auth()->user()->id ? 'bg-blue-50 ' : '' }}">
                     <div class="flex items-center space-x-3">
                         @if ($user->id != auth()->user()->id)
                             <input type="checkbox" wire:model="tempSelectedUsers" value="{{ $user->id }}"
@@ -119,7 +119,7 @@
 
                             <div>
                                 <label for="user-{{ $user->id }}"
-                                    class="block text-sm font-medium text-gray-700 cursor-pointer dark:text-gray-300">
+                                    class="block text-sm font-medium text-gray-700 cursor-pointer">
                                     {{ $user->name }}
                                     @if ($user->id == auth()->user()->id)
                                         <span class="text-blue-600">(Anda)</span>
@@ -127,7 +127,7 @@
                                 </label>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span
-                                        class="px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded dark:bg-gray-700 dark:text-gray-400">
+                                        class="px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-100 rounded">
                                         {{ $user->jabatan }}
                                     </span>
                                     <span class="text-xs text-gray-500 truncate max-w-[150px]">
@@ -141,18 +141,18 @@
                     @if ($user->id != auth()->user()->id)
                         @if (in_array($user->id, $tempSelectedUsers))
                             <button type="button" wire:click="removeUser({{ $user->id }})"
-                                class="px-3 py-1 text-xs text-red-600 bg-red-100 rounded hover:bg-red-200 dark:bg-red-900 dark:text-red-300">
+                                class="px-3 py-1 text-xs text-red-600 bg-red-100 rounded hover:bg-red-200">
                                 Hapus
                             </button>
                         @else
                             <button type="button" wire:click="addUser({{ $user->id }})"
-                                class="px-3 py-1 text-xs text-blue-600 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300">
+                                class="px-3 py-1 text-xs text-blue-600 bg-blue-100 rounded hover:bg-blue-200">
                                 + Tambah
                             </button>
                         @endif
                     @else
                         <span
-                            class="px-2 py-1 text-xs text-green-600 bg-green-100 rounded dark:bg-green-900 dark:text-green-300">
+                            class="px-2 py-1 text-xs text-green-600 bg-green-100 rounded">
                             Anda
                         </span>
                     @endif
@@ -174,7 +174,7 @@
 
         <!-- Pagination -->
         @if ($users->hasPages())
-            <div class="p-3 border-t bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+            <div class="p-3 border-t bg-gray-50">
                 {{ $users->links() }}
             </div>
         @endif

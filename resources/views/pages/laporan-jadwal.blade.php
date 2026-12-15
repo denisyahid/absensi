@@ -158,6 +158,7 @@ mount(function () {
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>Presensi</title>
@@ -169,6 +170,10 @@ mount(function () {
         <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>
+            :root {
+                color-scheme: light;
+            }
+
             @media print {
                 .only-screen {
                     display: none !important;
@@ -932,7 +937,7 @@ mount(function () {
                         <div>
                             <label class="block text-[11px] font-semibold text-gray-500">Bulan</label>
                             <select onchange="applyParam('month', this.value)"
-                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
+                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg">
                                 @foreach (range(1, 12) as $bulanOpsi)
                                     <option value="{{ $bulanOpsi }}" {{ (int) $month === (int) $bulanOpsi ? 'selected' : '' }}>
                                         {{ \Carbon\Carbon::create($year, $bulanOpsi, 1)->translatedFormat('F') }}
@@ -944,7 +949,7 @@ mount(function () {
                         <div>
                             <label class="block text-[11px] font-semibold text-gray-500">Tahun</label>
                             <select onchange="applyParam('year', this.value)"
-                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
+                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg">
                                 @foreach (range(now()->year - 3, now()->year + 2) as $tahunOpsi)
                                     <option value="{{ $tahunOpsi }}" {{ (int) $year === (int) $tahunOpsi ? 'selected' : '' }}>
                                         {{ $tahunOpsi }}
@@ -957,7 +962,7 @@ mount(function () {
                             <div>
                                 <label class="block text-[11px] font-semibold text-gray-500">Jabatan</label>
                                 <select id="filter" onchange="applyParam('filter', this.value)"
-                                    class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
+                                    class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg">
                                     <option value="">Semua</option>
                                     <option value="ranap" {{ request('filter') == 'ranap' ? 'selected' : '' }}>Ranap</option>
                                     <option value="igd" {{ request('filter') == 'igd' ? 'selected' : '' }}>Igd</option>
@@ -1042,8 +1047,8 @@ mount(function () {
                                             </span>
                                         @endif
                                         <div>
-                                            <h2 class="text-gray-800 ">{{ $user->name }}</h2>
-                                            <p class="text-sm text-yellow-600 dark:text-gray-400">
+                                            <h2 class="text-gray-800">{{ $user->name }}</h2>
+                                            <p class="text-sm text-yellow-600">
                                                 {{ $user->jabatan }}</p>
                                         </div>
                                     </div>

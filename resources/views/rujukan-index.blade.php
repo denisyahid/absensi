@@ -1,7 +1,7 @@
 <div>
     <x-slot name="header">
         <div class="flex justify-between w-full">
-            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+            <h2 class="text-xl font-semibold text-gray-800">
                 Daftar Perjalanan Dinas Karyawan
             </h2>
             <div>
@@ -249,17 +249,17 @@
                 </div>
 
                 <!-- Data Table -->
-                <div class="overflow-hidden border rounded-lg dark:border-gray-700">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800">
+                <div class="overflow-hidden border rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Nama
                                 </th>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Keterangan
                                 </th>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Tanggal
                                 </th>
                                 <th class="relative py-3.5 px-4">
@@ -267,11 +267,11 @@
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700">
+                        <tbody class="bg-white divide-y divide-gray-200">
                             @forelse ($rujukans as $rujukan)
                                 <tr
                                     class="border-b-4 @if ($rujukan->status == 'confirmed') bg-green-50 @elseif($rujukan->status == null) bg-red-50 @endif">
-                                    <td class="flex px-4 py-4 text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <td class="flex px-4 py-4 text-sm font-medium text-gray-700">
                                         <div>
                                             @foreach ($rujukan->users as $user)
                                                 <div
@@ -296,7 +296,7 @@
                                             @endforeach
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-300">
+                                    <td class="px-4 py-4 text-sm text-gray-500">
                                         <div class="flex items-center p-3 bg-white shadow-sm rounded-xl">
                                             @if ($rujukan->bukti_rujukan)
                                                 <a href="/storage/{{ $rujukan->bukti_rujukan }}" target="_blank">
@@ -332,7 +332,7 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-300">
+                                    <td class="px-4 py-4 text-sm text-gray-500">
                                         {{-- <div class="mb-1 text-xs text-center bg-white shadow-sm rounded-xl">
                                                 {{ $rujukan->nomor_surat }}
                                             </div> --}}
@@ -354,7 +354,7 @@
                                                 <div class="grid grid-cols-2 gap-2">
 
                                                     <a href="/rujukan/{{ $rujukan->id }}/edit"
-                                                        class="p-2 text-blue-500 transition-colors duration-200 bg-blue-100 border-2 rounded hover:bg-blue-200 dark:hover:bg-gray-800 hover:text-blue-600 dark:text-gray-300">
+                                                        class="p-2 text-blue-500 transition-colors duration-200 bg-blue-100 border-2 rounded hover:bg-blue-200 hover:text-blue-600">
                                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                             viewBox="0 0 24 24" stroke-width="1.5"
                                                             stroke="currentColor" class="w-5 h-5">
@@ -364,7 +364,7 @@
                                                     </a>
                                                     <button type="button"
                                                         onclick="hapus({{ $rujukan->id }}, '{{ addslashes($rujukan->nama_rujukan . ' - ' . $rujukan->alamat_rujukan) }}')"
-                                                        class="p-2 text-red-500 transition-colors duration-200 bg-red-200 border-2 rounded dark:hover:bg-red-800 hover:text-red-500 hover:bg-red-300">
+                                                        class="p-2 text-red-500 transition-colors duration-200 bg-red-200 border-2 rounded hover:text-red-500 hover:bg-red-300">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
                                                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -385,7 +385,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="p-8 text-center text-gray-500 dark:text-gray-400">
+                                    <td colspan="4" class="p-8 text-center text-gray-500">
                                         <div class="flex flex-col items-center justify-center">
                                             <svg class="w-16 h-16 mb-4 text-gray-400" fill="none"
                                                 stroke="currentColor" viewBox="0 0 24 24">

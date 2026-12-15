@@ -283,17 +283,17 @@ $masuklagi = function () {
             <div class="min-h-[72px]">
             @if ($selectedShift && array_key_exists($selectedShift, $jenisIzin) && !$masuk)
                 {{-- Mode izin: keterangan menggantikan kartu Masuk/Pulang, posisinya di atas kamera --}}
-                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
                     <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
                     <div class="flex-1 px-2 py-1">
-                        <p class="text-sm font-semibold text-purple-700 dark:text-purple-300">
+                        <p class="text-sm font-semibold text-purple-700">
                             {{ $jenisIzin[$selectedShift] }}
                         </p>
 
                         <input type="text" id="izinKeteranganInput" wire:model="izinKeterangan"
                             oninput="sembunyikanPesanIzin()"
                             placeholder="Keterangan: contoh demam / surat dokter"
-                            class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                            class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded">
 
                         <p id="izinKeteranganPesan" class="hidden text-[11px] font-semibold text-red-500">
                             Keterangan wajib diisi dulu, baru tekan tombol kamera.
@@ -303,22 +303,22 @@ $masuklagi = function () {
                             <span class="block text-[11px] font-semibold text-red-500">{{ $message }}</span>
                         @enderror
 
-                        <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+                        <p class="mt-1 text-[10px] text-gray-500">
                             Tekan tombol kamera di bawah untuk foto surat sakit / bukti keperluan.
                         </p>
                     </div>
                 </div>
             @elseif ($izinHariIni)
-                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
                     <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
                     <div class="flex-1 px-3 py-2">
-                        <p class="text-sm font-semibold text-purple-700 dark:text-purple-300">
+                        <p class="text-sm font-semibold text-purple-700">
                             {{ $izinHariIni->labelJenis() }}
                         </p>
-                        <p class="text-xs text-gray-600 dark:text-gray-300">
+                        <p class="text-xs text-gray-600">
                             {{ $izinHariIni->keterangan ?: 'Tanpa keterangan' }}
                         </p>
-                        <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                        <p class="text-[11px] text-gray-500">
                             {{ \Carbon\Carbon::parse($izinHariIni->tanggal)->translatedFormat('d F Y') }}
                             @if ($izinHariIni->tanggal_selesai)
                                 – {{ \Carbon\Carbon::parse($izinHariIni->tanggal_selesai)->translatedFormat('d F Y') }}
@@ -601,33 +601,6 @@ $masuklagi = function () {
         .absen-chip-awal {
             background: #ffedd5;
             color: #c2410c;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .absen-kartu {
-                background: #1f2937;
-                border-color: #374151;
-            }
-
-            .absen-kartu-aktif {
-                box-shadow: 0 0 0 2px #475569;
-            }
-
-            .absen-shift {
-                color: #f3f4f6;
-            }
-
-            .absen-jam {
-                color: #e5e7eb;
-            }
-
-            .absen-tanggal {
-                color: #9ca3af;
-            }
-
-            .absen-foto {
-                border-color: #4b5563;
-            }
         }
     </style>
 </div>
