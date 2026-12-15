@@ -32,34 +32,20 @@ return [
     'folder_foto_absen' => 'absensi',
     'folder_foto_izin' => 'izin',
 
-    // ===== Asset =====
-    // Kalau CSS hasil build Vite ditemukan, halaman memakai CSS Laravel
-    // (tampilan sama persis). Kalau tidak ada, fallback ke Tailwind CDN.
-    'manifest_paths' => [
-        dirname(__DIR__) . '/public/build/manifest.json',
-        dirname(__DIR__) . '/public/build/.vite/manifest.json',
-        dirname(__DIR__) . '/build/manifest.json',
-    ],
+    // ===== Aset dari CDN (tanpa npm / build Vite) =====
+    // CSS dan JavaScript selalu diambil dari internet, jadi folder native/
+    // tidak butuh file hasil build ataupun salinan library.
+    'tailwind_cdn' => 'https://cdn.tailwindcss.com',
+    'sweetalert_cdn' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
+    'webcam_cdn' => 'https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js',
 
-    // Folder fisik asset (berisi js/webcam.min.js, js/sweatalert.min.js, img/...).
-    // native/assets = salinan cadangan supaya halaman tetap jalan walau
-    // folder public/assets Laravel tidak ikut dipindah.
+    // Folder gambar lokal (favicon, logo). Hanya untuk gambar — CSS & JS
+    // tetap dari CDN di atas.
     'assets_dirs' => [
         __DIR__ . '/assets',
         dirname(__DIR__) . '/public/assets',
         dirname(__DIR__) . '/assets',
     ],
-
-    // Folder fisik hasil build Vite (manifest.json + assets/*.css)
-    'build_dirs' => [
-        dirname(__DIR__) . '/public/build',
-        dirname(__DIR__) . '/build',
-    ],
-
-    // Biarkan '' = URL asset dihitung otomatis. Isi mis. '/assets' atau
-    // 'https://cdn.contoh.com/assets' kalau ingin dipaksa.
-    'assets_url' => '',
-    'tailwind_cdn' => 'https://cdn.tailwindcss.com',
 
     // ===== Link ke halaman Laravel (menu dropdown selain Dashboard/Logbook) =====
     // Kosong = satu domain, halaman Laravel di root (mis. /users).

@@ -121,7 +121,6 @@ function tangani_izin(array $user): void
 $user = user_login();
 
 $flash = flash_take();
-$cssUrl = css_url();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -133,11 +132,8 @@ $cssUrl = css_url();
     <title><?= e(cfg('app_name', 'Presensi')) ?></title>
     <link rel="icon" type="image/png" href="<?= e(aset_url('img/favicon.ico')) ?>">
 
-    <?php if ($cssUrl): ?>
-        <link rel="stylesheet" href="<?= e($cssUrl) ?>">
-    <?php else: ?>
-        <script src="<?= e(cfg('tailwind_cdn')) ?>"></script>
-    <?php endif; ?>
+    <?php // Semua CSS & JS diambil dari CDN (tanpa build / file lokal) ?>
+    <script src="<?= e(url_tailwind()) ?>"></script>
 
     <style>
         #camera video {
@@ -322,11 +318,9 @@ $cssUrl = css_url();
             </div>
         </main>
 
-        <?php // Asset lokal; kalau file-nya tidak ada di server, otomatis ambil dari CDN. ?>
-        <script src="<?= e(aset_url('js/sweatalert.min.js')) ?>"
-            onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sweetalert2@11';document.head.appendChild(s);"></script>
-        <script src="<?= e(aset_url('js/webcam.min.js')) ?>"
-            onerror="this.onerror=null;var w=document.createElement('script');w.src='https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js';document.head.appendChild(w);"></script>
+        <?php // SweetAlert2 & Webcam.js langsung dari CDN ?>
+        <script src="<?= e(url_sweetalert()) ?>"></script>
+        <script src="<?= e(url_webcam()) ?>"></script>
 
         <script>
             const LABEL_IZIN = <?= json_encode($daftarIzin, JSON_UNESCAPED_UNICODE) ?>;

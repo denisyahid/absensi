@@ -21,12 +21,12 @@ jabatan manajemen**, dan Logout. Menu Laporan sudah dihapus.
 | `index.php` | Dashboard izin/sakit + pemroses form (login, simpan izin, logout) |
 | `logbook.php` | Halaman logbook (filter bulan/tahun/cari, desktop & mobile) |
 | `nav.php` | Navbar + dropdown profil (dipakai kedua halaman) |
-| `lib.php` | PDO, session, login, helper izin/absensi/foto, resolusi URL asset |
-| `config.php` | Konfigurasi DB, storage, asset, link Laravel |
-| `aset.php` | Menyajikan CSS/JS/gambar dari `public/assets` & `public/build` (anti-404) |
+| `lib.php` | PDO, session, login, helper izin/absensi/foto, URL CDN & gambar |
+| `config.php` | Konfigurasi DB, storage, URL CDN, link Laravel |
+| `aset.php` | Menyajikan gambar lokal (favicon) kalau tidak bisa diakses langsung |
 | `foto.php` | Mengalirkan foto dari `storage/app/public` (anti-404, wajib login) |
-| `cek.php` | Halaman pemeriksaan: path, asset, storage, koneksi DB |
-| `assets/` | Salinan cadangan `webcam.min.js`, `sweatalert.min.js`, `favicon.ico` |
+| `cek.php` | Halaman pemeriksaan: path, CDN, storage, koneksi DB |
+| `assets/` | Gambar lokal (`img/favicon.ico`) — CSS & JS tidak disimpan di sini |
 
 ## Cara pasang
 
@@ -40,7 +40,7 @@ jabatan manajemen**, dan Logout. Menu Laporan sudah dihapus.
        ├── index.php   logbook.php   nav.php
        ├── lib.php     config.php
        ├── aset.php    foto.php      cek.php
-       └── assets/
+       └── assets/img/favicon.ico
    ```
 
 2. **(Opsional) isi `native/config.php`** kalau DB/storage berbeda dari default.
@@ -49,12 +49,11 @@ jabatan manajemen**, dan Logout. Menu Laporan sudah dihapus.
 
    Bila `native/` diletakkan **di luar** project Laravel, sesuaikan manual:
    - `storage_public` → path `storage/app/public` Laravel
-   - `manifest_paths` / `build_dirs` → folder `public/build` Laravel
-   - `assets_dirs` → folder `public/assets` Laravel
+   - `assets_dirs` → folder gambar lokal (`img/favicon.ico`)
    - `laravel_url` → alamat aplikasi Laravel kalau beda folder/domain, mis. `/absensi`
 
-   URL asset & foto **tidak perlu diisi**: halaman menghitung sendiri. Kalau file
-   tidak bisa diakses langsung, otomatis dilayani `aset.php` / `foto.php`.
+   URL CDN (`tailwind_cdn`, `sweetalert_cdn`, `webcam_cdn`), gambar, dan foto
+   **tidak perlu diisi**: sudah otomatis. CSS & JavaScript selalu dari CDN.
 
 3. **Pastikan storage link & migration sudah jalan** (dari project Laravel):
 
@@ -113,8 +112,12 @@ diminta login dulu di sana.
 
 ## Catatan teknis
 
-- **Tampilan**: memakai CSS build Vite Laravel (`public/build/manifest.json`). Kalau tidak
-  ada, fallback **Tailwind CDN** (butuh internet).
+- **Tampilan & JavaScript: CDN, tanpa build.** Tailwind CSS (`cdn.tailwindcss.com`),
+  SweetAlert2 (jsDelivr), dan Webcam.js (cdnjs) dimuat langsung dari internet — tidak
+  perlu `npm run build`, `public/build`, atau menyalin library ke server. URL-nya bisa
+  diganti di `native/config.php` (`tailwind_cdn`, `sweetalert_cdn`, `webcam_cdn`).
+- Konsekuensinya server **butuh koneksi internet**; kalau ingin sepenuhnya offline,
+  simpan file library sendiri lalu arahkan tiga nilai `*_cdn` di atas ke URL lokal.
 - **Session terpisah** (`presensi_native`), tidak mengganggu session Laravel.
 - Kamera butuh **HTTPS** (atau localhost) agar browser mengizinkan akses kamera.
 - Default kamera belakang hanya di halaman native; dashboard Laravel tidak diubah.
@@ -127,17 +130,17 @@ Buka **`/native/cek.php`** — semua path, asset, storage, dan koneksi DB diperi
 
 | Masalah | Penanganan otomatis |
 |---|---|
-| `DOCUMENT_ROOT` bukan folder `public/` | URL asset dihitung dari `DOCUMENT_ROOT`; kalau tidak bisa → `aset.php` |
-| `app-xxxx.css` 404 (build belum ada) | fallback ke **Tailwind CDN** |
-| `webcam.min.js` / `sweatalert.min.js` 404 | dilayani `aset.php`, atau diambil dari CDN |
+| `DOCUMENT_ROOT` bukan folder `public/` | favicon dihitung dari `DOCUMENT_ROOT`; kalau tidak bisa → `aset.php` |
+| Tampilan polos / tanpa gaya | Tailwind dari CDN tidak termuat → cek koneksi internet server |
+| Notifikasi / kamera tidak jalan | SweetAlert2 / Webcam.js dari CDN tidak termuat → cek koneksi |
 | `/storage/...` 404 (storage:link belum ada) | foto dialirkan `foto.php` + `onerror` pada setiap `<img>` |
 | Nama file foto berspasi | URL di-encode per segmen (`%20`) |
 
 Kalau `cek.php` tetap merah:
 
-- **Folder assets tidak ketemu** → salinan cadangan ada di `native/assets/`
-  (dipakai lebih dulu), atau isi `assets_dirs` dengan path `public/assets` Laravel.
-- **File CSS build tidak ada** → jalankan `npm run build` di server, atau biarkan CDN.
+- **Tampilan polos / tombol kamera tidak muncul** → pastikan server bisa membuka
+  `cdn.tailwindcss.com`, `cdn.jsdelivr.net`, dan `cdnjs.cloudflare.com` (cek di `cek.php`).
+- **Favicon tidak muncul** → tidak masalah (hanya ikon tab), atau isi `assets_dirs`.
 - **Folder storage tidak bisa ditulis** → `chmod -R 775 storage/app/public`.
 - **Foto 404 padahal file ada** → isi `storage_url` (mis. `https://domain.com/storage`)
   atau pastikan `storage_public` menunjuk folder `storage/app/public` sebenarnya.
