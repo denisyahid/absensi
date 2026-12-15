@@ -164,8 +164,8 @@ $ganti = function ($userid, $day, $status) {
                             <div
                                 class="p-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
                                 {{ $day == $today ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
-                                {{ str_pad($day, 2, '0', STR_PAD_LEFT) }} <br>
-                                <span class="text-[8px]"> {{ $tanggal->translatedFormat('l, d F Y') }}</span>
+                                {{ $tanggal->translatedFormat('l') }}
+                                {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                             </div>
                         @endforeach
                     </div>
@@ -318,7 +318,8 @@ $ganti = function ($userid, $day, $status) {
                                                     {{ $izinHariIni->labelJenis() }}
                                                 </p>
                                                 <p class="text-[8px] text-center">
-                                                    {{ $tanggal->translatedFormat('l, d F Y') }}
+                                                    {{ $tanggal->translatedFormat('l') }}
+                                                    {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                                                 </p>
 
                                                 @if ($izinHariIni->keterangan)
@@ -335,7 +336,8 @@ $ganti = function ($userid, $day, $status) {
                                             </div>
                                         @else
                                             <div class="p-5 text-xs text-gray-400">
-                                                {{ $tanggal->translatedFormat('l, d F Y') }}
+                                                {{ $tanggal->translatedFormat('l') }}
+                                                {{ str_pad($day, 2, '0', STR_PAD_LEFT) }}
                                             </div>
                                         @endif
                                     </div>
