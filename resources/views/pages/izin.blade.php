@@ -70,18 +70,19 @@ with(function () {
     ];
 });
 
+// Warna titik jenis (hex, dipakai inline style supaya konsisten walau CSS build lama)
 $warnaJenis = [
-    'sakit' => 'bg-rose-500',
-    'izin' => 'bg-amber-500',
-    'cuti' => 'bg-sky-500',
-    'dinas' => 'bg-indigo-500',
-    'keperluan' => 'bg-emerald-500',
-    'lainnya' => 'bg-gray-400',
+    'sakit' => '#f43f5e',
+    'izin' => '#f59e0b',
+    'cuti' => '#0ea5e9',
+    'dinas' => '#6366f1',
+    'keperluan' => '#10b981',
+    'lainnya' => '#9ca3af',
 ];
 
 ?>
 
-<div class="min-h-screen pt-20">
+<div class="min-h-screen pt-20" style="padding-top:5rem">
     <div class="px-4 pb-8 mx-auto max-w-6xl sm:px-6 lg:px-8">
 
         {{-- ================= JUDUL ================= --}}
@@ -96,7 +97,8 @@ $warnaJenis = [
             </div>
 
             <button type="button" onclick="openIzinModal()"
-                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white transition bg-gray-900 rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100">
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+                style="background-color:#2563eb;color:#ffffff;border:1px solid #1d4ed8">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd"
                         d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
@@ -163,7 +165,8 @@ $warnaJenis = [
                 @foreach (\App\Models\Izin::labelJenisSemua() as $kode => $label)
                     @if ((int) ($rekap[$kode] ?? 0) > 0)
                         <span class="inline-flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full {{ $warnaJenis[$kode] ?? 'bg-gray-400' }}"></span>
+                            <span
+                                style="display:inline-block;width:6px;height:6px;border-radius:9999px;background-color:{{ $warnaJenis[$kode] ?? '#9ca3af' }}"></span>
                             {{ $label }}
                             <span class="font-semibold text-gray-700 dark:text-gray-200">{{ (int) $rekap[$kode] }}</span>
                         </span>
@@ -215,7 +218,8 @@ $warnaJenis = [
 
                                     <td class="px-4 py-2.5 whitespace-nowrap">
                                         <span class="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-200">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $warnaJenis[$izin->jenis] ?? 'bg-gray-400' }}"></span>
+                                            <span
+                                                style="display:inline-block;width:6px;height:6px;border-radius:9999px;background-color:{{ $warnaJenis[$izin->jenis] ?? '#9ca3af' }}"></span>
                                             {{ $izin->labelJenis() }}
                                         </span>
                                     </td>
@@ -274,7 +278,8 @@ $warnaJenis = [
 
         {{-- ================= MODAL TAMBAH IZIN ================= --}}
         <div id="izinModal"
-            class="fixed inset-0 z-50 items-start justify-center hidden p-4 overflow-y-auto bg-gray-900/40 backdrop-blur-[2px]">
+            class="fixed inset-0 z-50 items-start justify-center hidden p-4 overflow-y-auto"
+            style="background:rgba(17,24,39,.45)">
             <div
                 class="w-full max-w-md p-5 mt-16 bg-white border border-gray-200 shadow-xl rounded-xl dark:bg-gray-800 dark:border-gray-700">
                 <div class="flex items-start justify-between gap-3">
@@ -366,7 +371,8 @@ $warnaJenis = [
                             Batal
                         </button>
                         <button type="submit"
-                            class="px-3.5 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800">
+                            class="px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-sm hover:opacity-90"
+                            style="background-color:#2563eb;color:#ffffff;border:1px solid #1d4ed8">
                             Simpan
                         </button>
                     </div>

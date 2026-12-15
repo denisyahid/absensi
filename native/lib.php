@@ -242,6 +242,14 @@ function shift_untuk_jabatan(string $jabatan): array
 }
 
 /** Emoji shift, sama seperti dashboard Laravel. */
+/** Label shift agar rapi: "nonshift" -> "Nonshift", "malam-cs" -> "Malam CS". */
+function shift_label(string $key): string
+{
+    $label = ucwords(str_replace(['-', '_'], ' ', $key));
+
+    return str_replace('Cs', 'CS', $label);
+}
+
 function shift_ikon(string $key): string
 {
     return [

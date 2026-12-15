@@ -299,7 +299,7 @@ $cssUrl = css_url();
                                                     <?php endif; ?>
 
                                                     <p class="w-full mb-1 text-center border-b">
-                                                        <?= e((string) $s['status_shift']) ?><?= e(shift_ikon((string) $s['status_shift'])) ?>
+                                                        <?= e(shift_label((string) $s['status_shift']) . shift_ikon((string) $s['status_shift'])) ?>
                                                     </p>
                                                     <p class="mb-2">
                                                         <span class="p-[2px] bg-blue-300 rounded-full">
@@ -332,23 +332,20 @@ $cssUrl = css_url();
                                                 </div>
                                             <?php endforeach; ?>
                                         <?php elseif ($izinHari): ?>
-                                            <div class="relative w-full p-2 mb-1 text-[8px] text-start bg-purple-100 border border-purple-300 rounded-xl">
-                                                <p class="w-full mb-1 text-[8px] font-semibold text-center border-b">
+                                            <?php /* Izin / sakit: tanggal + keterangan saja, klik untuk lihat bukti */ ?>
+                                            <button type="button" data-bukti="<?= e(url_foto((string) $izinHari['foto'])) ?>"
+                                                class="block w-full p-2 mb-1 text-[8px] text-start bg-purple-50 border border-purple-200 rounded-xl">
+                                                <span class="block mb-0.5 font-semibold text-purple-700">
                                                     <?= e(label_jenis_izin((string) $izinHari['jenis'])) ?>
-                                                </p>
-                                                <p class="text-[8px] text-center"><?= e($tglKolom($ts)) ?></p>
+                                                </span>
+                                                <span class="block font-medium text-gray-500"><?= e($tglKolom($ts)) ?></span>
 
                                                 <?php if (! empty($izinHari['keterangan'])): ?>
-                                                    <p class="mt-1 leading-tight text-[8px]"><?= e((string) $izinHari['keterangan']) ?></p>
+                                                    <span class="block mt-0.5 leading-tight text-gray-600"><?= e((string) $izinHari['keterangan']) ?></span>
                                                 <?php endif; ?>
 
-                                                <a href="<?= e(url_foto((string) $izinHari['foto'])) ?>" target="_blank" rel="noopener">
-                                                    <img src="<?= e(url_foto((string) $izinHari['foto'])) ?>"
-                                                        onerror="this.onerror=null;this.src='<?= e(url_foto_proxy((string) $izinHari['foto'])) ?>'"
-                                                        alt="Bukti izin"
-                                                        class="object-cover w-8 h-8 mx-auto mt-1 border border-purple-400 rounded">
-                                                </a>
-                                            </div>
+                                                <span class="block mt-1 font-medium text-purple-500">Lihat bukti</span>
+                                            </button>
                                         <?php else: ?>
                                             <div class="p-5 text-xs text-gray-400"><?= e($tglKolom($ts)) ?></div>
                                         <?php endif; ?>
@@ -418,7 +415,7 @@ $cssUrl = css_url();
 
                                     <?php foreach ($absenHari as $s): ?>
                                         <p class="mt-1 text-[11px] text-gray-600 dark:text-gray-300">
-                                            <?= e(shift_ikon((string) $s['status_shift']) . ' ' . (string) $s['status_shift']) ?>
+                                            <?= e(shift_ikon((string) $s['status_shift']) . ' ' . shift_label((string) $s['status_shift'])) ?>
                                             ·
                                             <?= e(date('H:i', strtotime((string) $s['jam_masuk']))) ?>–<?= e($s['jam_pulang'] ? date('H:i', strtotime((string) $s['jam_pulang'])) : 'Belum') ?>
                                         </p>
@@ -497,6 +494,56 @@ $cssUrl = css_url();
             });
         </script>
     <?php endif; ?>
+    <?php /* Lightbox bukti izin / sakit */ ?>
+    <div id="buktiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+        style="background: rgba(0,0,0,.78)" onclick="if (event.target === this) tutupBukti()">
+        <div class="relative">
+            <img id="buktiImg" src="" alt="Bukti izin" class="max-h-[80vh] w-auto bg-white rounded-lg shadow-2xl">
+            <button type="button" onclick="tutupBukti()"
+                class="absolute flex items-center justify-center w-8 h-8 text-xl leading-none text-gray-700 bg-white rounded-full shadow -right-2 -top-2">&times;</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            if (window.__buktiInit) return;
+            window.__buktiInit = true;
+
+            window.bukaBukti = function(src) {
+                var modal = document.getElementById('buktiModal');
+                var img = document.getElementById('buktiImg');
+
+                if (!modal || !img || !src) return;
+
+                img.src = src;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.tutupBukti = function() {
+                var modal = document.getElementById('buktiModal');
+
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.addEventListener('click', function(e) {
+                var pemicu = e.target.closest('[data-bukti]');
+
+                if (pemicu) {
+                    e.preventDefault();
+                    bukaBukti(pemicu.getAttribute('data-bukti'));
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') tutupBukti();
+            });
+        })();
+    </script>
+
 </body>
 
 </html>
