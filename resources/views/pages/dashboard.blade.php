@@ -329,80 +329,81 @@ $masuklagi = function () {
                     </div>
                 </div>
             @elseif ($selectedShift)
-                
-            <div @if ($data) @if (!$data->foto_pulang)  @endif
-                @endif
-                class="flex  overflow-hidden min-h-[60px] mt-2 rounded-r-full relative bg-white @if ($status == 'masuk') border-2 shadow-xl border-slate-600 @endif rounded-lg  me-2 dark:bg-gray-800">
-                <div
-                    class="flex items-center justify-center w-8 @if ($masuk) @if ($data->telat) bg-yellow-500 @else bg-blue-500 @endif
-@else
-bg-red-500 @endif">
-                    <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M20 3.33331C10.8 3.33331 3.33337 10.8 3.33337 20C3.33337 29.2 10.8 36.6666 20 36.6666C29.2 36.6666 36.6667 29.2 36.6667 20C36.6667 10.8 29.2 3.33331 20 3.33331ZM21.6667 28.3333H18.3334V25H21.6667V28.3333ZM21.6667 21.6666H18.3334V11.6666H21.6667V21.6666Z" />
-                    </svg>
-                </div>
+                @php
+                    // Ringkasan kartu Masuk / Pulang
+                    $jamMasukShift = $shiftTime[$selectedShift][0] ?? '-';
+                    $jamPulangShift = $shiftTime[$selectedShift][1] ?? '-';
 
-                <div class="z-10 px-2 py-1 -mx-3">
-                    <div class="mx-3">
-                        <span
-                            class="text-sm font-semibold   @if ($masuk) @if ($data->telat) text-yellow-500 @else text-blue-500 @endif
-@else
-text-red-500 @endif">Masuk
-                            {{ $shiftTime[$selectedShift][0] }}</span>
-                        <p class="text-xs text-gray-600 dark:text-gray-200">
-                            {{ $masuk ? $masuk->translatedFormat('D d F Y H:i') : 'Belum Tap' }}
-                        </p>
-                        @if ($data)
-                            <span class="text-xs italic text-yellow-500">
-                                {{ $data->telat ? 'Telat ' . $data->telat : '' }}
-                        @endif
+                    $tanggalMasuk = $masuk ? $masuk->translatedFormat('l, d F Y') : null;
+                    $pukulMasuk = $masuk ? $masuk->format('H:i') : null;
+                    $tanggalPulang = $pulang ? $pulang->translatedFormat('l, d F Y') : null;
+                    $pukulPulang = $pulang ? $pulang->format('H:i') : null;
+
+                    $warnaMasuk = ! $masuk
+                        ? '#e11d48'
+                        : ($data && $data->telat ? '#f59e0b' : '#2563eb');
+                    $warnaPulang = ! $pulang
+                        ? '#e11d48'
+                        : ($data && $data->pulang_awal ? '#f59e0b' : '#2563eb');
+                @endphp
+
+                <div class="absen-grid">
+                    {{-- Kartu Masuk --}}
+                    <div class="absen-kartu {{ $status == 'masuk' ? 'absen-kartu-aktif' : '' }}">
+                        <span class="absen-aksen" style="background-color: {{ $warnaMasuk }}"></span>
+
+                        <div class="absen-isi">
+                            <div class="absen-kepala">
+                                <p class="absen-label">Masuk</p>
+                                @if ($data && $data->foto_masuk)
+                                    <img class="absen-foto" src="/storage/{{ $data->foto_masuk }}"
+                                        alt="Foto absen masuk">
+                                @endif
+                            </div>
+
+                            <p class="absen-shift">{{ $jamMasukShift }}</p>
+
+                            @if ($masuk)
+                                <p class="absen-jam">{{ $pukulMasuk }}</p>
+                                <p class="absen-tanggal">{{ $tanggalMasuk }}</p>
+
+                                @if ($data && $data->telat)
+                                    <span class="absen-chip absen-chip-telat">Telat {{ $data->telat }}</span>
+                                @endif
+                            @else
+                                <p class="absen-belum">Belum tap</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Kartu Pulang --}}
+                    <div class="absen-kartu {{ $status == 'pulang' ? 'absen-kartu-aktif' : '' }}">
+                        <span class="absen-aksen" style="background-color: {{ $warnaPulang }}"></span>
+
+                        <div class="absen-isi">
+                            <div class="absen-kepala">
+                                <p class="absen-label">Pulang</p>
+                                @if ($data && $data->foto_pulang)
+                                    <img class="absen-foto" src="/storage/{{ $data->foto_pulang }}"
+                                        alt="Foto absen pulang">
+                                @endif
+                            </div>
+
+                            <p class="absen-shift">{{ $jamPulangShift }}</p>
+
+                            @if ($pulang)
+                                <p class="absen-jam">{{ $pukulPulang }}</p>
+                                <p class="absen-tanggal">{{ $tanggalPulang }}</p>
+
+                                @if ($data && $data->pulang_awal)
+                                    <span class="absen-chip absen-chip-awal">Pulang awal {{ $data->pulang_awal }}</span>
+                                @endif
+                            @else
+                                <p class="absen-belum">Belum tap</p>
+                            @endif
+                        </div>
                     </div>
                 </div>
-                @if ($data)
-                    <img class="absolute right-0 z-0 object-cover w-12 h-12 border-gray-600 rounded-full"
-                        style="top: 50%; transform: translateY(-50%);"
-                        alt="User avatar" src="/storage/{{ $data->foto_masuk }}">
-                @endif
-            </div>
-            <div 
-                class="flex  overflow-hidden relative min-h-[60px] rounded-r-full bg-white rounded-lg me-2 dark:bg-gray-800 @if ($status == 'pulang') border-2 shadow-xl border-slate-600 @endif">
-                <div
-                    class="flex items-center justify-center w-8 @if ($pulang) @if ($data->pulang_awal) bg-yellow-500 @else bg-blue-500 @endif
-@else
-bg-red-500 @endif">
-                    <svg class="w-4 h-4 text-white fill-current" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M20 3.33331C10.8 3.33331 3.33337 10.8 3.33337 20C3.33337 29.2 10.8 36.6666 20 36.6666C29.2 36.6666 36.6667 29.2 36.6667 20C36.6667 10.8 29.2 3.33331 20 3.33331ZM21.6667 28.3333H18.3334V25H21.6667V28.3333ZM21.6667 21.6666H18.3334V11.6666H21.6667V21.6666Z" />
-                    </svg>
-                </div>
-
-                <div class="px-2 py-1 -mx-3">
-                    <div class="mx-3">
-                        <span
-                            class="text-sm font-semibold   @if ($pulang) @if ($data->pulang_awal) text-yellow-500 @else text-blue-500 @endif
-@else
-text-red-500 @endif">Pulang
-                            {{ $shiftTime[$selectedShift][1] }}</span>
-                        <p class="text-sm text-gray-600 dark:text-gray-200">
-                            {{ $pulang ? $pulang->translatedFormat('D d F Y H:i') : 'Belum Tap' }}
-                        </p>
-                        @if ($data)
-                            <span class="text-xs italic text-yellow-500">
-                                {{ $data->pulang_awal ? 'Pulang Awal ' . $data->pulang_awal : '' }}</span>
-                        @endif
-                    </div>
-                </div>
-                @if ($data)
-                    @if ($data->foto_pulang)
-
-                        <img class="absolute right-0 z-0 object-cover w-12 h-12 border-gray-600 rounded-full"
-                            style="top: 50%; transform: translateY(-50%);"
-                            alt="User avatar" src="/storage/{{ $data->foto_pulang }}">
-                    @endif
-                @endif
-            </div>
-
             @endif
             </div>
         </div>
@@ -492,6 +493,141 @@ text-red-500 @endif">Pulang
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        /* Kartu Masuk & Pulang: 2 kolom kiri-kanan, ringkas */
+        .absen-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 8px 8px 0 0;
+        }
+
+        .absen-kartu {
+            display: flex;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+        }
+
+        .absen-kartu-aktif {
+            box-shadow: 0 0 0 2px #cbd5e1;
+        }
+
+        .absen-aksen {
+            flex: 0 0 auto;
+            width: 4px;
+        }
+
+        .absen-isi {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 8px 10px;
+        }
+
+        .absen-kepala {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .absen-label {
+            margin: 0;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .absen-foto {
+            flex: 0 0 auto;
+            width: 24px;
+            height: 24px;
+            border: 1px solid #e5e7eb;
+            border-radius: 9999px;
+            object-fit: cover;
+        }
+
+        .absen-shift {
+            margin: 2px 0 0;
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .absen-jam {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .absen-tanggal {
+            margin: 0;
+            font-size: 10px;
+            line-height: 1.3;
+            color: #64748b;
+        }
+
+        .absen-belum {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: #9ca3af;
+        }
+
+        .absen-chip {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .absen-chip-telat {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .absen-chip-awal {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .absen-kartu {
+                background: #1f2937;
+                border-color: #374151;
+            }
+
+            .absen-kartu-aktif {
+                box-shadow: 0 0 0 2px #475569;
+            }
+
+            .absen-shift {
+                color: #f3f4f6;
+            }
+
+            .absen-jam {
+                color: #e5e7eb;
+            }
+
+            .absen-tanggal {
+                color: #9ca3af;
+            }
+
+            .absen-foto {
+                border-color: #4b5563;
+            }
         }
     </style>
 </div>
