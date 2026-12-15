@@ -166,7 +166,6 @@ $tglKolom = static function (int $ts) use ($hariPenuh): string {
 };
 
 $flash = flash_take();
-$cssUrl = css_url();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -178,11 +177,8 @@ $cssUrl = css_url();
     <title>Logbook — <?= e(cfg('app_name', 'Presensi')) ?></title>
     <link rel="icon" type="image/png" href="<?= e(aset_url('img/favicon.ico')) ?>">
 
-    <?php if ($cssUrl): ?>
-        <link rel="stylesheet" href="<?= e($cssUrl) ?>">
-    <?php else: ?>
-        <script src="<?= e(cfg('tailwind_cdn')) ?>"></script>
-    <?php endif; ?>
+    <?php // Semua CSS & JS diambil dari CDN (tanpa build / file lokal) ?>
+    <script src="<?= e(url_tailwind()) ?>"></script>
 </head>
 
 <body class="font-sans antialiased bg-gray-100">
@@ -481,8 +477,7 @@ $cssUrl = css_url();
     </main>
 
     <?php if ($flash): ?>
-        <script src="<?= e(aset_url('js/sweatalert.min.js')) ?>"
-            onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sweetalert2@11';document.head.appendChild(s);"></script>
+        <script src="<?= e(url_sweetalert()) ?>"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 if (window.Swal) {

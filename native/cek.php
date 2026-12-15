@@ -26,21 +26,12 @@ $cek('SCRIPT_NAME', (string) ($_SERVER['SCRIPT_NAME'] ?? '-'));
 $cek('URL folder native', url_native() . '/');
 $cek('Folder project', proyek_root(), is_dir(proyek_root()));
 
-// ---------- CSS ----------
-$cssRel = css_build_rel();
-$cek('Manifest Vite', $cssRel === null ? 'tidak ditemukan (pakai Tailwind CDN)' : 'ditemukan', $cssRel !== null);
-$cek('File CSS build', $cssRel === null ? '-' : $cssRel, $cssRel !== null && cari_build($cssRel) !== null);
-$cssUrl = css_url();
-$cek('URL CSS dipakai', (string) ($cssUrl ?? cfg('tailwind_cdn')), true);
-
-// ---------- JS ----------
-$jsWebcam = aset_url('js/webcam.min.js');
-$jsSweet = aset_url('js/sweatalert.min.js');
-$cek('File webcam.min.js', cari_aset('js/webcam.min.js') ?? 'TIDAK ADA', cari_aset('js/webcam.min.js') !== null);
-$cek('URL webcam.min.js', $jsWebcam);
-$cek('File sweatalert.min.js', cari_aset('js/sweatalert.min.js') ?? 'TIDAK ADA', cari_aset('js/sweatalert.min.js') !== null);
-$cek('URL sweatalert.min.js', $jsSweet);
-$cek('Folder assets', implode(' | ', (array) cfg('assets_dirs')));
+// ---------- CSS & JS (CDN) ----------
+$cek('Tailwind CSS (CDN)', url_tailwind());
+$cek('SweetAlert2 (CDN)', url_sweetalert());
+$cek('Webcam.js (CDN)', url_webcam());
+$cek('Favicon lokal', cari_aset('img/favicon.ico') ?? 'tidak ada (pakai ikon bawaan browser)', true);
+$cek('Folder gambar', implode(' | ', (array) cfg('assets_dirs')), true);
 
 // ---------- Storage ----------
 $storage = rtrim((string) cfg('storage_public'), '/');

@@ -721,32 +721,10 @@ function cari_aset(string $rel): ?string
     return null;
 }
 
-/** Cari file hasil build Vite (mis. "assets/app-xxx.css"). */
-function cari_build(string $rel): ?string
-{
-    $rel = ltrim(str_replace('\\', '/', $rel), '/');
-
-    foreach ((array) cfg('build_dirs', []) as $dir) {
-        $file = rtrim((string) $dir, '/') . '/' . $rel;
-
-        if (is_file($file)) {
-            return $file;
-        }
-    }
-
-    return null;
-}
-
-/** URL asset: langsung kalau bisa diakses, kalau tidak dilayani aset.php. */
+/** URL gambar lokal (favicon/logo): langsung kalau bisa diakses, kalau tidak lewat aset.php. */
 function aset_url(string $rel): string
 {
     $rel = ltrim($rel, '/');
-    $paksa = trim((string) cfg('assets_url', ''));
-
-    if ($paksa !== '') {
-        return rtrim($paksa, '/') . '/' . $rel;
-    }
-
     $langsung = url_statis(cari_aset($rel));
 
     if ($langsung !== null) {
@@ -756,66 +734,26 @@ function aset_url(string $rel): string
     return url_native() . '/aset.php?f=' . rawurlencode($rel);
 }
 
-/** URL file hasil build Vite (CSS). */
-function build_url(string $rel): string
+// ---------------------------------------------------------------------------
+// Aset dari CDN (tanpa build Vite / library lokal)
+// ---------------------------------------------------------------------------
+
+/** URL Tailwind CSS (CDN) — dipakai SEMUA halaman native. */
+function url_tailwind(): string
 {
-    $rel = ltrim($rel, '/');
-    $langsung = url_statis(cari_build($rel));
-
-    if ($langsung !== null) {
-        return $langsung;
-    }
-
-    return url_native() . '/aset.php?f=' . rawurlencode('build/' . $rel);
+    return (string) cfg('tailwind_cdn', 'https://cdn.tailwindcss.com');
 }
 
-/** Nama file CSS hasil build Vite dari manifest, atau null. */
-function css_build_rel(): ?string
+/** URL SweetAlert2 (CDN) — notifikasi & konfirmasi. */
+function url_sweetalert(): string
 {
-    foreach ((array) cfg('manifest_paths', []) as $manifestPath) {
-        if (! is_readable($manifestPath)) {
-            continue;
-        }
-
-        $manifest = json_decode((string) file_get_contents($manifestPath), true);
-
-        if (! is_array($manifest)) {
-            continue;
-        }
-
-        $file = $manifest['resources/css/app.css']['file'] ?? null;
-
-        if (is_string($file) && $file !== '') {
-            return ltrim($file, '/');
-        }
-
-        // Sebagian build menggabungkan CSS ke entry JS — cari file .css apa saja.
-        foreach ($manifest as $entry) {
-            $kandidat = is_array($entry) ? ($entry['file'] ?? null) : null;
-
-            if (is_string($kandidat) && str_ends_with($kandidat, '.css')) {
-                return ltrim($kandidat, '/');
-            }
-        }
-    }
-
-    return null;
+    return (string) cfg('sweetalert_cdn', 'https://cdn.jsdelivr.net/npm/sweetalert2@11');
 }
 
-/**
- * URL CSS Tailwind hasil build Laravel; null = pakai CDN.
- * Kalau file hasil build tidak ada di server, kembalikan null supaya
- * halaman tetap memakai Tailwind CDN (tidak berantakan).
- */
-function css_url(): ?string
+/** URL Webcam.js (CDN) — ambil foto dari kamera. */
+function url_webcam(): string
 {
-    $rel = css_build_rel();
-
-    if ($rel === null || cari_build($rel) === null) {
-        return null;
-    }
-
-    return build_url($rel);
+    return (string) cfg('webcam_cdn', 'https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js');
 }
 
 function e($value): string
