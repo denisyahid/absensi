@@ -59,6 +59,11 @@
                 });
             </script>
         @endif
+        <!-- Navigasi HP (tampil di semua halaman, hanya layar kecil) -->
+        <div class="px-3 pt-3 sm:hidden only-screen">
+            <x-nav-mobile />
+        </div>
+
         <!-- Page Content -->
         <main>
             {{ $slot }}

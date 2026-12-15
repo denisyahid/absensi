@@ -9,8 +9,17 @@ $data = App\Models\Absen::whereUserId(auth()->user()->id)
     ->latest()
     ->first();
 
-if ($data && $data->foto_masuk && $data->foto_pulang && $data->updated_at->toDateString() !== now()->toDateString()) {
-    $data = null;
+if ($data && $data->jam_masuk) {
+    if ($data->jam_pulang) {
+        // Absen lama yang sudah lengkap (masuk & pulang) -> mulai absen baru hari ini
+        if ($data->foto_masuk && $data->foto_pulang && $data->updated_at->toDateString() !== now()->toDateString()) {
+            $data = null;
+        }
+    } elseif (! $data->masihBisaDipulangkan()) {
+        // Absen masuk kemarin yang belum dipulangkan dan bukan shift malam:
+        // tidak boleh dilanjutkan, supaya tidak "masuk sekarang lalu pulang besok"
+        $data = null;
+    }
 }
 state([
     'masuk' => $data ? $data->jam_masuk : false,
@@ -109,6 +118,20 @@ $capture = function ($data, $keterangan = null) {
         return $this->simpanIzinKamera($data);
     }
 
+    // Guard absen pulang: absen masuk kemarin tidak boleh dipulangkan hari ini,
+    // kecuali shift malam / shift lintas hari yang masih berjalan.
+    $barisAktif = null;
+
+    if ($this->status == 'pulang') {
+        $barisAktif = $this->data ? App\Models\Absen::find($this->data->id) : null;
+
+        if (! $barisAktif || ! $barisAktif->masihBisaDipulangkan()) {
+            session()->flash('error', 'Absen pulang ditolak. Absen masuk tercatat pada ' . ($barisAktif ? $barisAktif->tanggalMasukTampil() : 'tanggal sebelumnya') . '. Absen pulang hanya bisa dilakukan pada hari yang sama, kecuali shift malam. Silakan lakukan absen masuk terlebih dahulu.');
+
+            return $this->redirect('/dashboard');
+        }
+    }
+
     $image = str_replace('data:image/png;base64,', '', $data);
     $image = str_replace(' ', '+', $image);
     $imageName = 'absensi_'.auth()->user()->name . time() . '.png';
@@ -135,9 +158,8 @@ $capture = function ($data, $keterangan = null) {
             }
         }
 
-        $data = App\Models\Absen::whereUserId(auth()->user()->id)
-            ->latest()
-            ->first();
+        // Pakai baris absen yang sudah divalidasi di atas (bukan asal baris terakhir)
+        $data = $barisAktif;
 
         if ($data) {
             if ($data->foto_pulang) {
@@ -237,53 +259,6 @@ $masuklagi = function () {
 
 <div >
     <div class="relative w-full overflow-hidden bg-slate-200 pt-0 sm:pt-16">
-        <div class="p-2 mt-0 pt-0 mb-0">
-            <div class="relative w-full max-w-sm">
-                <div class="flex overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
-                <div class="w-2 bg-gray-800 dark:bg-gray-900"></div>
-
-                <div class="flex items-center px-2 py-3 flex-1">
-                    <img class="object-cover w-20 h-20 border-2 border-gray-600 rounded-full" alt="User avatar"
-                        src="/storage/{{ auth()->user()->foto }}">
-
-                    <div class="mx-3 min-w-0 flex-1">
-                        <p class="text-xl text-gray-900 dark:text-gray-200 truncate">{{ auth()->user()->name }}</p>
-                        <p class="text-gray-600 dark:text-gray-200 truncate" style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ auth()->user()->email }}</p>
-                        <p class="text-gray-600 dark:text-gray-200 truncate">{{ auth()->user()->jabatan }}</p>
-                    </div>
-                </div>
-
-                <!-- Tombol tampilkan navbar (mobile) -->
-                <div class="flex items-center pr-3 sm:hidden">
-                    <button id="navDropBtn" type="button" onclick="document.getElementById('navDrop').classList.toggle('hidden')"
-                        class="inline-flex items-center justify-center p-2 text-gray-400 transition duration-150 ease-in-out rounded-md dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none">
-                        <svg class="w-6 h-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            <!-- Dropdown navbar (mobile) -->
-            <div id="navDrop"
-                class="hidden absolute left-0 right-0 top-full z-50 mt-2 rounded-lg bg-white shadow-lg dark:bg-gray-800 sm:hidden">
-                <div class="space-y-1 p-3">
-                    <a href="{{ route('dashboard') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</a>
-                    <a href="{{ route('izin.index') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Izin / Sakit</a>
-                    <a href="/logbook" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Logbook</a>
-                    <a href="{{ route('laporan-jadwal') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Laporan Jadwal</a>
-                    @if (auth()->user()->jabatan == 'manajemen')
-                        <a href="{{ route('users') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Daftar User</a>
-                        <a href="/rujukan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">SPPD</a>
-                    @endif
-                    <a href="{{ route('profile') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Profil</a>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full text-start rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Log Out</button>
-                    </form>
-                </div>
-            </div>
-        </div>
         <div class="@if (!$data) flex justify-center @endif py-2 my-2">
             <div class="min-h-[40px]">
             @if ($data && $data->foto_pulang && $data->foto_masuk)
@@ -502,6 +477,16 @@ text-red-500 @endif">Pulang
                     title: "Berhasil!",
                     text: "{{ session('message') }}!",
                     icon: "success"
+                });
+            </script>
+        @endif
+
+        @if (session()->has('error'))
+            <script>
+                Swal.fire({
+                    title: "Absen Ditolak",
+                    text: @js(session('error')),
+                    icon: "error"
                 });
             </script>
         @endif
