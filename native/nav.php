@@ -11,12 +11,16 @@ declare(strict_types=1);
 
 $menuNav = [
     ['label' => 'Dashboard', 'href' => 'index.php'],
+    ['label' => 'Izin / Sakit', 'href' => url_laravel('izin')],
     ['label' => 'Logbook', 'href' => 'logbook.php'],
-    ['label' => 'Daftar User', 'href' => url_laravel('users')],
-    ['label' => 'SPPD', 'href' => url_laravel('rujukan')],
-    ['label' => 'Laporan', 'href' => url_laravel('laporan')],
-    ['label' => 'Laporan Jadwal', 'href' => url_laravel('laporan-jadwal')],
+    ['label' => 'Laporan Jadwal', 'href' => url_laravel('laporan-jadwal-perbulan')],
 ];
+
+// Daftar User & SPPD hanya untuk jabatan manajemen
+if (($user['jabatan'] ?? '') === 'manajemen') {
+    $menuNav[] = ['label' => 'Daftar User', 'href' => url_laravel('users')];
+    $menuNav[] = ['label' => 'SPPD', 'href' => url_laravel('rujukan')];
+}
 
 $fotoNav = ! empty($user['foto']) ? url_foto((string) $user['foto']) : aset_url('img/favicon.ico');
 ?>

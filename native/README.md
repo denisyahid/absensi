@@ -10,8 +10,9 @@ dengan aplikasi Laravel:
    masuk/pulang, telat, pulang awal), izin/sakit (blok ungu + bukti foto), dan tombol
    Lihat/Isi Logbook seperti halaman `/logbook` Laravel.
 
-Navigasi memakai **dropdown dari komponen profil** di kanan atas (tanpa menu bar panjang),
-berisi: Dashboard, Logbook, Daftar User, SPPD, Laporan, Laporan Jadwal, dan Logout.
+Navigasi memakai **dropdown dari komponen profil** di kanan atas (tanpa menu bar panjang):
+**Dashboard, Izin / Sakit, Logbook, Laporan Jadwal**, lalu **Daftar User & SPPD khusus
+jabatan manajemen**, dan Logout. Menu Laporan sudah dihapus.
 
 ## Isi folder
 
@@ -94,6 +95,14 @@ berisi: Dashboard, Logbook, Daftar User, SPPD, Laporan, Laporan Jadwal, dan Logo
 - Mobile: daftar per karyawan, hanya hari yang ada absensi/logbook/izin.
 - Tombol **Lihat Logbook** / **Isi Logbook** mengarah ke halaman Laravel
   (`/logbook/{id}`, `/logbook/isi?tanggal=d-m-Y`).
+
+## Halaman Izin / Sakit (Laravel)
+
+Menu **Izin / Sakit** di dropdown membuka halaman `/izin` pada aplikasi Laravel —
+tabel izin/sakit per bulan (default bulan sekarang), filter bulan/tahun/jenis/nama,
+tombol **Tambah Izin / Sakit** yang menonjol, dan bukti foto. Menu ini butuh sesi
+Laravel (session native terpisah), jadi kalau belum login di aplikasi utama akan
+diminta login dulu di sana.
 
 ## Aturan yang disamakan dengan Laravel
 

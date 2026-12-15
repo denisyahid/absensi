@@ -121,54 +121,12 @@ mount(function () {
             </script>
 
             <div class="p-6">
-                @if (auth()->user()->jabatan == 'manajemen')
-                    <div id="printNone" class="flex justify-between w-full py-5">
-                        {{-- <div class="w-1/3 pe-3 ">
-
-                            <input type="text" name="search" wire:model.live="search" class="w-full text-xs me-2 rounded-xl"
-                                placeholder="cari..." id="search">
-                        </div> --}}
-                        <script>
-                        function applyParam(key, value) {
-                            const url = new URL(window.location.href);
-                            const params = url.searchParams;
-
-                            // Set atau update parameter
-                            params.set(key, value);
-
-                            // Redirect ke URL dengan parameter yang diperbarui
-                            window.location.href = url.pathname + '?' + params.toString();
-                        }
-                        </script>
-
-                        <div class="w-1/3 pe-3">
-
-                          <select id="filter" class="w-full text-xs me-2 rounded-xl" onchange="applyParam('filter', this.value)">
-                            <option value="">Semua</option>
-                            <option value="ranap" {{ request('filter') == 'ranap' ? 'selected' : '' }}>Ranap</option>
-                            <option value="igd" {{ request('filter') == 'igd' ? 'selected' : '' }}>Igd</option>
-                            <option value="lab" {{ request('filter') == 'lab' ? 'selected' : '' }}>Lab</option>
-                            <option value="radiologi" {{ request('filter') == 'radiologi' ? 'selected' : '' }}>Radiologi</option>
-                            <option value="cssd" {{ request('filter') == 'cssd' ? 'selected' : '' }}>Cssd</option>
-                            <option value="ambulan" {{ request('filter') == 'ambulan' ? 'selected' : '' }}>Supir Ambulan</option>
-                            <option value="laundry" {{ request('filter') == 'laundry' ? 'selected' : '' }}>Laundry</option>
-                            <option value="satpam" {{ request('filter') == 'satpam' ? 'selected' : '' }}>Satpam</option>
-                            <option value="cs" {{ request('filter') == 'cs' ? 'selected' : '' }}>Cleaning Service</option>
-                            <option value="manajemen" {{ request('filter') == 'manajemen' ? 'selected' : '' }}>Manajemen</option>
-                        </select>
-                        </div>
-                        {{-- <div class="w-1/3 pe-3">
-                            <select class="w-full text-xs me-2 rounded-xl"  onchange="applyParam('year', this.value)" id="year">
-                                <option value="2025">2025</option>
-                                <option value="2026">2026</option>
-                                <option value="2027">2027</option>
-                                <option value="2028">2028</option>
-                                <option value="2029">2029</option>
-                                <option value="2030">2030</option>
-                            </select>
-                        </div> --}}
-                        <div class="w-1/3 pe-3">
-                            <select class="w-full text-xs me-2 rounded-xl" onchange="applyParam('month', this.value)" id="month">
+                <div id="printNone" class="flex flex-wrap items-end justify-between w-full gap-3 py-5">
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-500">Bulan</label>
+                            <select onchange="applyParam('month', this.value)"
+                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
                                 @foreach (range(1, 12) as $bulanOpsi)
                                     <option value="{{ $bulanOpsi }}" {{ (int) $month === (int) $bulanOpsi ? 'selected' : '' }}>
                                         {{ \Carbon\Carbon::create($year, $bulanOpsi, 1)->translatedFormat('F') }}
@@ -176,242 +134,63 @@ mount(function () {
                                 @endforeach
                             </select>
                         </div>
-                    </div>
-                @endif
-                {{-- ===== Izin / Sakit (bukti foto wajib) ===== --}}
-                @php
-                    $awalBulanIzin = \Carbon\Carbon::create((int) $year, (int) $month, 1)->startOfMonth();
-                    $akhirBulanIzin = (clone $awalBulanIzin)->endOfMonth();
 
-                    $izinBulanIni = $izins
-                        ->filter(function ($izin) use ($awalBulanIzin, $akhirBulanIzin) {
-                            $mulai = \Carbon\Carbon::parse($izin->tanggal)->startOfDay();
-                            $selesai = \Carbon\Carbon::parse($izin->tanggal_selesai ?: $izin->tanggal)->startOfDay();
-
-                            return $selesai->gte($awalBulanIzin) && $mulai->lte($akhirBulanIzin);
-                        })
-                        ->filter(function ($izin) {
-                            return auth()->user()->jabatan == 'manajemen' || $izin->user_id == auth()->id();
-                        })
-                        ->sortBy('tanggal');
-
-                    $bisaKelolaIzin = auth()->user()->jabatan == 'manajemen';
-                @endphp
-
-                <div class="only-screen mb-4 rounded-lg border border-purple-200 bg-purple-50 p-3 dark:border-purple-800 dark:bg-gray-800">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <p class="text-sm font-bold text-purple-800 dark:text-purple-200">Izin / Sakit / Cuti</p>
-                            <p class="text-[11px] text-gray-600 dark:text-gray-400">
-                                Wajib melampirkan foto bukti (surat sakit / foto keperluan).
-                            </p>
-                        </div>
-                        <button type="button" onclick="openIzinModal({{ auth()->id() }})"
-                            class="rounded bg-purple-600 px-3 py-2 text-xs font-semibold text-white hover:bg-purple-700">
-                            + Tambah Izin
-                        </button>
-                    </div>
-
-                    @if (session()->has('success'))
-                        <div class="mt-3 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    @if ($errors->any())
-                        <div class="mt-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">
-                            <ul class="list-disc pl-4">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if ($izinBulanIni->count())
-                        <div class="mt-3 overflow-x-auto">
-                            <table class="w-full text-left text-[11px]">
-                                <thead class="text-gray-500">
-                                    <tr>
-                                        <th class="py-1 pr-2">Tanggal</th>
-                                        @if ($bisaKelolaIzin)
-                                            <th class="py-1 pr-2">Karyawan</th>
-                                        @endif
-                                        <th class="py-1 pr-2">Jenis</th>
-                                        <th class="py-1 pr-2">Keterangan</th>
-                                        <th class="py-1 pr-2">Bukti</th>
-                                        <th class="py-1">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($izinBulanIni as $izin)
-                                        <tr class="border-t border-purple-100 align-top dark:border-gray-700">
-                                            <td class="py-1 pr-2 whitespace-nowrap">
-                                                {{ \Carbon\Carbon::parse($izin->tanggal)->format('d/m/Y') }}
-                                                @if ($izin->tanggal_selesai)
-                                                    – {{ \Carbon\Carbon::parse($izin->tanggal_selesai)->format('d/m/Y') }}
-                                                @endif
-                                            </td>
-                                            @if ($bisaKelolaIzin)
-                                                <td class="py-1 pr-2">{{ $izin->user?->name }}</td>
-                                            @endif
-                                            <td class="py-1 pr-2">
-                                                <span
-                                                    class="rounded-full bg-purple-200 px-2 py-0.5 font-semibold text-purple-800">
-                                                    {{ $izin->labelJenis() }}
-                                                </span>
-                                            </td>
-                                            <td class="py-1 pr-2">{{ $izin->keterangan ?: '-' }}</td>
-                                            <td class="py-1 pr-2">
-                                                <a href="/storage/{{ $izin->foto }}" target="_blank" rel="noopener">
-                                                    <img src="/storage/{{ $izin->foto }}" alt="Bukti izin"
-                                                        class="h-10 w-10 rounded border border-purple-300 object-cover">
-                                                </a>
-                                            </td>
-                                            <td class="py-1">
-                                                @if ($bisaKelolaIzin || $izin->user_id == auth()->id())
-                                                    <form method="POST" action="{{ route('izin.destroy', $izin) }}"
-                                                        onsubmit="return confirm('Hapus data izin ini?')">
-                                                        @csrf
-                                                        <button type="submit"
-                                                            class="rounded bg-red-500 px-2 py-1 text-[10px] font-semibold text-white">
-                                                            Hapus
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <p class="mt-3 text-[11px] italic text-gray-500">Belum ada izin pada bulan ini.</p>
-                    @endif
-                </div>
-
-                {{-- Modal tambah izin (vanilla JS, tidak bergantung Livewire/DOMContentLoaded) --}}
-                <div id="izinModal"
-                    class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-black/50 p-4">
-                    <div class="mt-10 w-full max-w-lg rounded-xl bg-white p-4 shadow-xl dark:bg-gray-800">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h3 class="text-base font-bold text-gray-800 dark:text-white">Tambah Izin / Sakit</h3>
-                                <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-                                    Bukti foto <span class="font-semibold">wajib</span> — surat sakit atau foto
-                                    keperluan.
-                                </p>
-                            </div>
-                            <button type="button" onclick="closeIzinModal()"
-                                class="rounded px-2 text-xl leading-none text-gray-500 hover:text-gray-800">&times;</button>
-                        </div>
-
-                        <form method="POST" action="{{ route('izin.store') }}" enctype="multipart/form-data"
-                            class="mt-3 space-y-3">
-                            @csrf
-
-                            @if ($bisaKelolaIzin)
-                                <div>
-                                    <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Karyawan</label>
-                                    <select name="user_id" id="izinUserId"
-                                        class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">
-                                        @foreach ($users as $opsiUser)
-                                            <option value="{{ $opsiUser->id }}"
-                                                {{ old('user_id', auth()->id()) == $opsiUser->id ? 'selected' : '' }}>
-                                                {{ $opsiUser->name }} — {{ $opsiUser->jabatan }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @else
-                                <input type="hidden" name="user_id" value="{{ auth()->id() }}">
-                            @endif
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Tanggal
-                                        mulai</label>
-                                    <input type="date" name="tanggal" required value="{{ old('tanggal', now()->format('Y-m-d')) }}"
-                                        class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">
-                                </div>
-                                <div>
-                                    <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Tanggal
-                                        selesai <span class="font-normal">(opsional)</span></label>
-                                    <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}"
-                                        class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Jenis</label>
-                                <select name="jenis" required
-                                    class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">
-                                    <option value="sakit" {{ old('jenis') == 'sakit' ? 'selected' : '' }}>Sakit</option>
-                                    <option value="izin" {{ old('jenis') == 'izin' ? 'selected' : '' }}>Izin</option>
-                                    <option value="cuti" {{ old('jenis') == 'cuti' ? 'selected' : '' }}>Cuti</option>
-                                    <option value="dinas" {{ old('jenis') == 'dinas' ? 'selected' : '' }}>Dinas Luar</option>
-                                    <option value="keperluan" {{ old('jenis') == 'keperluan' ? 'selected' : '' }}>Keperluan
-                                        Pribadi</option>
-                                    <option value="lainnya" {{ old('jenis') == 'lainnya' ? 'selected' : '' }}>Lainnya
+                            <label class="block text-[11px] font-semibold text-gray-500">Tahun</label>
+                            <select onchange="applyParam('year', this.value)"
+                                class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
+                                @foreach (range(now()->year - 3, now()->year + 2) as $tahunOpsi)
+                                    <option value="{{ $tahunOpsi }}" {{ (int) $year === (int) $tahunOpsi ? 'selected' : '' }}>
+                                        {{ $tahunOpsi }}
                                     </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        @if (auth()->user()->jabatan == 'manajemen')
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-500">Jabatan</label>
+                                <select id="filter" onchange="applyParam('filter', this.value)"
+                                    class="px-3 py-2 mt-1 text-xs border border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700">
+                                    <option value="">Semua</option>
+                                    <option value="ranap" {{ request('filter') == 'ranap' ? 'selected' : '' }}>Ranap</option>
+                                    <option value="igd" {{ request('filter') == 'igd' ? 'selected' : '' }}>Igd</option>
+                                    <option value="lab" {{ request('filter') == 'lab' ? 'selected' : '' }}>Lab</option>
+                                    <option value="radiologi" {{ request('filter') == 'radiologi' ? 'selected' : '' }}>Radiologi</option>
+                                    <option value="cssd" {{ request('filter') == 'cssd' ? 'selected' : '' }}>Cssd</option>
+                                    <option value="ambulan" {{ request('filter') == 'ambulan' ? 'selected' : '' }}>Supir Ambulan</option>
+                                    <option value="laundry" {{ request('filter') == 'laundry' ? 'selected' : '' }}>Laundry</option>
+                                    <option value="satpam" {{ request('filter') == 'satpam' ? 'selected' : '' }}>Satpam</option>
+                                    <option value="cs" {{ request('filter') == 'cs' ? 'selected' : '' }}>Cleaning Service</option>
+                                    <option value="manajemen" {{ request('filter') == 'manajemen' ? 'selected' : '' }}>Manajemen</option>
                                 </select>
                             </div>
+                        @endif
+                    </div>
 
-                            <div>
-                                <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Keterangan</label>
-                                <textarea name="keterangan" rows="2" placeholder="Contoh: demam, surat dokter tanggal ..."
-                                    class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">{{ old('keterangan') }}</textarea>
-                            </div>
-
-                            <div>
-                                <label class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">
-                                    Foto bukti <span class="text-red-500">*wajib</span>
-                                </label>
-                                <input type="file" name="foto" accept="image/*" required
-                                    class="mt-1 w-full rounded border p-2 text-sm dark:bg-gray-900 dark:text-gray-200">
-                                <p class="mt-1 text-[10px] text-gray-500">JPG/PNG, maksimal 5 MB.</p>
-                            </div>
-
-                            <div class="flex items-center justify-end gap-2 pt-1">
-                                <button type="button" onclick="closeIzinModal()"
-                                    class="rounded bg-gray-300 px-3 py-2 text-xs font-semibold text-gray-800">Batal</button>
-                                <button type="submit"
-                                    class="rounded bg-purple-600 px-3 py-2 text-xs font-semibold text-white">
-                                    Simpan Izin
-                                </button>
-                            </div>
-                        </form>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('dashboard') }}"
+                            class="px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                            &larr; Dashboard
+                        </a>
+                        <a href="{{ route('izin.index', ['bulan' => $month, 'tahun' => $year]) }}"
+                            class="px-3 py-2 text-xs font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                            Izin / Sakit
+                        </a>
                     </div>
                 </div>
 
                 <script>
-                    function openIzinModal(userId) {
-                        const modal = document.getElementById('izinModal');
-                        const select = document.getElementById('izinUserId');
+                    function applyParam(key, value) {
+                        const url = new URL(window.location.href);
+                        const params = url.searchParams;
 
-                        if (select && userId) {
-                            select.value = String(userId);
-                        }
+                        // Set atau update parameter
+                        params.set(key, value);
 
-                        if (modal) {
-                            modal.classList.remove('hidden');
-                            modal.classList.add('flex');
-                        }
+                        // Redirect ke URL dengan parameter yang diperbarui
+                        window.location.href = url.pathname + '?' + params.toString();
                     }
-
-                    function closeIzinModal() {
-                        const modal = document.getElementById('izinModal');
-
-                        if (modal) {
-                            modal.classList.add('hidden');
-                            modal.classList.remove('flex');
-                        }
-                    }
-
-                    // buka otomatis kalau ada error validasi supaya pesan langsung terlihat
-                    @if ($errors->any())
-                        openIzinModal();
-                    @endif
                 </script>
 
                 <div class="relative">
@@ -460,16 +239,16 @@ mount(function () {
                                         :month="$month" :year="$year" />
 
                                     @if (auth()->user()->jabatan == 'manajemen' || auth()->id() == $user->id)
-                                        <button type="button" onclick="openIzinModal({{ $user->id }})"
-                                            class="only-screen mt-2 w-full rounded bg-purple-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-purple-700">
-                                            + Izin / Sakit
-                                        </button>
+                                        <a href="{{ route('izin.index', ['bulan' => $month, 'tahun' => $year, 'search' => $user->name]) }}"
+                                            class="only-screen block mt-2 w-full rounded-lg border border-purple-300 bg-purple-50 px-2 py-1 text-center text-[10px] font-semibold text-purple-700 hover:bg-purple-100">
+                                            Lihat / Tambah Izin
+                                        </a>
                                     @endif
                                 </div>
                                 @php
                                     $no = 0;
                                 @endphp
-                                <div class="grid grid-cols-7 gap-2">
+                                <div class="grid grid-cols-7 gap-1.5">
                                     @foreach ($days as $day)
                                         @php
 
@@ -507,16 +286,16 @@ mount(function () {
 
                                         <div class="relative">
                                             <div
-                                                class="px-1 pt-3  min-w-[110px] max-w-[110px] text-center font-semibold border rounded-md 
-                                                    {{ $tanggal->isToday() ? 'bg-blue-300 ' : 'bg-gray-200 text-gray-800' }} cursor-pointer">
+                                                class="print-color px-1 pt-3 min-w-[110px] max-w-[110px] text-center font-semibold border rounded-xl shadow-sm
+                                                    {{ $tanggal->isToday() ? 'border-blue-500 bg-blue-50 text-blue-900' : 'border-gray-200 bg-white text-gray-800' }} cursor-pointer">
                                                 {{-- <small class="absolute top-0 left-0 text-[8px] ms-5 font-bold text-center px-1">
                                                     {{ $user->name }} <br>
                                                     {{ $formattedTanggal2 }}
                                                 </small> --}}
 
                                                 @if ($s)
-                                                        <div 
-                                                            class="relative w-full p-2 mb-1 text-[8px] bg-white border border-gray-200 rounded-xl text-start">
+                                                        <div
+                                                            class="relative w-full p-2 mb-1 text-[8px] bg-blue-50 border border-blue-200 rounded-lg text-start">
                                                         
                                                             
                                                             <p class="w-full mb-1 text-[8px] text-center border-b">
@@ -573,7 +352,7 @@ mount(function () {
                                                             </p>
                                                         </div>
                                                 @elseif ($izinHariIni)
-                                                    <div class="relative p-1 text-[8px] bg-purple-200 print-color rounded-xl">
+                                                    <div class="relative p-1 text-[8px] border border-purple-300 bg-purple-100 print-color rounded-lg">
                                                         <p class="font-semibold">{{ $formattedTanggal2 }}</p>
                                                         <p class="mt-1 font-bold text-purple-800">
                                                             {{ $izinHariIni->labelJenis() }}</p>
@@ -589,7 +368,7 @@ mount(function () {
 
                                                     </div>
                                                 @else
-                                                    <div class="p-5 text-[8px] bg-red-200 print-color rounded-xl">
+                                                    <div class="p-5 text-[8px] text-gray-400 bg-gray-50 border border-gray-200 print-color rounded-lg">
                                                         {{ $formattedTanggal2 }} <br>
                                                         Libur
                                                     </div>

@@ -94,38 +94,42 @@
     $izinPerJenis = $izinBulan->groupBy('jenis')->map(fn ($items) => $items->count());
 @endphp
 
-<div {{ $attributes->merge(['class' => 'flex flex-wrap gap-1']) }}>
-    <span
-        class="print-color rounded-full bg-blue-100 px-2 py-0.5 text-[9px] font-semibold text-blue-700 dark:bg-blue-900 dark:text-blue-200">
-        Masuk {{ $hariMasuk }} hari
-    </span>
+<div {{ $attributes->merge(['class' => 'grid grid-cols-2 gap-1.5']) }}>
+    {{-- Masuk --}}
+    <div class="print-color rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 dark:border-blue-800 dark:bg-blue-900/30">
+        <p class="text-[8px] font-semibold uppercase tracking-wide text-blue-500 dark:text-blue-300">Masuk</p>
+        <p class="text-[11px] font-bold leading-tight text-blue-700 dark:text-blue-200">{{ $hariMasuk }} hari</p>
+    </div>
 
-    <span
-        class="print-color rounded-full bg-yellow-100 px-2 py-0.5 text-[9px] font-semibold text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200">
-        Telat {{ $formatMenit($totalTelatMenit) }}
-    </span>
+    {{-- Telat --}}
+    <div class="print-color rounded-lg border border-yellow-200 bg-yellow-50 px-2 py-1 dark:border-yellow-800 dark:bg-yellow-900/30">
+        <p class="text-[8px] font-semibold uppercase tracking-wide text-yellow-600 dark:text-yellow-300">Telat</p>
+        <p class="text-[11px] font-bold leading-tight text-yellow-700 dark:text-yellow-200">{{ $formatMenit($totalTelatMenit) }}</p>
+    </div>
 
-    <span
-        class="print-color rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
-        Jam kerja {{ $formatMenit($totalKerjaMenit) }}
-    </span>
+    {{-- Jam kerja --}}
+    <div class="print-color rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 dark:border-emerald-800 dark:bg-emerald-900/30">
+        <p class="text-[8px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300">Jam kerja</p>
+        <p class="text-[11px] font-bold leading-tight text-emerald-700 dark:text-emerald-200">{{ $formatMenit($totalKerjaMenit) }}</p>
+    </div>
 
-    <span
-        class="print-color rounded-full bg-purple-100 px-2 py-0.5 text-[9px] font-semibold text-purple-700 dark:bg-purple-900 dark:text-purple-200">
-        Izin {{ $hariIzin }} hari
-    </span>
+    {{-- Izin --}}
+    <div class="print-color rounded-lg border border-purple-200 bg-purple-50 px-2 py-1 dark:border-purple-800 dark:bg-purple-900/30">
+        <p class="text-[8px] font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-300">Izin</p>
+        <p class="text-[11px] font-bold leading-tight text-purple-700 dark:text-purple-200">{{ $hariIzin }} hari</p>
+    </div>
 
     @if ($totalPulangAwalMenit > 0)
-        <span
-            class="print-color rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-semibold text-orange-700 dark:bg-orange-900 dark:text-orange-200">
-            Pulang awal {{ $formatMenit($totalPulangAwalMenit) }}
-        </span>
+        <div class="print-color col-span-2 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1 dark:border-orange-800 dark:bg-orange-900/30">
+            <p class="text-[8px] font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-300">Pulang awal</p>
+            <p class="text-[11px] font-bold leading-tight text-orange-700 dark:text-orange-200">{{ $formatMenit($totalPulangAwalMenit) }}</p>
+        </div>
     @endif
 
     @if ($hariBelumPulang > 0)
-        <span
-            class="print-color rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-semibold text-red-700 dark:bg-red-900 dark:text-red-200">
-            Belum absen pulang {{ $hariBelumPulang }} hari
-        </span>
+        <div class="print-color col-span-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1 dark:border-red-800 dark:bg-red-900/30">
+            <p class="text-[8px] font-semibold uppercase tracking-wide text-red-600 dark:text-red-300">Belum absen pulang</p>
+            <p class="text-[11px] font-bold leading-tight text-red-700 dark:text-red-200">{{ $hariBelumPulang }} hari</p>
+        </div>
     @endif
 </div>
