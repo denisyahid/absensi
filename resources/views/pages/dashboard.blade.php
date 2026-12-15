@@ -495,20 +495,15 @@ text-red-500 @endif">Pulang
         // setWebcamSize();
        </script>
 
-</div>
-<script>
-    document.addEventListener('click', function (e) {
-        var drop = document.getElementById('navDrop');
-        var btn = document.getElementById('navDropBtn');
-        if (!drop || !btn) return;
-        if (!drop.contains(e.target) && !btn.contains(e.target)) {
-            drop.classList.add('hidden');
+    {{-- Style kamera: di dalam root agar tetap ikut saat navigasi SPA --}}
+    <style>
+        #camera video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
-    });
-</script>
-<style>
-    #camera video { width: 100%; height: 100%; object-fit: cover; }
-</style>
+    </style>
+</div>
 @push('script-bottom')
     <script src="/assets/js/webcam.min.js"></script>
     <script>
