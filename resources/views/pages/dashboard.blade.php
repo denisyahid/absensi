@@ -1,6 +1,6 @@
 <?php
 
-use function Livewire\Volt\{with, usesFileUploads, on, layout, state, mount};
+use function Livewire\Volt\{usesFileUploads, layout, state};
 use Carbon\Carbon;
 layout('components.layouts.app');
 usesFileUploads();
@@ -43,15 +43,6 @@ state([
     'pesan' => '',
     // Toleransi keterlambatan (menit). Terlambat <= nilai ini dianggap TIDAK telat.
     'toleransiTelat' => 5,
-    // Pilihan izin (bukan shift): absen diganti keterangan + foto bukti
-    'jenisIzin' => [
-        'sakit' => 'Sakit',
-        'izin' => 'Izin',
-        'cuti' => 'Cuti',
-        'keperluan' => 'Keperluan Pribadi',
-        'dinas' => 'Dinas Luar',
-    ],
-    'izinKeterangan' => '',
     'shiftOptions' => [
         // 'nonshift-puasa' => 'Non shift Puasa',
         'nonshift' => 'Non shift',
@@ -81,43 +72,21 @@ state([
 	    'sore-secwan' => ['14:00','22:00'],
         'ambulance' => ['08:00', '08:00'],
     ],
+    // Shift yang boleh dipilih, dipetakan per jabatan.
+    // - CS      : hanya shift khusus CS
+    // - Satpam  : shift satpam + shift secwan
+    // - Sisanya (administrasi, perawat, dokter, penunjang, dll): shift umum
+    //   Shift khusus CS/satpam/secwan TIDAK muncul untuk jabatan lain.
+    'shiftPerJabatan' => [
+        'cs' => ['pagi-cs', 'midle-cs', 'malam-cs'],
+        'satpam' => ['pagi-satpam', 'malam-satpam', 'pagi-secwan', 'sore-secwan'],
+    ],
+    // Shift umum: dipakai semua jabatan di luar CS & Satpam (termasuk administrasi)
+    'shiftUmum' => ['nonshift', 'pagi', 'siang', 'malam'],
     'selectedShift' => $data ? $data->status_shift : '',
     'status' => $data ? 'pulang' : 'masuk',
 ]);
-// Izin / sakit yang berlaku hari ini (kalau ada, kartu Masuk/Pulang diganti keterangan izin)
-with(function () {
-    $izinHariIni = null;
-
-    if (\Illuminate\Support\Facades\Schema::hasTable('izins')) {
-        $izinHariIni = App\Models\Izin::where('user_id', auth()->id())
-            ->whereDate('tanggal', '<=', now()->toDateString())
-            ->where(function ($query) {
-                $query
-                    ->whereDate('tanggal_selesai', '>=', now()->toDateString())
-                    ->orWhere(function ($sub) {
-                        $sub->whereNull('tanggal_selesai')->whereDate('tanggal', now()->toDateString());
-                    });
-            })
-            ->latest('tanggal')
-            ->first();
-    }
-
-    return [
-        'izinHariIni' => $izinHariIni,
-    ];
-});
-
-$capture = function ($data, $keterangan = null) {
-    // Mode izin: foto surat/bukti disimpan sebagai data izin, bukan absensi
-    if (array_key_exists($this->selectedShift, $this->jenisIzin)) {
-        // Keterangan dikirim dari input di atas kamera (biar tidak bergantung sync Livewire)
-        if ($keterangan !== null) {
-            $this->izinKeterangan = trim((string) $keterangan);
-        }
-
-        return $this->simpanIzinKamera($data);
-    }
-
+$capture = function ($data) {
     // Guard absen pulang: absen masuk kemarin tidak boleh dipulangkan hari ini,
     // kecuali shift malam / shift lintas hari yang masih berjalan.
     $barisAktif = null;
@@ -218,37 +187,6 @@ $capture = function ($data, $keterangan = null) {
     return $this->redirect('/dashboard');
 };
 
-// Simpan izin dari foto kamera (base64)
-$simpanIzinKamera = function ($data) {
-    $this->validate(
-        [
-            'izinKeterangan' => 'required|min:3|max:500',
-        ],
-        [
-            'izinKeterangan.required' => 'Keterangan wajib diisi, contoh: demam / surat dokter.',
-            'izinKeterangan.min' => 'Keterangan minimal 3 karakter.',
-        ],
-    );
-
-    $image = str_replace('data:image/png;base64,', '', $data);
-    $image = str_replace(' ', '+', $image);
-    $imageName = 'izin_' . auth()->id() . '_' . time() . '.png';
-
-    \Illuminate\Support\Facades\Storage::disk('public')->put('izin/' . $imageName, base64_decode($image));
-
-    App\Models\Izin::create([
-        'user_id' => auth()->id(),
-        'tanggal' => now()->toDateString(),
-        'tanggal_selesai' => null,
-        'jenis' => $this->selectedShift,
-        'keterangan' => $this->izinKeterangan,
-        'foto' => 'izin/' . $imageName,
-    ]);
-
-    session()->flash('message', 'Izin berhasil disimpan!');
-    return $this->redirect('/dashboard');
-};
-
 $masuklagi = function () {
     $this->data = null;
     $this->masuk = false;
@@ -281,54 +219,7 @@ $masuklagi = function () {
             @endif
             </div>
             <div class="min-h-[72px]">
-            @if ($selectedShift && array_key_exists($selectedShift, $jenisIzin) && !$masuk)
-                {{-- Mode izin: keterangan menggantikan kartu Masuk/Pulang, posisinya di atas kamera --}}
-                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
-                    <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
-                    <div class="flex-1 px-2 py-1">
-                        <p class="text-sm font-semibold text-purple-700">
-                            {{ $jenisIzin[$selectedShift] }}
-                        </p>
-
-                        <input type="text" id="izinKeteranganInput" wire:model="izinKeterangan"
-                            oninput="sembunyikanPesanIzin()"
-                            placeholder="Keterangan: contoh demam / surat dokter"
-                            class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded">
-
-                        <p id="izinKeteranganPesan" class="hidden text-[11px] font-semibold text-red-500">
-                            Keterangan wajib diisi dulu, baru tekan tombol kamera.
-                        </p>
-
-                        @error('izinKeterangan')
-                            <span class="block text-[11px] font-semibold text-red-500">{{ $message }}</span>
-                        @enderror
-
-                        <p class="mt-1 text-[10px] text-gray-500">
-                            Tekan tombol kamera di bawah untuk foto surat sakit / bukti keperluan.
-                        </p>
-                    </div>
-                </div>
-            @elseif ($izinHariIni)
-                <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
-                    <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
-                    <div class="flex-1 px-3 py-2">
-                        <p class="text-sm font-semibold text-purple-700">
-                            {{ $izinHariIni->labelJenis() }}
-                        </p>
-                        <p class="text-xs text-gray-600">
-                            {{ $izinHariIni->keterangan ?: 'Tanpa keterangan' }}
-                        </p>
-                        <p class="text-[11px] text-gray-500">
-                            {{ \Carbon\Carbon::parse($izinHariIni->tanggal)->translatedFormat('d F Y') }}
-                            @if ($izinHariIni->tanggal_selesai)
-                                – {{ \Carbon\Carbon::parse($izinHariIni->tanggal_selesai)->translatedFormat('d F Y') }}
-                            @endif
-                        </p>
-                        <a href="/storage/{{ $izinHariIni->foto }}" target="_blank" rel="noopener"
-                            class="text-[11px] font-semibold text-purple-600 underline">Lihat bukti</a>
-                    </div>
-                </div>
-            @elseif ($selectedShift)
+            @if ($selectedShift)
                 @php
                     // Ringkasan kartu Masuk / Pulang
                     $jamMasukShift = $shiftTime[$selectedShift][0] ?? '-';
@@ -430,21 +321,19 @@ $masuklagi = function () {
                         <select wire:model.live="selectedShift"
                             class="w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-black shadow focus:border-blue-500 focus:ring-blue-500">
                             <option hidden value="">Pilih Shift</option>
-                            @foreach ($shiftOptions as $key => $label)
-                                @if (($key == 'pagi-cs' || $key == 'malam-cs' || $key == 'midle-cs') && auth()->user()->jabatan == 'cs')
-                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
-                                @elseif (($key == 'pagi-satpam' || $key == 'malam-satpam' || $key == 'pagi-secwan' || $key == 'sore-secwan') && auth()->user()->jabatan == 'satpam')
-                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
-                                @elseif (auth()->user()->jabatan != 'cs' && auth()->user()->jabatan != 'satpam' && $key != 'pagi-cs' && $key != 'malam-cs' && $key != 'midle-cs' && $key != 'pagi-satpam' && $key != 'malam-satpam')
-                                    <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
-                                @endif
-                            @endforeach
 
-                            <optgroup label="Izin / Sakit (tanpa absen)">
-                                @foreach ($jenisIzin as $keyIzin => $labelIzin)
-                                    <option value="{{ $keyIzin }}">{{ $labelIzin }}</option>
-                                @endforeach
-                            </optgroup>
+                            @php
+                                // Hanya shift sesuai jabatan yang ditampilkan.
+                                // Administrasi & jabatan lain: nonshift, pagi, siang, malam
+                                // (shift khusus CS / satpam / secwan tidak muncul).
+                                $jabatanSaya = (string) auth()->user()->jabatan;
+                                $kunciShift = $shiftPerJabatan[$jabatanSaya] ?? $shiftUmum;
+                                $shiftTersedia = array_intersect_key($shiftOptions, array_flip($kunciShift));
+                            @endphp
+
+                            @foreach ($shiftTersedia as $key => $label)
+                                <option value="{{ $key }}">{{ $label }} {{ $shiftIcon[$key] }}</option>
+                            @endforeach
                         </select>
                     @else
                         <p class="text-sm font-semibold text-white">{{ $selectedShift }}</p>
@@ -695,44 +584,8 @@ $masuklagi = function () {
                 scheduleAttach(true);
             };
 
-            // Sembunyikan pesan wajib keterangan saat user mulai mengetik
-            window.sembunyikanPesanIzin = function () {
-                const pesan = document.getElementById('izinKeteranganPesan');
-                const input = document.getElementById('izinKeteranganInput');
-
-                if (pesan) {
-                    pesan.classList.add('hidden');
-                }
-
-                if (input) {
-                    input.classList.remove('border-red-500');
-                }
-            };
-
-            // Tombol kamera memanggil fungsi ini.
-            // Pada mode izin, tombol kamera sekaligus menjadi tombol simpan:
-            // keterangan wajib diisi dulu, baru foto diambil dan data disimpan.
+            // Tombol kamera: ambil foto lalu simpan absen masuk / pulang.
             window.takeSnapshot = function () {
-                const inputKeterangan = document.getElementById('izinKeteranganInput');
-                let keterangan = null;
-
-                if (inputKeterangan) {
-                    keterangan = inputKeterangan.value;
-
-                    if (keterangan.trim().length < 3) {
-                        const pesan = document.getElementById('izinKeteranganPesan');
-                        inputKeterangan.classList.add('border-red-500');
-
-                        if (pesan) {
-                            pesan.classList.remove('hidden');
-                        }
-
-                        inputKeterangan.focus();
-
-                        return; // jangan ambil foto sebelum keterangan diisi
-                    }
-                }
-
                 if (!window.Webcam) {
                     return;
                 }
@@ -747,7 +600,7 @@ $masuklagi = function () {
                     }
 
                     if (komponen) {
-                        komponen.capture(data_uri, keterangan);
+                        komponen.capture(data_uri);
                     }
                 });
             };
