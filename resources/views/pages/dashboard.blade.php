@@ -276,7 +276,7 @@ $masuklagi = function () {
                         <a href="{{ route('users') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Daftar User</a>
                         <a href="/rujukan" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">SPPD</a>
                     @endif
-                    <a href="/profile" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Profile</a>
+                    <a href="{{ route('profile') }}" class="block rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Profil</a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="w-full text-start rounded px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Log Out</button>

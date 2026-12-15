@@ -69,9 +69,9 @@ Route::middleware('auth')->group(function () {
 });
 
 
-// Route::view('profile', 'profile')
-//     ->middleware(['auth'])
-//     ->name('profile');
+Route::view('profile', 'pages.profile')
+    ->middleware(['auth'])
+    ->name('profile');
 
 Route::get('/_debug_login', function () {
     $u = App\Models\User::first();

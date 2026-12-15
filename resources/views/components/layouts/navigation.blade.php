@@ -81,9 +81,26 @@ new class extends Component {
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
-                            class="inline-flex items-center px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out bg-white border border-transparent rounded-md dark:text-gray-400 dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none">
-                            <div x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name"
-                                x-on:profile-updated.window="name = $event.detail.name"></div>
+                            class="inline-flex items-center gap-2 px-2 py-1.5 text-sm font-medium leading-4 text-gray-600 transition duration-150 ease-in-out bg-white border border-transparent rounded-lg dark:text-gray-300 dark:bg-gray-800 hover:text-gray-900 dark:hover:text-white focus:outline-none">
+                            <div class="flex items-center gap-2"
+                                x-data="{
+                                    foto: @js(auth()->user()->foto ? '/storage/' . auth()->user()->foto : ''),
+                                    nama: @js(auth()->user()->name),
+                                }"
+                                x-on:profile-updated.window="nama = $event.detail.name; foto = $event.detail.foto ? '/storage/' + $event.detail.foto : ''">
+
+                                <template x-if="foto">
+                                    <img :src="foto" :alt="nama"
+                                        class="object-cover w-7 h-7 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                                </template>
+
+                                <template x-if="!foto">
+                                    <span class="flex items-center justify-center w-7 h-7 text-[11px] font-semibold text-white rounded-full"
+                                        style="background-color:#2563eb" x-text="nama.substring(0, 1).toUpperCase()"></span>
+                                </template>
+
+                                <span x-text="nama" class="max-w-[10rem] truncate"></span>
+                            </div>
 
                             <div class="ms-1">
                                 <svg class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"
@@ -97,15 +114,15 @@ new class extends Component {
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link href="/profile">
-                            {{ __('Profile') }}
+                        <x-dropdown-link href="{{ route('profile') }}">
+                            Profil Saya
                         </x-dropdown-link>
                         <!-- Authentication -->
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="w-full text-start">
                                 <x-dropdown-link>
-                                    {{ __('Log Out') }}
+                                    Keluar
                                 </x-dropdown-link>
                             </button>
                         </form>
@@ -143,15 +160,32 @@ new class extends Component {
 
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="px-4">
-                <div class="text-base font-medium text-gray-800 dark:text-gray-200" x-data="{{ json_encode(['name' => auth()->user()->name]) }}"
-                    x-text="name" x-on:profile-updated.window="name = $event.detail.name"></div>
-                <div class="text-sm font-medium text-gray-500">{{ auth()->user()->email }}</div>
+            <div class="flex items-center gap-3 px-4"
+                x-data="{
+                    foto: @js(auth()->user()->foto ? '/storage/' . auth()->user()->foto : ''),
+                    nama: @js(auth()->user()->name),
+                }"
+                x-on:profile-updated.window="nama = $event.detail.name; foto = $event.detail.foto ? '/storage/' + $event.detail.foto : ''">
+
+                <template x-if="foto">
+                    <img :src="foto" :alt="nama"
+                        class="object-cover w-10 h-10 rounded-full ring-1 ring-gray-200 dark:ring-gray-600">
+                </template>
+
+                <template x-if="!foto">
+                    <span class="flex items-center justify-center w-10 h-10 text-sm font-semibold text-white rounded-full"
+                        style="background-color:#2563eb" x-text="nama.substring(0, 1).toUpperCase()"></span>
+                </template>
+
+                <div class="min-w-0">
+                    <div class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate" x-text="nama"></div>
+                    <div class="text-xs font-medium text-gray-500 truncate">{{ auth()->user()->email }}</div>
+                </div>
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link href="/profile">
-                    {{ __('Profile') }}
+                <x-responsive-nav-link href="{{ route('profile') }}">
+                    Profil Saya
                 </x-responsive-nav-link>
                 <x-responsive-nav-link href="/izin">
                     {{ __('Izin / Sakit') }}
