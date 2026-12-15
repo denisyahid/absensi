@@ -34,7 +34,7 @@ with(function(){
 <x-layouts.app>
 <x-slot name="header">
     <div class="flex justify-between w-full">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
             Daftar Karyawan
         </h2>
         @if (auth()->user()->jabatan == 'manajemen')
@@ -107,18 +107,18 @@ with(function(){
                 }
                 </script>
                 </div>
-                <div class="overflow-hidden border rounded-lg dark:border-gray-700">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800">
+                <div class="overflow-hidden border rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Nama</th>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Email</th>
                                 <th class="relative py-3.5 px-4"><span class="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900">
+                        <tbody class="bg-white divide-y divide-gray-200">
                             @forelse ($users as $user)
                                 <tr wire:loading.remove>
                                     <td class="px-4 py-4 text-sm font-medium text-gray-700">
@@ -126,17 +126,17 @@ with(function(){
                                             <img class="object-cover w-10 h-10 rounded-full"
                                                 src="/storage/{{ $user->foto }}" alt="">
                                             <div>
-                                                <h2 class="text-gray-800 dark:text-white">{{ $user->name }}</h2>
-                                                <p class="text-sm text-yellow-600 dark:text-gray-400">
+                                                <h2 class="text-gray-800">{{ $user->name }}</h2>
+                                                <p class="text-sm text-yellow-600">
                                                     {{ $user->jabatan }}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-300">{{ $user->email }}
+                                    <td class="px-4 py-4 text-sm text-gray-500">{{ $user->email }}
                                     </td>
                                     <td class="flex justify-start px-4 py-4 text-sm whitespace-nowrap">
                                         <a wire:navigate href="/users/{{ $user->id }}"
-                                            class="text-gray-500 transition-colors duration-200 me-3 dark:hover:text-yellow-500 dark:text-gray-300 hover:text-yellow-500 focus:outline-none">
+                                            class="text-gray-500 transition-colors duration-200 me-3 hover:text-yellow-500 focus:outline-none">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                 stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -146,7 +146,7 @@ with(function(){
 
                                         <button type="button"
                                             onclick="hapus({{ $user->id }}, '{{ $user->name }}')"
-                                            class="text-red-500 hover:text-red-600 dark:text-gray-300 dark:hover:text-red-500">
+                                            class="text-red-500 hover:text-red-600">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"

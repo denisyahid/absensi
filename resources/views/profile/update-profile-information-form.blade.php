@@ -155,10 +155,10 @@ new class extends Component
     }
 }; ?>
 
-<section class="overflow-hidden bg-white border border-gray-200 rounded-xl dark:border-gray-700 dark:bg-gray-800">
-    <header class="px-5 py-4 border-b border-gray-100 sm:px-6 dark:border-gray-700">
-        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Informasi Akun</h2>
-        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+<section class="overflow-hidden bg-white border border-gray-200 rounded-xl">
+    <header class="px-5 py-4 border-b border-gray-100 sm:px-6">
+        <h2 class="text-sm font-semibold text-gray-900">Informasi Akun</h2>
+        <p class="mt-0.5 text-xs text-gray-500">
             Perbarui foto profil, nama, email, dan nomor HP Anda.
         </p>
     </header>
@@ -169,10 +169,10 @@ new class extends Component
             <div class="relative flex-none">
                 @if ($foto)
                     <img src="{{ $foto->temporaryUrl() }}" alt="Pratinjau foto profil"
-                        class="object-cover w-20 h-20 border-2 border-white rounded-full shadow ring-1 ring-gray-200 dark:ring-gray-600">
+                        class="object-cover w-20 h-20 border-2 border-white rounded-full shadow ring-1 ring-gray-200">
                 @elseif (auth()->user()->foto)
                     <img src="/storage/{{ auth()->user()->foto }}" alt="Foto profil {{ auth()->user()->name }}"
-                        class="object-cover w-20 h-20 border-2 border-white rounded-full shadow ring-1 ring-gray-200 dark:ring-gray-600">
+                        class="object-cover w-20 h-20 border-2 border-white rounded-full shadow ring-1 ring-gray-200">
                 @else
                     <div class="flex items-center justify-center w-20 h-20 text-2xl font-semibold text-white rounded-full shadow"
                         style="background-color:#2563eb">
@@ -193,7 +193,7 @@ new class extends Component
             </div>
 
             <div class="min-w-0 text-xs">
-                <p class="font-medium text-gray-700 dark:text-gray-200">Foto profil</p>
+                <p class="font-medium text-gray-700">Foto profil</p>
                 <p class="mt-0.5 text-gray-400">JPG, PNG, atau WEBP — maksimal 5 MB.</p>
 
                 <div class="flex items-center gap-3 mt-2">
@@ -215,9 +215,9 @@ new class extends Component
 
         {{-- ================= NAMA ================= --}}
         <div>
-            <label for="name" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Nama lengkap</label>
+            <label for="name" class="block text-[11px] font-medium text-gray-500">Nama lengkap</label>
             <input wire:model="name" id="name" type="text" autocomplete="name" required
-                class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
             @error('name')
                 <p class="mt-1 text-[11px] text-red-500">{{ $message }}</p>
             @enderror
@@ -226,9 +226,9 @@ new class extends Component
         {{-- ================= EMAIL & HP ================= --}}
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="email" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Alamat email</label>
+                <label for="email" class="block text-[11px] font-medium text-gray-500">Alamat email</label>
                 <input wire:model="email" id="email" type="email" autocomplete="username" required
-                    class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                    class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
                 @error('email')
                     <p class="mt-1 text-[11px] text-red-500">{{ $message }}</p>
                 @enderror
@@ -247,12 +247,12 @@ new class extends Component
             </div>
 
             <div>
-                <label for="nomor_hp" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label for="nomor_hp" class="block text-[11px] font-medium text-gray-500">
                     Nomor HP <span class="font-normal text-gray-400">(opsional)</span>
                 </label>
                 <input wire:model="nomor_hp" id="nomor_hp" type="tel" inputmode="tel" autocomplete="tel"
                     placeholder="08xxxxxxxxxx"
-                    class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-gray-400 focus:outline-none">
+                    class="w-full px-3 py-2 mt-1 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none">
                 @error('nomor_hp')
                     <p class="mt-1 text-[11px] text-red-500">{{ $message }}</p>
                 @enderror
@@ -261,9 +261,9 @@ new class extends Component
 
         {{-- ================= JABATAN (hanya baca) ================= --}}
         <div>
-            <label for="jabatan" class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Jabatan</label>
+            <label for="jabatan" class="block text-[11px] font-medium text-gray-500">Jabatan</label>
             <input id="jabatan" type="text" value="{{ auth()->user()->jabatan ?: '-' }}" disabled
-                class="w-full px-3 py-2 mt-1 text-sm text-gray-500 border border-gray-200 rounded-lg bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                class="w-full px-3 py-2 mt-1 text-sm text-gray-500 border border-gray-200 rounded-lg bg-gray-50">
             <p class="mt-1 text-[10px] text-gray-400">Jabatan hanya bisa diubah oleh manajemen melalui Daftar User.</p>
         </div>
 

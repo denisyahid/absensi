@@ -88,8 +88,8 @@ $warnaJenis = [
         {{-- ================= JUDUL ================= --}}
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">Izin / Sakit</h1>
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                <h1 class="text-xl font-semibold tracking-tight text-gray-900">Izin / Sakit</h1>
+                <p class="mt-0.5 text-xs text-gray-500">
                     {{ \Carbon\Carbon::create($tahun, $bulan, 1)->translatedFormat('F Y') }}
                     <span class="mx-1 text-gray-300">·</span>
                     {{ $izins?->total() ?? 0 }} data
@@ -129,7 +129,7 @@ $warnaJenis = [
             <form method="get" action="{{ route('izin.index') }}"
                 class="flex flex-wrap items-center gap-2 mt-4 text-xs">
                 <select name="bulan" onchange="this.form.submit()"
-                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 focus:outline-none focus:border-gray-400">
+                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                     @foreach (range(1, 12) as $opsiBulan)
                         <option value="{{ $opsiBulan }}" {{ (int) $bulan === $opsiBulan ? 'selected' : '' }}>
                             {{ \Carbon\Carbon::create(2000, $opsiBulan, 1)->translatedFormat('F') }}
@@ -138,7 +138,7 @@ $warnaJenis = [
                 </select>
 
                 <select name="tahun" onchange="this.form.submit()"
-                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 focus:outline-none focus:border-gray-400">
+                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                     @foreach (range(now()->year - 3, now()->year + 2) as $opsiTahun)
                         <option value="{{ $opsiTahun }}" {{ (int) $tahun === $opsiTahun ? 'selected' : '' }}>
                             {{ $opsiTahun }}
@@ -147,7 +147,7 @@ $warnaJenis = [
                 </select>
 
                 <select name="jenis" onchange="this.form.submit()"
-                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 focus:outline-none focus:border-gray-400">
+                    class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                     <option value="">Semua jenis</option>
                     @foreach (\App\Models\Izin::labelJenisSemua() as $kode => $label)
                         <option value="{{ $kode }}" {{ $jenis === $kode ? 'selected' : '' }}>{{ $label }}</option>
@@ -156,29 +156,29 @@ $warnaJenis = [
 
                 <div class="relative">
                     <input type="text" name="search" value="{{ $cari }}" placeholder="Cari nama karyawan"
-                        class="w-44 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 focus:outline-none focus:border-gray-400">
+                        class="w-44 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                 </div>
 
                 <button type="submit"
-                    class="px-3 py-1.5 font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                    class="px-3 py-1.5 font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
                     Cari
                 </button>
 
                 @if ($cari !== '' || $jenis !== '')
                     <a href="{{ route('izin.index', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
-                        class="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">Reset</a>
+                        class="text-gray-400 hover:text-gray-700">Reset</a>
                 @endif
             </form>
 
             {{-- ================= RINGKASAN (satu baris) ================= --}}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[11px] text-gray-500">
                 @foreach (\App\Models\Izin::labelJenisSemua() as $kode => $label)
                     @if ((int) ($rekap[$kode] ?? 0) > 0)
                         <span class="inline-flex items-center gap-1.5">
                             <span
                                 style="display:inline-block;width:6px;height:6px;border-radius:9999px;background-color:{{ $warnaJenis[$kode] ?? '#9ca3af' }}"></span>
                             {{ $label }}
-                            <span class="font-semibold text-gray-700 dark:text-gray-200">{{ (int) $rekap[$kode] }}</span>
+                            <span class="font-semibold text-gray-700">{{ (int) $rekap[$kode] }}</span>
                         </span>
                     @endif
                 @endforeach
@@ -186,12 +186,12 @@ $warnaJenis = [
 
             {{-- ================= TABEL ================= --}}
             <div
-                class="mt-3 overflow-hidden bg-white border border-gray-200 rounded-xl dark:bg-gray-800 dark:border-gray-700">
+                class="mt-3 overflow-hidden bg-white border border-gray-200 rounded-xl">
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead>
                             <tr
-                                class="text-[11px] font-medium tracking-wide text-left text-gray-400 uppercase border-b border-gray-100 dark:border-gray-700 dark:text-gray-500">
+                                class="text-[11px] font-medium tracking-wide text-left text-gray-400 uppercase border-b border-gray-100">
                                 <th class="px-4 py-2.5 font-medium">Tanggal</th>
                                 @if ($bisaKelola)
                                     <th class="px-4 py-2.5 font-medium">Karyawan</th>
@@ -203,11 +203,11 @@ $warnaJenis = [
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <tbody class="divide-y divide-gray-100">
                             @forelse ($izins as $izin)
-                                <tr class="transition hover:bg-gray-50/70 dark:hover:bg-gray-700/30">
+                                <tr class="transition hover:bg-gray-50/70">
                                     <td class="px-4 py-2.5 whitespace-nowrap">
-                                        <span class="text-xs font-medium text-gray-800 dark:text-gray-100">
+                                        <span class="text-xs font-medium text-gray-800">
                                             {{ \Carbon\Carbon::parse($izin->tanggal)->translatedFormat('d M Y') }}
                                         </span>
                                         @if ($izin->tanggal_selesai)
@@ -219,7 +219,7 @@ $warnaJenis = [
 
                                     @if ($bisaKelola)
                                         <td class="px-4 py-2.5">
-                                            <span class="block text-xs text-gray-800 dark:text-gray-100">
+                                            <span class="block text-xs text-gray-800">
                                                 {{ $izin->user?->name ?? '-' }}
                                             </span>
                                             <span class="block text-[11px] text-gray-400">{{ $izin->user?->jabatan }}</span>
@@ -227,7 +227,7 @@ $warnaJenis = [
                                     @endif
 
                                     <td class="px-4 py-2.5 whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-200">
+                                        <span class="inline-flex items-center gap-1.5 text-xs text-gray-700">
                                             <span
                                                 style="display:inline-block;width:6px;height:6px;border-radius:9999px;background-color:{{ $warnaJenis[$izin->jenis] ?? '#9ca3af' }}"></span>
                                             {{ $izin->labelJenis() }}
@@ -235,7 +235,7 @@ $warnaJenis = [
                                     </td>
 
                                     <td class="px-4 py-2.5">
-                                        <span class="block max-w-[240px] truncate text-xs text-gray-500 dark:text-gray-400"
+                                        <span class="block max-w-[240px] truncate text-xs text-gray-500"
                                             title="{{ $izin->keterangan }}">
                                             {{ $izin->keterangan ?: '—' }}
                                         </span>
@@ -246,7 +246,7 @@ $warnaJenis = [
                                             data-nama="{{ $izin->user?->name }}"
                                             onclick="bukaBuktiIzin(this.dataset.bukti, this.dataset.nama)"
                                             title="Lihat bukti"
-                                            class="inline-block overflow-hidden border border-gray-200 rounded-md dark:border-gray-600 hover:opacity-80">
+                                            class="inline-block overflow-hidden border border-gray-200 rounded-md hover:opacity-80">
                                             <img src="/storage/{{ $izin->foto }}" alt="Bukti izin"
                                                 class="object-cover w-9 h-9">
                                         </button>
@@ -270,7 +270,7 @@ $warnaJenis = [
                             @empty
                                 <tr>
                                     <td colspan="{{ $bisaKelola ? 6 : 5 }}" class="px-4 py-12 text-center">
-                                        <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada data izin / sakit.</p>
+                                        <p class="text-sm text-gray-500">Belum ada data izin / sakit.</p>
                                         <p class="mt-1 text-xs text-gray-400">
                                             Klik <span class="font-medium text-gray-600">Tambah Izin</span> untuk menambahkan.
                                         </p>
@@ -282,7 +282,7 @@ $warnaJenis = [
                 </div>
 
                 @if ($izins && $izins->hasPages())
-                    <div class="px-4 py-3 border-t border-gray-100 dark:border-gray-700">
+                    <div class="px-4 py-3 border-t border-gray-100">
                         {{ $izins->links() }}
                     </div>
                 @endif
@@ -294,11 +294,11 @@ $warnaJenis = [
             class="fixed inset-0 z-50 items-start justify-center hidden p-4 overflow-y-auto"
             style="background:rgba(17,24,39,.45)">
             <div
-                class="w-full max-w-md p-5 mt-16 bg-white border border-gray-200 shadow-xl rounded-xl dark:bg-gray-800 dark:border-gray-700">
+                class="w-full max-w-md p-5 mt-16 bg-white border border-gray-200 shadow-xl rounded-xl">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h3 class="text-base font-semibold text-gray-900 dark:text-white">Tambah Izin / Sakit</h3>
-                        <p class="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                        <h3 class="text-base font-semibold text-gray-900">Tambah Izin / Sakit</h3>
+                        <p class="mt-0.5 text-[11px] text-gray-500">
                             Bukti foto <span class="font-medium text-red-500">wajib</span> diunggah.
                         </p>
                     </div>
@@ -312,9 +312,9 @@ $warnaJenis = [
 
                     @if ($bisaKelola)
                         <div>
-                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Karyawan</label>
+                            <label class="block text-[11px] font-medium text-gray-500">Karyawan</label>
                             <select name="user_id"
-                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 focus:outline-none focus:border-gray-400">
+                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                                 @foreach ($daftarUser as $opsiUser)
                                     <option value="{{ $opsiUser->id }}"
                                         {{ old('user_id', auth()->id()) == $opsiUser->id ? 'selected' : '' }}>
@@ -329,22 +329,22 @@ $warnaJenis = [
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Mulai</label>
+                            <label class="block text-[11px] font-medium text-gray-500">Mulai</label>
                             <input type="date" name="tanggal" required value="{{ old('tanggal', now()->format('Y-m-d')) }}"
-                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 focus:outline-none focus:border-gray-400">
+                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Selesai
+                            <label class="block text-[11px] font-medium text-gray-500">Selesai
                                 <span class="font-normal text-gray-400">(opsional)</span></label>
                             <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}"
-                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 focus:outline-none focus:border-gray-400">
+                                class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Jenis</label>
+                        <label class="block text-[11px] font-medium text-gray-500">Jenis</label>
                         <select name="jenis" required
-                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 focus:outline-none focus:border-gray-400">
+                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">
                             @foreach (\App\Models\Izin::labelJenisSemua() as $kode => $label)
                                 <option value="{{ $kode }}" {{ old('jenis') === $kode ? 'selected' : '' }}>
                                     {{ $label }}
@@ -354,17 +354,17 @@ $warnaJenis = [
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">Keterangan</label>
+                        <label class="block text-[11px] font-medium text-gray-500">Keterangan</label>
                         <textarea name="keterangan" rows="2" placeholder="Contoh: demam, surat dokter tanggal ..."
-                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 focus:outline-none focus:border-gray-400">{{ old('keterangan') }}</textarea>
+                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400">{{ old('keterangan') }}</textarea>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                        <label class="block text-[11px] font-medium text-gray-500">
                             Foto bukti <span class="text-red-500">*</span>
                         </label>
                         <input type="file" name="foto" accept="image/*" required
-                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700 file:mr-2 file:rounded file:border-0 file:bg-gray-100 file:px-2 file:py-1 file:text-[11px] file:text-gray-600">
+                            class="w-full px-2.5 py-2 mt-1 text-xs bg-white border border-gray-200 rounded-lg file:mr-2 file:rounded file:border-0 file:bg-gray-100 file:px-2 file:py-1 file:text-[11px] file:text-gray-600">
                         <p class="mt-1 text-[10px] text-gray-400">JPG/PNG, maksimal 5 MB.</p>
                     </div>
 

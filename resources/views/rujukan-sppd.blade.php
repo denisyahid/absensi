@@ -76,7 +76,7 @@
 @endpush
 <x-slot name="header">
     <div class="flex justify-between p-3 shadow-xl">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+        <h2 class="text-xl font-semibold leading-tight text-gray-800">
             Print SPPD
 
         </h2>
@@ -95,7 +95,7 @@
     <div class="area-printer">
         {{-- surtug --}}
         @if ($data->pns->count() == 1)
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
 
@@ -156,8 +156,8 @@
                         </tr>
                         <tr class="">
                             <td class="py-0"></td>
-                            <td class="py-0 align-top ps-3 ">Jabatan </td>
-                            <td class="py-0 ">
+                            <td class="py-0 align-top ps-3">Jabatan </td>
+                            <td class="py-0">
                                 <div class="flex">
                                     <span class="pr-2">:</span>
                                     <span class="block">
@@ -236,7 +236,7 @@
                 </div>
             </section>
         @else
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
 
@@ -381,7 +381,7 @@
 
         {{-- spd depan --}}
         @foreach ($data->pns as $pns)
-            <section class=" bg-white h-[330mm] mb-10">
+            <section class="bg-white h-[330mm] mb-10">
                 <x-kop-surat />
                 <div>
                     <div class="grid grid-cols-2 mb-2 text-xs">
@@ -548,11 +548,11 @@
                     </table>
                 </div>
             </section>
-            <section class="px-5 bg-white  h-[330mm] sppd ">
+            <section class="px-5 bg-white h-[330mm] sppd">
                 <table class="w-full border">
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -584,11 +584,11 @@
                                 </div>
                             </div>
                             <div class="flex justify-center mb-1">
-                                <div class="text-center ">
+                                <div class="text-center">
                                     <div class="mb-1">Direktur UOBK RSUD Malangbong</div>
                                     <div class="mt-16">
                                         <div class="font-bold underline">dr. Hj. Novita Silvana Mua</div>
-                                        <div class="font-bold ">NIP: 197711052014122001</div>
+                                        <div class="font-bold">NIP: 197711052014122001</div>
                                     </div>
                                 </div>
                             </div>
@@ -601,7 +601,7 @@
                                 <div class="me-3">
                                     II.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -617,8 +617,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -632,7 +632,7 @@
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -654,7 +654,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -672,7 +672,7 @@
                                 <div class="me-3">
                                     III.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -688,8 +688,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -703,7 +703,7 @@
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -725,7 +725,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -743,7 +743,7 @@
                                 <div class="me-3">
                                     IV.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -759,8 +759,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -774,7 +774,7 @@
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -796,7 +796,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -814,7 +814,7 @@
                                 <div class="me-3">
                                     V.
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Tiba Di
                                     </div>
@@ -830,8 +830,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
-                                <div class="text-center ">
+                            <div class="flex justify-center">
+                                <div class="text-center">
                                     <div class="mt-24">
                                         <div class="font-bold border border-black w-44"></div>
                                         <div class="mt-1 font-bold text-left w-44">NIP: </div>
@@ -845,7 +845,7 @@
                                 <div class="me-3">
 
                                 </div>
-                                <div class="grid w-full grid-cols-[40%_60%] ">
+                                <div class="grid w-full grid-cols-[40%_60%]">
                                     <div class="">
                                         Berangkat dari
                                     </div>
@@ -867,7 +867,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-center ">
+                            <div class="flex justify-center">
                                 <div class="text-center">
                                     <div class="mt-20">
                                         <div class="font-bold border border-black w-44"></div>
@@ -880,7 +880,7 @@
                     </tr>
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -914,7 +914,7 @@
                     </tr>
                     <tr>
                         <td class="border"></td>
-                        <td class="border ">
+                        <td class="border">
                             <div class="flex">
 
                                 <div class="me-8">
@@ -923,24 +923,24 @@
 
                             </div>
                             <div class="flex justify-center mb-1">
-                                <div class="text-center ">
+                                <div class="text-center">
                                     <div class="mb-1 font-bold">Pengguna Anggaran/ Kuasa <br>
                                         Penggunaan Anggaran</div>
                                     <div class="mt-16">
                                         <div class="font-bold underline">dr. Hj. Novita Silvana Mua</div>
-                                        <div class="font-bold ">NIP: 197711052014122001</div>
+                                        <div class="font-bold">NIP: 197711052014122001</div>
                                     </div>
                                 </div>
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <td class="border " colspan="2">
+                        <td class="border" colspan="2">
                             VII. Catatan Lain-Lain
                         </td>
                     </tr>
                     <tr>
-                        <td class="border " colspan="2">
+                        <td class="border" colspan="2">
                             <div class="flex w-full">
 
                                 <div>
@@ -1014,7 +1014,7 @@
                     <div class="font-extrabold mt-28">
                         ...........................................................................
                     </div><br>
-                    <p class="w-[50%] ms-20 font-extrabold  text-left">
+                    <p class="w-[50%] ms-20 font-extrabold text-left">
                         NIP
                     </p>
                 </div>
@@ -1043,7 +1043,7 @@
         @foreach ($data->pns as $pns)
             <section class="bg-white h-[330mm] mb-10 p-10">
                 <div class="flex justify-end py-2 border-t border-l border-r border-black">
-                    <div class=" w-[30%] grid grid-cols-2">
+                    <div class="w-[30%] grid grid-cols-2">
                         <div>
                             Tanggal
                         </div>
@@ -1081,7 +1081,7 @@
                         <td style="padding-left: 20px;" colspan="3" class="py-2"></td>
                     </tr>
                     <tr>
-                        <td style="padding-left: 20px;" class="w-[30%] ">
+                        <td style="padding-left: 20px;" class="w-[30%]">
                             Nama Sub Kegiatan
                         </td>
                         <td class="w-[2px]">:</td>
@@ -1134,7 +1134,7 @@
                         <td style="padding-left: 20px;" colspan="3" class="py-2"></td>
                     </tr>
                     <tr>
-                        <td style="padding-left: 20px;" class="w-[30%] font-extrabold  px-2 border border-black ms-2">
+                        <td style="padding-left: 20px;" class="w-[30%] font-extrabold px-2 border border-black ms-2">
                             {{ $data->biaya_perdin_rupiah }}
 
                         </td>
@@ -1164,7 +1164,7 @@
                             Kuasa Pengguna Anggaran <br>
                             UOBK RSUD Malangbong <br>
                         </p>
-                        <p class="mt-20 font-bold ">dr. Hj. Novita Silvana Mua <br>
+                        <p class="mt-20 font-bold">dr. Hj. Novita Silvana Mua <br>
                             NIP . 197711052014122001 </p>
                     </div>
                     <div class="text-center border-black border-x">
@@ -1173,7 +1173,7 @@
                             Bendahara Pengeluaran <br>
                             UOBK RSUD Malangbong <br>
                         </p>
-                        <p class="mt-20 font-bold ">Eka Komaswati,A.Md.KG <br>
+                        <p class="mt-20 font-bold">Eka Komaswati,A.Md.KG <br>
                             NIP. 198609172019032011 </p>
                     </div>
                     <div class="text-center border-r border-black">
@@ -1181,12 +1181,12 @@
                             Garut, {{ $tgl_pulang }} <br>
                             Yang Menerima <br>
                         </p>
-                        <p class="mt-20 font-bold "> {{ $pns->nama }} <br>
+                        <p class="mt-20 font-bold"> {{ $pns->nama }} <br>
                             {{ $pns->nip }} </p>
                     </div>
                 </div>
                 <div>
-                    <h2 class="py-2 font-bold text-center border-t border-black border-x ">
+                    <h2 class="py-2 font-bold text-center border-t border-black border-x">
                         Daftar Terima Uang Perjalanan Dinas
                     </h2>
                     <table class="w-full">
@@ -1336,24 +1336,24 @@
                         </tr>
                         <tr>
 
-                            <td colspan="2" class="font-bold text-center border border-black ">
+                            <td colspan="2" class="font-bold text-center border border-black">
                                 Jumlah
                             </td>
-                            <td class="text-center border border-black ">
+                            <td class="text-center border border-black">
 
 
                             </td>
-                            <td class="text-center border border-black ">
+                            <td class="text-center border border-black">
 
 
                             </td>
-                            <td class="text-center border border-black ">
+                            <td class="text-center border border-black">
 
                                 {{ $data->biaya_perdin_rupiah }}
 
 
                             </td>
-                            <td class="text-left border border-black ">
+                            <td class="text-left border border-black">
 
                             </td>
                         </tr>
@@ -1382,8 +1382,8 @@
                         <tr class="border-b border-l border-r border-black">
                             <td class="" colspan="3">
                                 <div class="flex justify-center mb-1">
-                                    <div class="text-center ">
-                                        <div class="mb-1 ">Mengetahui <br> Kuasa Pengguna Anggaran <br>
+                                    <div class="text-center">
+                                        <div class="mb-1">Mengetahui <br> Kuasa Pengguna Anggaran <br>
                                             UOBK RSUD Malangbong </div>
                                         <div class="mt-16">
                                             <div class="font-bold underline">dr. Hj. Novita Silvana Mua</div>
@@ -1394,8 +1394,8 @@
                             </td>
                             <td colspan="2">
                                 <div class="flex justify-center mb-1">
-                                    <div class="text-center ">
-                                        <div class="mb-1 ">Lunas dibayar : <br> Bendahara Pengeluaran Pembantu
+                                    <div class="text-center">
+                                        <div class="mb-1">Lunas dibayar : <br> Bendahara Pengeluaran Pembantu
                                             <br>
                                             UOBK RSUD Malangbong
                                         </div>
@@ -1618,21 +1618,21 @@
                     </table>
                     <div class="grid grid-cols-2 mt-2">
 
-                        <div class="text-center ">
+                        <div class="text-center">
                             <p>
 
                                 Bendahara Pengeluaran Pembantu<br>
                                 UOBK RSUD Malangbong <br>
                             </p>
-                            <p class="mt-16 font-bold ">Eka Komaswati,A.Md.KG <br>
+                            <p class="mt-16 font-bold">Eka Komaswati,A.Md.KG <br>
                                 NIP. 198609172019032011 </p>
                         </div>
-                        <div class="text-center ">
+                        <div class="text-center">
                             <p>
                                 Garut, {{ $tgl_pulang }} <br>
                                 Yang Menerima <br>
                             </p>
-                            <p class="mt-16 font-bold "> {{ $pns->nama }} <br>
+                            <p class="mt-16 font-bold"> {{ $pns->nama }} <br>
                                 NIP. {{ $pns->nip }} </p>
                         </div>
                     </div>
@@ -1681,7 +1681,7 @@
                         <p>
                             Kuasa Pengguna Anggaran <br>
                         </p>
-                        <p class="mt-16 font-bold ">dr. Hj. Novita Silvana Mua <br>
+                        <p class="mt-16 font-bold">dr. Hj. Novita Silvana Mua <br>
                             NIP . 197711052014122001 </p>
                     </div>
                 </div>
@@ -1844,21 +1844,21 @@
                         Demikian pernyataan ini kami buat dengan sebenarnya, untuk dipergunakan sebagaimana mestinya.
                     </div>
                     <div class="grid grid-cols-2 mt-2">
-                        <div class="text-center ">
+                        <div class="text-center">
                             <p>
 
                                 Mengetahui/Menyetujui <br>
                                 Kuasa Pengguna Anggaran <br>
                             </p>
-                            <p class="mt-16 font-bold ">dr. Hj. Novita Silvana Mua <br>
+                            <p class="mt-16 font-bold">dr. Hj. Novita Silvana Mua <br>
                                 NIP . 197711052014122001 </p>
                         </div>
-                        <div class="text-center ">
+                        <div class="text-center">
                             <p>
                                 Garut, {{ $tgl_pulang }} <br>
                                 Yang Menerima <br>
                             </p>
-                            <p class="mt-16 font-bold "> {{ $pns->nama }} <br>
+                            <p class="mt-16 font-bold"> {{ $pns->nama }} <br>
                                 NIP. {{ $pns->nip }} </p>
                         </div>
                     </div>

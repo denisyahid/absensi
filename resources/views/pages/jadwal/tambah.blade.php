@@ -42,7 +42,7 @@ $simpan = function () {
     @volt
         <x-slot name="header">
             <div class="flex justify-between p-3 shadow-xl">
-                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+                <h2 class="text-xl font-semibold leading-tight text-gray-800">
                     {{ __('Tambah User') }}
                    
                 </h2>
@@ -50,7 +50,7 @@ $simpan = function () {
             </div>
         </x-slot>
         <div>
-            <section class="bg-white dark:bg-gray-900">
+            <section class="bg-white">
                 <div class="container flex items-center justify-center min-h-screen px-6 mx-auto">
                     <form wire:submit="simpan" class="w-full max-w-lg">
 
@@ -58,7 +58,7 @@ $simpan = function () {
                         <div class="relative flex items-center mt-8">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -66,14 +66,14 @@ $simpan = function () {
                             </span>
 
                             <input type="text" wire:model="name"
-                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Nama">
                             </div>
                             @error('name') <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span> @enderror
 
                         <label for="dropzone-file"
-                            class="flex items-center px-3 py-3 mx-auto mt-6 text-center bg-white border-2 border-dashed rounded-lg cursor-pointer dark:border-gray-600 dark:bg-gray-900">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300 dark:text-gray-500"
+                            class="flex items-center px-3 py-3 mx-auto mt-6 text-center bg-white border-2 border-dashed rounded-lg cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300"
                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -91,7 +91,7 @@ $simpan = function () {
                         <div class="relative flex items-center mt-6">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -99,7 +99,7 @@ $simpan = function () {
                             </span>
 
                             <input type="email" wire:model="email"
-                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Email">
                                 
                             </div>
@@ -108,7 +108,7 @@ $simpan = function () {
                         <div class="relative flex items-center mt-6">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -116,14 +116,14 @@ $simpan = function () {
                             </span>
 
                             <input type="Jabatan" wire:model="jabatan"
-                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Jabatan">
                             </div>
                             @error('jabatan') <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span> @enderror
                         <div class="relative flex items-center mt-6">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -131,14 +131,14 @@ $simpan = function () {
                             </span>
 
                             <input type="number" wire:model="nomor_hp"
-                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Nomor Handpone">
                             </div>
                             @error('nomor_hp') <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span> @enderror
                         <div class="relative flex items-center mt-4">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -146,7 +146,7 @@ $simpan = function () {
                             </span>
 
                             <input type="password" wire:model="password"
-                                class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Password">
                             </div>
                             @error('password') <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span> @enderror
@@ -154,7 +154,7 @@ $simpan = function () {
                         <div class="relative flex items-center mt-4">
                             <span class="absolute">
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"
+                                    class="w-6 h-6 mx-3 text-gray-300" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -162,7 +162,7 @@ $simpan = function () {
                             </span>
 
                             <input type="password" wire:model="confirm_password"
-                                class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                                 placeholder="Konfirmasi Password">
                             </div>
                             @error('confirm_password') <span class="mt-2 text-xs text-red-500 error">{{ $message }}</span> @enderror

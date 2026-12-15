@@ -77,7 +77,7 @@
      @endpush
      <x-slot name="header">
          <div class="flex justify-between p-3 shadow-xl">
-             <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+             <h2 class="text-xl font-semibold leading-tight text-gray-800">
                  Print SPPD
 
              </h2>
@@ -90,7 +90,7 @@
              </div>
          </div>
      </x-slot>
-     <section class="bg-white  area-printer">
+     <section class="bg-white area-printer">
          <x-kop-surat />
          <div>
 

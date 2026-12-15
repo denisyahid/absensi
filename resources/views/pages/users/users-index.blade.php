@@ -64,10 +64,10 @@ with(function () {
 <div wire:key="users-page" class="pt-20">
     <div class="flex flex-wrap items-center justify-between w-full gap-3 px-10 mt-6">
         <div>
-            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+            <h2 class="text-xl font-semibold text-gray-800">
                 Daftar Karyawan
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-500">
                 Kelola data karyawan, pencarian dan filter jabatan.
             </p>
         </div>
@@ -145,7 +145,7 @@ with(function () {
                         <option value="manajemen">Manajemen</option>
                     </select>
                 </div>
-                <p class="px-2 pb-2 text-xs text-gray-500 dark:text-gray-400">
+                <p class="px-2 pb-2 text-xs text-gray-500">
                     @if ($users->total())
                         Menampilkan {{ $users->firstItem() }}&ndash;{{ $users->lastItem() }} dari
                         {{ $users->total() }} karyawan
@@ -154,18 +154,18 @@ with(function () {
                         Tidak ada karyawan yang cocok dengan pencarian / filter.
                     @endif
                 </p>
-                <div class="overflow-hidden border rounded-lg dark:border-gray-700" wire:loading.class="opacity-50">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800">
+                <div class="overflow-hidden border rounded-lg" wire:loading.class="opacity-50">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Nama</th>
-                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500 dark:text-gray-400">
+                                <th class="px-4 py-3.5 text-sm font-normal text-left text-gray-500">
                                     Email</th>
                                 <th class="relative py-3.5 px-4"><span class="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900"
+                        <tbody class="bg-white divide-y divide-gray-200"
                             wire:key="users-tbody-{{ md5($search . '|' . $filter . '|' . $users->currentPage()) }}">
                             @forelse ($users as $user)
                                 <tr wire:key="user-row-{{ $user->id }}">
@@ -176,26 +176,26 @@ with(function () {
                                                     src="/storage/{{ $user->foto }}" alt="{{ $user->name }}">
                                             @else
                                                 <span
-                                                    class="flex items-center justify-center w-10 h-10 text-sm font-semibold text-blue-600 bg-blue-100 rounded-full shrink-0 dark:bg-blue-900/40 dark:text-blue-300">
+                                                    class="flex items-center justify-center w-10 h-10 text-sm font-semibold text-blue-600 bg-blue-100 rounded-full shrink-0">
                                                     {{ $user->inisialNama() }}
                                                 </span>
                                             @endif
                                             <div>
-                                                <h2 class="text-gray-800 dark:text-white">{{ $user->name }}</h2>
+                                                <h2 class="text-gray-800">{{ $user->name }}</h2>
                                                 <p class="mt-0.5">
                                                     <span
-                                                        class="inline-flex px-2 py-0.5 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-full dark:bg-yellow-500/10 dark:text-yellow-400">
+                                                        class="inline-flex px-2 py-0.5 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-full">
                                                         {{ $user->jabatan ?: 'Belum ada jabatan' }}
                                                     </span>
                                                 </p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-300">{{ $user->email }}
+                                    <td class="px-4 py-4 text-sm text-gray-500">{{ $user->email }}
                                     </td>
                                     <td class="flex justify-start px-4 py-4 text-sm whitespace-nowrap">
                                         <a wire:navigate href="/users/{{ $user->id }}"
-                                            class="text-gray-500 transition-colors duration-200 me-3 dark:hover:text-yellow-500 dark:text-gray-300 hover:text-yellow-500 focus:outline-none">
+                                            class="text-gray-500 transition-colors duration-200 me-3 hover:text-yellow-500 focus:outline-none">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                 stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -205,7 +205,7 @@ with(function () {
 
                                         <button type="button"
                                             onclick="hapus({{ $user->id }}, '{{ $user->name }}')"
-                                            class="text-red-500 hover:text-red-600 dark:text-gray-300 dark:hover:text-red-500">
+                                            class="text-red-500 hover:text-red-600">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -217,24 +217,24 @@ with(function () {
                             @empty
                             <tr>
                                 <td colspan="8" class="px-4 py-12 text-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600"
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto text-gray-300"
                                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
                                     </svg>
 
                                     @if (filled($search) || filled($filter))
-                                        <p class="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
+                                        <p class="mt-3 text-sm font-medium text-gray-600">
                                             Tidak ada karyawan yang cocok
                                         </p>
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        <p class="mt-1 text-xs text-gray-500">
                                             Coba ubah kata kunci pencarian atau pilih jabatan lain.
                                         </p>
                                     @else
-                                        <p class="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
+                                        <p class="mt-3 text-sm font-medium text-gray-600">
                                             Belum ada data karyawan
                                         </p>
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        <p class="mt-1 text-xs text-gray-500">
                                             Tambahkan karyawan pertama lewat tombol di bawah.
                                         </p>
                                     @endif

@@ -174,6 +174,7 @@ $cssUrl = css_url();
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Logbook — <?= e(cfg('app_name', 'Presensi')) ?></title>
     <link rel="icon" type="image/png" href="<?= e(aset_url('img/favicon.ico')) ?>">
 
@@ -184,7 +185,7 @@ $cssUrl = css_url();
     <?php endif; ?>
 </head>
 
-<body class="font-sans antialiased bg-gray-100 dark:bg-gray-900">
+<body class="font-sans antialiased bg-gray-100">
 
     <?php require __DIR__ . '/nav.php'; ?>
 
@@ -192,18 +193,18 @@ $cssUrl = css_url();
         <div class="p-3 pb-16 sm:p-6">
 
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h1 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                <h1 class="text-lg font-semibold text-gray-800">
                     Logbook <?= e(nama_bulan($bulan)) ?> <?= e((string) $tahun) ?>
                 </h1>
                 <a href="<?= e(url_laravel('logbook/pdf')) ?>" target="_blank" rel="noopener"
                     class="px-3 py-1 text-xs font-semibold text-white bg-green-500 rounded">Laporan</a>
             </div>
 
-            <form method="get" class="flex flex-wrap items-end gap-2 p-3 mb-4 bg-white rounded-lg shadow-sm dark:bg-gray-800">
+            <form method="get" class="flex flex-wrap items-end gap-2 p-3 mb-4 bg-white rounded-lg shadow-sm">
                 <div>
                     <label class="block text-[11px] text-gray-500">Bulan</label>
                     <select name="bulan" onchange="this.form.submit()"
-                        class="px-2 py-1 text-xs border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                        class="px-2 py-1 text-xs border border-gray-300 rounded">
                         <?php for ($b = 1; $b <= 12; $b++): ?>
                             <option value="<?= $b ?>" <?= $b === $bulan ? 'selected' : '' ?>><?= e(nama_bulan($b)) ?></option>
                         <?php endfor; ?>
@@ -213,7 +214,7 @@ $cssUrl = css_url();
                 <div>
                     <label class="block text-[11px] text-gray-500">Tahun</label>
                     <select name="tahun" onchange="this.form.submit()"
-                        class="px-2 py-1 text-xs border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                        class="px-2 py-1 text-xs border border-gray-300 rounded">
                         <?php for ($t = 2025; $t <= 2030; $t++): ?>
                             <option value="<?= $t ?>" <?= $t === $tahun ? 'selected' : '' ?>><?= $t ?></option>
                         <?php endfor; ?>
@@ -223,7 +224,7 @@ $cssUrl = css_url();
                 <div class="flex-1 min-w-[160px]">
                     <label class="block text-[11px] text-gray-500">Cari karyawan</label>
                     <input type="text" name="cari" value="<?= e($cari) ?>" placeholder="nama / email / jabatan"
-                        class="w-full px-2 py-1 text-xs border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                        class="w-full px-2 py-1 text-xs border border-gray-300 rounded">
                 </div>
 
                 <button type="submit"
@@ -266,8 +267,8 @@ $cssUrl = css_url();
                                         onerror="this.onerror=null;this.src='<?= e(($u['foto'] ?? '') !== '' ? url_foto_proxy((string) $u['foto']) : aset_url('img/favicon.ico')) ?>'"
                                         alt="">
                                     <div>
-                                        <h2 class="text-gray-800 dark:text-white"><?= e(nama_tampil($u['name'])) ?></h2>
-                                        <p class="text-sm text-yellow-600 dark:text-gray-400"><?= e($u['jabatan']) ?></p>
+                                        <h2 class="text-gray-800"><?= e(nama_tampil($u['name'])) ?></h2>
+                                        <p class="text-sm text-yellow-600"><?= e($u['jabatan']) ?></p>
                                     </div>
                                 </div>
                             </div>
@@ -377,21 +378,21 @@ $cssUrl = css_url();
                         }
                     }
                     ?>
-                    <div class="overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="flex items-center gap-3 px-3 py-2 border-b border-gray-200 dark:border-gray-700">
+                    <div class="overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm">
+                        <div class="flex items-center gap-3 px-3 py-2 border-b border-gray-200">
                             <img class="flex-none object-cover w-10 h-10 rounded-full"
                                 src="<?= e($u['foto'] ? url_foto((string) $u['foto']) : aset_url('img/favicon.ico')) ?>"
                                 onerror="this.onerror=null;this.src='<?= e(($u['foto'] ?? '') !== '' ? url_foto_proxy((string) $u['foto']) : aset_url('img/favicon.ico')) ?>'"
                                 alt="">
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-gray-800 truncate dark:text-white"><?= e(nama_tampil($u['name'])) ?></p>
-                                <p class="text-xs text-yellow-600 truncate dark:text-gray-400"><?= e($u['jabatan']) ?></p>
+                                <p class="text-sm font-semibold text-gray-800 truncate"><?= e(nama_tampil($u['name'])) ?></p>
+                                <p class="text-xs text-yellow-600 truncate"><?= e($u['jabatan']) ?></p>
                             </div>
                         </div>
 
-                        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <div class="divide-y divide-gray-100">
                             <?php if (! $hariMobile): ?>
-                                <div class="px-3 py-4 text-xs text-center text-gray-500 dark:text-gray-400">
+                                <div class="px-3 py-4 text-xs text-center text-gray-500">
                                     Belum ada absensi / logbook / izin bulan ini.
                                 </div>
                             <?php endif; ?>
@@ -405,7 +406,7 @@ $cssUrl = css_url();
                                 ?>
                                 <div class="px-3 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <p class="text-xs font-semibold text-gray-800 dark:text-white">
+                                        <p class="text-xs font-semibold text-gray-800">
                                             <?= e($tglPenuh($ts)) ?>
                                         </p>
                                         <?php if ($tgl === $hariIni): ?>
@@ -414,7 +415,7 @@ $cssUrl = css_url();
                                     </div>
 
                                     <?php foreach ($absenHari as $s): ?>
-                                        <p class="mt-1 text-[11px] text-gray-600 dark:text-gray-300">
+                                        <p class="mt-1 text-[11px] text-gray-600">
                                             <?= e(shift_ikon((string) $s['status_shift']) . ' ' . shift_label((string) $s['status_shift'])) ?>
                                             ·
                                             <?= e(date('H:i', strtotime((string) $s['jam_masuk']))) ?>–<?= e($s['jam_pulang'] ? date('H:i', strtotime((string) $s['jam_pulang'])) : 'Belum') ?>
@@ -422,15 +423,15 @@ $cssUrl = css_url();
                                     <?php endforeach; ?>
 
                                     <?php if ($izinHari): ?>
-                                        <div class="mt-1 px-2 py-1 rounded-lg bg-purple-100 dark:bg-purple-900">
-                                            <p class="text-[11px] font-semibold text-purple-800 dark:text-purple-200">
+                                        <div class="mt-1 px-2 py-1 rounded-lg bg-purple-100">
+                                            <p class="text-[11px] font-semibold text-purple-800">
                                                 <?= e(label_jenis_izin((string) $izinHari['jenis'])) ?>
                                             </p>
                                             <?php if (! empty($izinHari['keterangan'])): ?>
-                                                <p class="text-[11px] text-purple-700 dark:text-purple-300"><?= e((string) $izinHari['keterangan']) ?></p>
+                                                <p class="text-[11px] text-purple-700"><?= e((string) $izinHari['keterangan']) ?></p>
                                             <?php endif; ?>
                                             <a href="<?= e(url_foto((string) $izinHari['foto'])) ?>" target="_blank" rel="noopener"
-                                                class="text-[11px] font-semibold text-purple-700 underline dark:text-purple-300">
+                                                class="text-[11px] font-semibold text-purple-700 underline">
                                                 Lihat bukti
                                             </a>
                                         </div>
@@ -454,7 +455,7 @@ $cssUrl = css_url();
                 <?php endforeach; ?>
 
                 <?php if (! $users): ?>
-                    <div class="p-4 text-sm text-center text-gray-500 bg-white border border-gray-200 rounded-xl dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                    <div class="p-4 text-sm text-center text-gray-500 bg-white border border-gray-200 rounded-xl">
                         Belum ada data karyawan.
                     </div>
                 <?php endif; ?>
@@ -465,14 +466,14 @@ $cssUrl = css_url();
                 <div class="flex items-center justify-center gap-2 mt-6 text-xs">
                     <?php if ($halaman > 1): ?>
                         <a href="?bulan=<?= $bulan ?>&tahun=<?= $tahun ?>&cari=<?= rawurlencode($cari) ?>&hal=<?= $halaman - 1 ?>"
-                            class="px-3 py-1 bg-white border rounded dark:bg-gray-800 dark:text-gray-200">&larr; Sebelumnya</a>
+                            class="px-3 py-1 bg-white border rounded">&larr; Sebelumnya</a>
                     <?php endif; ?>
 
-                    <span class="px-2 text-gray-600 dark:text-gray-300">Halaman <?= $halaman ?> / <?= $totalHalaman ?></span>
+                    <span class="px-2 text-gray-600">Halaman <?= $halaman ?> / <?= $totalHalaman ?></span>
 
                     <?php if ($halaman < $totalHalaman): ?>
                         <a href="?bulan=<?= $bulan ?>&tahun=<?= $tahun ?>&cari=<?= rawurlencode($cari) ?>&hal=<?= $halaman + 1 ?>"
-                            class="px-3 py-1 bg-white border rounded dark:bg-gray-800 dark:text-gray-200">Berikutnya &rarr;</a>
+                            class="px-3 py-1 bg-white border rounded">Berikutnya &rarr;</a>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

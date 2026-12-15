@@ -129,6 +129,7 @@ $cssUrl = css_url();
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title><?= e(cfg('app_name', 'Presensi')) ?></title>
     <link rel="icon" type="image/png" href="<?= e(aset_url('img/favicon.ico')) ?>">
 
@@ -147,13 +148,13 @@ $cssUrl = css_url();
     </style>
 </head>
 
-<body class="font-sans antialiased bg-gray-100 dark:bg-gray-900">
+<body class="font-sans antialiased bg-gray-100">
 
     <?php if (! $user): ?>
         <!-- ================= HALAMAN LOGIN ================= -->
         <div class="flex items-center justify-center min-h-screen px-4">
-            <div class="w-full max-w-sm p-6 bg-white rounded-lg shadow-md dark:bg-gray-800">
-                <h1 class="text-lg font-bold text-center text-gray-800 dark:text-gray-200">
+            <div class="w-full max-w-sm p-6 bg-white rounded-lg shadow-md">
+                <h1 class="text-lg font-bold text-center text-gray-800">
                     <?= e(cfg('app_name', 'Presensi')) ?>
                 </h1>
                 <p class="mt-1 text-xs text-center text-gray-500">Masuk untuk mengisi izin / sakit</p>
@@ -167,14 +168,14 @@ $cssUrl = css_url();
                 <form method="post" class="mt-4 space-y-3">
                     <input type="hidden" name="action" value="login">
                     <div>
-                        <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">Email</label>
+                        <label class="text-xs font-semibold text-gray-600">Email</label>
                         <input type="email" name="email" required autofocus
-                            class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded dark:bg-gray-900 dark:text-gray-200">
+                            class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded">
                     </div>
                     <div>
-                        <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">Password</label>
+                        <label class="text-xs font-semibold text-gray-600">Password</label>
                         <input type="password" name="password" required
-                            class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded dark:bg-gray-900 dark:text-gray-200">
+                            class="w-full px-3 py-2 mt-1 text-sm text-gray-800 border rounded">
                     </div>
                     <button type="submit"
                         class="w-full py-2 text-sm font-semibold text-white bg-blue-600 rounded hover:bg-blue-700">
@@ -196,22 +197,22 @@ $cssUrl = css_url();
         <?php require __DIR__ . '/nav.php'; ?>
 
         <main class="pt-16">
-            <div class="relative w-full min-h-screen overflow-hidden bg-slate-200 dark:bg-gray-900">
+            <div class="relative w-full min-h-screen overflow-hidden bg-slate-200">
                 <div class="p-2">
 
                     <!-- ================= KARTU PROFIL ================= -->
                     <div class="relative w-full max-w-sm mx-auto">
-                        <div class="flex overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
-                            <div class="w-2 bg-gray-800 dark:bg-gray-900"></div>
+                        <div class="flex overflow-hidden bg-white rounded-lg shadow-md">
+                            <div class="w-2 bg-gray-800"></div>
                             <div class="flex items-center flex-1 px-2 py-3">
                                 <img class="object-cover w-20 h-20 border-2 border-gray-600 rounded-full"
                                     alt="Foto user"
                                     src="<?= e($user['foto'] ? url_foto((string) $user['foto']) : aset_url('img/favicon.ico')) ?>"
                                     onerror="this.onerror=null;this.src='<?= e(($user['foto'] ?? '') !== '' ? url_foto_proxy((string) $user['foto']) : aset_url('img/favicon.ico')) ?>'">
                                 <div class="flex-1 min-w-0 mx-3">
-                                    <p class="text-xl text-gray-900 truncate dark:text-gray-200"><?= e(nama_tampil($user['name'])) ?></p>
-                                    <p class="text-gray-600 truncate dark:text-gray-200"><?= e($user['email']) ?></p>
-                                    <p class="text-gray-600 truncate dark:text-gray-200"><?= e($user['jabatan']) ?></p>
+                                    <p class="text-xl text-gray-900 truncate"><?= e(nama_tampil($user['name'])) ?></p>
+                                    <p class="text-gray-600 truncate"><?= e($user['email']) ?></p>
+                                    <p class="text-gray-600 truncate"><?= e($user['jabatan']) ?></p>
                                 </div>
                             </div>
                         </div>
@@ -220,16 +221,16 @@ $cssUrl = css_url();
                     <!-- ================= KARTU IZIN HARI INI ================= -->
                     <?php if ($izinHariIni): ?>
                         <div class="max-w-sm mx-auto">
-                            <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                            <div class="flex mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
                                 <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
                                 <div class="flex-1 px-3 py-2">
-                                    <p class="text-sm font-semibold text-purple-700 dark:text-purple-300">
+                                    <p class="text-sm font-semibold text-purple-700">
                                         <?= e(label_jenis_izin((string) $izinHariIni['jenis'])) ?>
                                     </p>
-                                    <p class="text-xs text-gray-600 dark:text-gray-300">
+                                    <p class="text-xs text-gray-600">
                                         <?= e($izinHariIni['keterangan'] ?: 'Tanpa keterangan') ?>
                                     </p>
-                                    <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                                    <p class="text-[11px] text-gray-500">
                                         <?= e(tgl_indo((string) $izinHariIni['tanggal'], false)) ?>
                                         <?php if (! empty($izinHariIni['tanggal_selesai'])): ?>
                                             – <?= e(tgl_indo((string) $izinHariIni['tanggal_selesai'], false)) ?>
@@ -251,21 +252,21 @@ $cssUrl = css_url();
 
                         <!-- ================= KARTU KETERANGAN ================= -->
                         <div id="kartuKeterangan"
-                            class="flex hidden mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow dark:bg-gray-800">
+                            class="flex hidden mt-2 overflow-hidden bg-white border-2 border-purple-500 rounded-lg shadow">
                             <div class="flex items-center justify-center w-8 text-white bg-purple-600">📄</div>
                             <div class="flex-1 px-2 py-1">
-                                <p id="labelJenisIzin" class="text-sm font-semibold text-purple-700 dark:text-purple-300"></p>
+                                <p id="labelJenisIzin" class="text-sm font-semibold text-purple-700"></p>
 
                                 <input type="text" id="inputKeterangan" oninput="sembunyikanPesanIzin()"
                                     onkeydown="if (event.key === 'Enter') { event.preventDefault(); ambilFoto(); }"
                                     placeholder="Keterangan: contoh demam / surat dokter"
-                                    class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded dark:bg-gray-900 dark:text-gray-200">
+                                    class="w-full px-2 py-1 mt-1 text-xs text-gray-800 border border-gray-300 rounded">
 
                                 <p id="izinKeteranganPesan" class="hidden text-[11px] font-semibold text-red-500">
                                     Keterangan wajib diisi dulu, baru tekan tombol kamera.
                                 </p>
 
-                                <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+                                <p class="mt-1 text-[10px] text-gray-500">
                                     Tekan tombol kamera di bawah untuk foto surat sakit / bukti izin.
                                 </p>
                             </div>
@@ -310,7 +311,7 @@ $cssUrl = css_url();
                             </div>
                         </div>
 
-                        <p class="mt-2 text-[11px] text-center text-gray-500 dark:text-gray-400">
+                        <p class="mt-2 text-[11px] text-center text-gray-500">
                             Halaman ini khusus <b>izin / sakit</b>. Absensi masuk &amp; pulang (shift) tetap di
                             aplikasi utama.
                         </p>

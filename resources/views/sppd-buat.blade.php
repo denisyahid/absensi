@@ -1,24 +1,24 @@
 <div class="flex justify-center px-4 py-6">
     <form wire:submit.prevent="simpan"
-        class="w-full max-w-4xl p-6 space-y-6 bg-white rounded-lg shadow-lg dark:bg-gray-800">
+        class="w-full max-w-4xl p-6 space-y-6 bg-white rounded-lg shadow-lg">
         {{-- NOMOR SURAT (READ-ONLY) --}}
         <div class="hidden">
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-1 text-sm font-medium text-gray-700">
                 Nomor Surat *
             </label>
             <input type="text" value="{{ $nomor_surat }}" readonly
-                class="w-full px-4 py-3 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-600">
+                class="w-full px-4 py-3 border rounded-lg bg-gray-50">
             <p class="mt-1 text-xs text-gray-500">Nomor surat akan di-generate otomatis</p>
         </div>
 
         {{-- PILIH USER --}}
         <div>
-            <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-2 text-sm font-medium text-gray-700">
                 Tambahkan Teman (User)
             </label>
             <div>
                 <input type="text" wire:model.live="search" placeholder="Cari user..."
-                    class="w-full px-4 py-2 mb-4 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                    class="w-full px-4 py-2 mb-4 border rounded-lg focus:ring focus:ring-blue-300">
             </div>
             @if (!empty($peserta))
                 <div class="p-4 mt-6 border rounded">
@@ -55,7 +55,7 @@
             <div class="grid grid-cols-3 gap-2">
                 @foreach ($users as $user)
                     <label
-                        class="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
+                        class="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-gray-50">
                         <input type="checkbox" wire:model.live="selectedUsers" value="{{ $user->id }}"
                             class="text-blue-600 rounded">
                         <div>
@@ -82,11 +82,11 @@
             <div class="space-y-6">
                 {{-- PERIHAL --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Perihal *
                     </label>
                     <input type="text" wire:model.defer="perihal" placeholder="Masukkan perihal rujukan"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('perihal')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -94,11 +94,11 @@
 
                 {{-- WAKTU --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Waktu *
                     </label>
                     <input type="text" wire:model.defer="waktu"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('waktu')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -106,11 +106,11 @@
 
                 {{-- TEMPAT --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Tempat *
                     </label>
                     <input type="text" wire:model.defer="tempat" placeholder="Masukkan tempat rujukan"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('tempat')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -118,11 +118,11 @@
 
                 {{-- ALAT ANGKUT --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Alat Angkut *
                     </label>
                     <select wire:model.defer="alat_angkut"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                         <option value="roda empat">Roda Empat</option>
                         <option value="roda dua">Roda Dua</option>
                         <option value="pesawat">Pesawat</option>
@@ -140,11 +140,11 @@
             <div class="space-y-6">
                 {{-- BIAYA PERDIN --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Biaya Perdin (Rp) *
                     </label>
                     <input type="number" wire:model.defer="biaya_perdin" min="0" step="1000"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('biaya_perdin')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -152,11 +152,11 @@
 
                 {{-- TANGGAL BERANGKAT --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Tanggal Berangkat *
                     </label>
                     <input type="date" wire:model.defer="tanggal_berangkat"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('tanggal_berangkat')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -164,11 +164,11 @@
 
                 {{-- TANGGAL KEMBALI --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Tanggal Kembali *
                     </label>
                     <input type="date" wire:model.defer="tanggal_kembali"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('tanggal_kembali')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -176,11 +176,11 @@
 
                 {{-- ALAMAT RUJUKAN --}}
                 <div>
-                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="block mb-1 text-sm font-medium text-gray-700">
                         Alamat Rujukan *
                     </label>
                     <input type="text" wire:model.defer="alamat_rujukan" placeholder="Masukkan alamat rujukan"
-                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600">
+                        class="w-full px-4 py-3 border rounded-lg focus:ring focus:ring-blue-300">
                     @error('alamat_rujukan')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -193,7 +193,7 @@
 
             <div class="me-3">
                 <label
-                    class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
+                    class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -217,7 +217,7 @@
             </div>
             <div>
                 <label
-                    class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
+                    class="flex flex-col items-center justify-center gap-2 p-6 text-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -242,11 +242,11 @@
         </div>
         {{-- KETERANGAN / NAMA PASIEN --}}
         <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label class="block mb-1 text-sm font-medium text-gray-700">
                 Keterangan / Nama Pasien *
             </label>
             <textarea wire:model.defer="nama_rujukan"
-                class="w-full px-4 py-3 border rounded-lg min-h-[120px] focus:ring focus:ring-blue-300 dark:bg-gray-900 dark:border-gray-600"
+                class="w-full px-4 py-3 border rounded-lg min-h-[120px] focus:ring focus:ring-blue-300"
                 placeholder="Isi keterangan rujukan..."></textarea>
             @error('nama_rujukan')
                 <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
